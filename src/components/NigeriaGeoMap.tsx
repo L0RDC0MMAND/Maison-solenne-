@@ -54,10 +54,40 @@ export interface NigeriaGeoMapProps {
   onSetVoltages?: (next: Record<VoltageKv, boolean>) => void;
 }
 
+type BasemapMode = 'terrain' | 'map' | 'satellite' | 'dark';
+
 const TOPO_DARK_STYLE: maplibregl.StyleSpecification = {
   version: 8,
-  name: 'Nigeria Grid 3D Vector Topographic',
-  sources: {},
+  name: 'Nigeria Grid Topographic GIS',
+  sources: {
+    'basemap-terrain': {
+      type: 'raster',
+      tiles: [
+        'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+        'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
+        'https://c.tile.opentopomap.org/{z}/{x}/{y}.png',
+      ],
+      tileSize: 256,
+      maxzoom: 17,
+      attribution: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap',
+    },
+    'basemap-map': {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: '© OpenStreetMap contributors',
+    },
+    'basemap-satellite': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 18,
+      attribution: '© Esri, Maxar, Earthstar Geographics',
+    },
+  },
   light: {
     anchor: 'viewport',
     color: '#dbeafe',
@@ -69,8 +99,29 @@ const TOPO_DARK_STYLE: maplibregl.StyleSpecification = {
       id: 'bg',
       type: 'background',
       paint: {
-        'background-color': '#060c14',
+        'background-color': '#e8ecef',
       },
+    },
+    {
+      id: 'basemap-terrain-layer',
+      type: 'raster',
+      source: 'basemap-terrain',
+      layout: { visibility: 'visible' },
+      paint: { 'raster-opacity': 0.96 },
+    },
+    {
+      id: 'basemap-map-layer',
+      type: 'raster',
+      source: 'basemap-map',
+      layout: { visibility: 'none' },
+      paint: { 'raster-opacity': 0.98 },
+    },
+    {
+      id: 'basemap-satellite-layer',
+      type: 'raster',
+      source: 'basemap-satellite',
+      layout: { visibility: 'none' },
+      paint: { 'raster-opacity': 0.98 },
     },
   ],
 };
@@ -100,12 +151,38 @@ const MACRO_LABEL_IDS = new Set([
   'gen-afam',
 ]);
 
-function colorForLevel(voltageKv: number, level: 'normal' | 'elevated' | 'alert'): string {
+function colorForLevel(
+  voltageKv: number,
+  level: 'normal' | 'elevated' | 'alert',
+  lightMode = false
+): string {
+  if (lightMode) {
+    if (level === 'alert') return '#b91c1c';
+    if (level === 'elevated') return '#d97706';
+    if (voltageKv >= 330) return '#dc2626';
+    if (voltageKv >= 132) return '#2563eb';
+    return '#059669';
+  }
   if (level === 'alert') return '#ef4444';
   if (level === 'elevated') return '#fbbf24';
   if (voltageKv >= 330) return '#f59e0b';
   if (voltageKv >= 132) return '#38bdf8';
   return '#94a3b8';
+}
+
+function stationMarkerColor(
+  st: SubstationNode,
+  level: 'normal' | 'elevated' | 'alert',
+  lightMode: boolean
+): string {
+  if (lightMode) {
+    if (st.category === 'generation') return '#ea580c';
+    if (st.voltageKv >= 330) return '#dc2626';
+    if (st.voltageKv >= 132) return '#2563eb';
+    return '#0d9488';
+  }
+  if (st.isScadaMaster) return '#fde047';
+  return colorForLevel(st.voltageKv, level, false);
 }
 
 export function NigeriaGeoMap({
@@ -133,8 +210,10 @@ export function NigeriaGeoMap({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [currentZoom, setCurrentZoom] = useState(DEFAULT_ZOOM);
-  const [is3D, setIs3D] = useState(true);
+  const [basemap, setBasemap] = useState<BasemapMode>('terrain');
+  const [is3D, setIs3D] = useState(false);
   const [showTopo, setShowTopo] = useState(true);
+  const isLightBasemap = basemap === 'terrain' || basemap === 'map';
 
   const [hoveredStation, setHoveredStation] = useState<SubstationNode | null>(null);
   const [hoverScreenPos, setHoverScreenPos] = useState<{ x: number; y: number } | null>(null);
@@ -153,10 +232,14 @@ export function NigeriaGeoMap({
   const showPulsesRef = useRef(showPulses);
   const visibleVoltagesRef = useRef(visibleVoltages);
   const selectedStationRef = useRef(selectedStation);
+  const isLightBasemapRef = useRef(isLightBasemap);
 
   useEffect(() => {
     telemetryRef.current = telemetry;
   }, [telemetry]);
+  useEffect(() => {
+    isLightBasemapRef.current = isLightBasemap;
+  }, [isLightBasemap]);
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
@@ -338,7 +421,11 @@ export function NigeriaGeoMap({
           flowFactor: Number(flowFactor.toFixed(2)),
           level,
           isSelected: isSelected ? 1 : 0,
-          color: isSelected ? '#f8fafc' : colorForLevel(line.voltageKv, level),
+          color: isSelected
+            ? isLightBasemap
+              ? '#0f172a'
+              : '#f8fafc'
+            : colorForLevel(line.voltageKv, level, isLightBasemap),
           loadLabel,
           labelSortKey,
           width: isSelected ? Math.max(5.4, dynamicWidth + 1.2) : dynamicWidth,
@@ -358,9 +445,9 @@ export function NigeriaGeoMap({
       132: { type: 'FeatureCollection', features: buckets[132] },
       33: { type: 'FeatureCollection', features: buckets[33] },
     };
-  }, [telemetry, selectedLine, geoPathsById, visibleVoltages, currentZoom]);
+  }, [telemetry, selectedLine, geoPathsById, visibleVoltages, currentZoom, isLightBasemap]);
 
-  // Build 3D extruded facility marker footprints + live voltage overlay points
+  // Build 3D extruded facility marker footprints + crisp 2D dot markers & live voltage overlay points
   const { facilities3DGeo, voltageOverlayGeo } = useMemo(() => {
     const visibleStations = NIGERIA_GRID.substations.filter(
       (s) => visibleVoltages[s.voltageKv]
@@ -375,9 +462,7 @@ export function NigeriaGeoMap({
       const busVoltageKv = live?.busVoltageKv ?? st.voltageKv;
       const level = getAlertLevel(loadPct);
       const isSelected = selectedStation?.id === st.id;
-      const baseColor = st.isScadaMaster
-        ? '#fde047'
-        : colorForLevel(st.voltageKv, level);
+      const baseColor = stationMarkerColor(st, level, isLightBasemap);
 
       metaById[st.id] = {
         id: st.id,
@@ -413,6 +498,13 @@ export function NigeriaGeoMap({
                 ? 4
                 : 5;
 
+      const baseRadius =
+        st.category === 'generation' || st.voltageKv >= 330
+          ? 6.5
+          : st.voltageKv >= 132
+            ? 5.2
+            : 4.2;
+
       labelFeatures.push({
         type: 'Feature',
         properties: {
@@ -421,9 +513,14 @@ export function NigeriaGeoMap({
           voltageKv: st.voltageKv,
           level,
           color: baseColor,
+          dotColor: baseColor,
+          dotRadius: isSelected ? baseRadius + 2.2 : baseRadius,
+          labelColor: isLightBasemap ? '#0f172a' : baseColor,
           sortKey,
           labelText: showLabel
-            ? `${st.code}\n${busVoltageKv.toFixed(1)} kV · ${loadPct}%`
+            ? isLightBasemap
+              ? `${st.code} · ${st.voltageKv}kV\n${busVoltageKv.toFixed(1)} kV · ${loadPct}%`
+              : `${st.code}\n${busVoltageKv.toFixed(1)} kV · ${loadPct}%`
             : '',
         },
         geometry: {
@@ -440,9 +537,9 @@ export function NigeriaGeoMap({
         features: labelFeatures,
       } as GeoJSON.FeatureCollection,
     };
-  }, [visibleVoltages, telemetry, selectedStation, annotationMode, currentZoom]);
+  }, [visibleVoltages, telemetry, selectedStation, annotationMode, currentZoom, isLightBasemap]);
 
-  // Initialize MapLibre 3D vector topographic map once
+  // Initialize MapLibre topographic map once (defaults to crisp 2D OpenTopoMap view)
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -451,18 +548,18 @@ export function NigeriaGeoMap({
       style: TOPO_DARK_STYLE,
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
-      pitch: DEFAULT_PITCH_3D,
-      bearing: DEFAULT_BEARING_3D,
+      pitch: 0,
+      bearing: 0,
       minZoom: 4.2,
-      maxZoom: 15,
+      maxZoom: 16,
       maxPitch: 68,
       attributionControl: false,
     });
 
     map.fitBounds(NIGERIA_FIT_BOUNDS, {
       padding: FIT_PADDING,
-      pitch: DEFAULT_PITCH_3D,
-      bearing: DEFAULT_BEARING_3D,
+      pitch: 0,
+      bearing: 0,
       duration: 0,
     });
 
@@ -498,6 +595,7 @@ export function NigeriaGeoMap({
         id: 'ng-graticule-line',
         type: 'line',
         source: 'ng-graticule',
+        layout: { visibility: 'none' },
         paint: {
           'line-color': '#18283e',
           'line-width': 0.8,
@@ -521,23 +619,24 @@ export function NigeriaGeoMap({
       map.addSource('ng-facilities-3d', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addSource('ng-voltage-labels', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 
-      // Nigeria base landmass fill
+      // Nigeria base landmass fill (used only in Dark vector mode)
       map.addLayer({
         id: 'ng-border-fill',
         type: 'fill',
         source: 'ng-border',
+        layout: { visibility: 'none' },
         paint: {
           'fill-color': '#0b1422',
           'fill-opacity': 0.98,
         },
       });
 
-      // Vector Topographic Relief Bands + Contour Lines + Elevation Labels
+      // Vector Topographic Relief Bands + Contour Lines + Elevation Labels (Dark vector mode)
       map.addLayer({
         id: 'ng-topo-fills-layer',
         type: 'fill',
         source: 'ng-topo-fills',
-        layout: { visibility: 'visible' },
+        layout: { visibility: 'none' },
         paint: {
           'fill-color': ['get', 'color'],
           'fill-opacity': 0.65,
@@ -547,7 +646,7 @@ export function NigeriaGeoMap({
         id: 'ng-topo-lines-layer',
         type: 'line',
         source: 'ng-topo-lines',
-        layout: { visibility: 'visible' },
+        layout: { visibility: 'none' },
         paint: {
           'line-color': ['get', 'stroke'],
           'line-width': ['case', ['==', ['get', 'major'], 1], 1.15, 0.65],
@@ -559,7 +658,7 @@ export function NigeriaGeoMap({
         type: 'symbol',
         source: 'ng-topo-labels',
         layout: {
-          visibility: 'visible',
+          visibility: 'none',
           'text-field': ['get', 'label'],
           'text-size': 8.5,
           'text-letter-spacing': 0.08,
@@ -794,11 +893,27 @@ export function NigeriaGeoMap({
         },
       });
 
-      // === 3D EXTRUDED FACILITY MARKERS AT EXACT WGS84 COORDINATES ===
+      // === CRISP 2D TOPOGRAPHIC CIRCULAR MARKERS (orange GenCos, red 330kV, blue 132kV, teal 33kV) ===
+      map.addLayer({
+        id: 'ng-facilities-dots',
+        type: 'circle',
+        source: 'ng-voltage-labels',
+        layout: { visibility: 'visible' },
+        paint: {
+          'circle-radius': ['get', 'dotRadius'],
+          'circle-color': ['get', 'dotColor'],
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 2.0,
+          'circle-opacity': 0.98,
+        },
+      });
+
+      // === 3D EXTRUDED FACILITY MARKERS AT EXACT WGS84 COORDINATES (visible in 3D mode) ===
       map.addLayer({
         id: 'ng-facilities-3d',
         type: 'fill-extrusion',
         source: 'ng-facilities-3d',
+        layout: { visibility: 'none' },
         paint: {
           'fill-extrusion-color': ['get', 'color'],
           'fill-extrusion-base': ['get', 'baseHeight'],
@@ -808,7 +923,7 @@ export function NigeriaGeoMap({
         },
       });
 
-      // Live Voltage & Load Data Overlaid Directly Above Every 3D Marker
+      // Live Voltage & Load Data Overlaid Directly Above Every Marker
       map.addLayer({
         id: 'ng-facilities-voltage-labels',
         type: 'symbol',
@@ -817,52 +932,55 @@ export function NigeriaGeoMap({
           'text-field': ['get', 'labelText'],
           'text-size': 9.5,
           'text-line-height': 1.15,
-          'text-offset': [0, -1.35],
+          'text-offset': [0, -1.1],
           'text-anchor': 'bottom',
           'text-allow-overlap': false,
           'symbol-sort-key': ['get', 'sortKey'],
           'text-padding': 4,
         },
         paint: {
-          'text-color': ['get', 'color'],
-          'text-halo-color': '#050a12',
-          'text-halo-width': 2.0,
+          'text-color': ['get', 'labelColor'],
+          'text-halo-color': '#ffffff',
+          'text-halo-width': 2.4,
         },
       });
 
-      // Interactions for 3D extruded facilities
-      map.on('mousemove', 'ng-facilities-3d', (e) => {
-        const feat = e.features?.[0];
-        const id = feat?.properties?.id as string | undefined;
-        const st = NIGERIA_GRID.substations.find((s) => s.id === id) ?? null;
-        map.getCanvas().style.cursor = 'pointer';
-        if (st && st.id !== selectedStationRef.current?.id) {
-          const p = map.project(st.coordinates);
-          setHoveredStation(st);
-          setHoverScreenPos({ x: p.x, y: p.y - 18 });
-        } else {
+      // Interactions for both 2D dot markers & 3D extruded facilities
+      const facilityLayerIds = ['ng-facilities-dots', 'ng-facilities-3d'];
+      for (const layerId of facilityLayerIds) {
+        map.on('mousemove', layerId, (e) => {
+          const feat = e.features?.[0];
+          const id = feat?.properties?.id as string | undefined;
+          const st = NIGERIA_GRID.substations.find((s) => s.id === id) ?? null;
+          map.getCanvas().style.cursor = 'pointer';
+          if (st && st.id !== selectedStationRef.current?.id) {
+            const p = map.project(st.coordinates);
+            setHoveredStation(st);
+            setHoverScreenPos({ x: p.x, y: p.y - 18 });
+          } else {
+            setHoveredStation(null);
+            setHoverScreenPos(null);
+          }
+        });
+
+        map.on('mouseleave', layerId, () => {
+          map.getCanvas().style.cursor = '';
           setHoveredStation(null);
           setHoverScreenPos(null);
-        }
-      });
+        });
 
-      map.on('mouseleave', 'ng-facilities-3d', () => {
-        map.getCanvas().style.cursor = '';
-        setHoveredStation(null);
-        setHoverScreenPos(null);
-      });
-
-      map.on('click', 'ng-facilities-3d', (e) => {
-        const feat = e.features?.[0];
-        const id = feat?.properties?.id as string | undefined;
-        const st = NIGERIA_GRID.substations.find((s) => s.id === id);
-        if (st) {
-          onSelectLine(null);
-          onSelectStation(st);
-          setHoveredStation(null);
-          setHoverScreenPos(null);
-        }
-      });
+        map.on('click', layerId, (e) => {
+          const feat = e.features?.[0];
+          const id = feat?.properties?.id as string | undefined;
+          const st = NIGERIA_GRID.substations.find((s) => s.id === id);
+          if (st) {
+            onSelectLine(null);
+            onSelectStation(st);
+            setHoveredStation(null);
+            setHoverScreenPos(null);
+          }
+        });
+      }
 
       // Interactions for transmission corridors
       for (const coreId of coreLayerIds) {
@@ -874,7 +992,7 @@ export function NigeriaGeoMap({
         });
         map.on('click', coreId, (e) => {
           const facHit = map.queryRenderedFeatures(e.point, {
-            layers: ['ng-facilities-3d'],
+            layers: facilityLayerIds,
           });
           if (facHit.length > 0) return;
           const feat = e.features?.[0];
@@ -890,7 +1008,7 @@ export function NigeriaGeoMap({
       // Click empty map to clear selection
       map.on('click', (e) => {
         const hits = map.queryRenderedFeatures(e.point, {
-          layers: ['ng-facilities-3d', ...coreLayerIds],
+          layers: [...facilityLayerIds, ...coreLayerIds],
         });
         if (hits.length === 0) {
           onSelectStation(null);
@@ -975,21 +1093,99 @@ export function NigeriaGeoMap({
     });
   }, [mapReady, visibleVoltages]);
 
-  // Toggle DisCo zones, topographic contours & state labels
+  // Sync basemap tiles (Terrain/OpenTopoMap, Map/OSM, Satellite/Esri, Dark/Vector), overlays & 2D/3D mode
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
+
+    const isDarkMode = basemap === 'dark';
+    const isLight = basemap === 'terrain' || basemap === 'map';
+
+    // Raster basemap visibility
+    if (map.getLayer('basemap-terrain-layer')) {
+      map.setLayoutProperty('basemap-terrain-layer', 'visibility', basemap === 'terrain' ? 'visible' : 'none');
+    }
+    if (map.getLayer('basemap-map-layer')) {
+      map.setLayoutProperty('basemap-map-layer', 'visibility', basemap === 'map' ? 'visible' : 'none');
+    }
+    if (map.getLayer('basemap-satellite-layer')) {
+      map.setLayoutProperty('basemap-satellite-layer', 'visibility', basemap === 'satellite' ? 'visible' : 'none');
+    }
+    if (map.getLayer('bg')) {
+      map.setPaintProperty('bg', 'background-color', isDarkMode ? '#060c14' : '#e8ecef');
+    }
+
+    // Synthetic dark-mode terrain, landmass & graticule only show in Dark vector mode
+    const darkOnlyVis = isDarkMode ? 'visible' : 'none';
+    if (map.getLayer('ng-border-fill')) map.setLayoutProperty('ng-border-fill', 'visibility', darkOnlyVis);
+    if (map.getLayer('ng-graticule-line')) map.setLayoutProperty('ng-graticule-line', 'visibility', darkOnlyVis);
+    const vectorTopoVis = isDarkMode && showTopo ? 'visible' : 'none';
+    if (map.getLayer('ng-topo-fills-layer')) map.setLayoutProperty('ng-topo-fills-layer', 'visibility', vectorTopoVis);
+    if (map.getLayer('ng-topo-lines-layer')) map.setLayoutProperty('ng-topo-lines-layer', 'visibility', vectorTopoVis);
+    if (map.getLayer('ng-topo-labels-layer')) map.setLayoutProperty('ng-topo-labels-layer', 'visibility', vectorTopoVis);
+
+    // Real OpenTopoMap / OSM already include rivers — only emphasize rivers on Dark / Satellite
+    const riverVis = isLight ? 'none' : 'visible';
+    if (map.getLayer('ng-rivers-glow')) map.setLayoutProperty('ng-rivers-glow', 'visibility', riverVis);
+    if (map.getLayer('ng-rivers-line')) map.setLayoutProperty('ng-rivers-line', 'visibility', riverVis);
+
+    // Subtle national & state borders tailored to light vs dark basemaps
+    if (map.getLayer('ng-border-outline')) {
+      map.setPaintProperty('ng-border-outline', 'line-color', isLight ? '#475569' : '#6488a8');
+      map.setPaintProperty('ng-border-outline', 'line-opacity', isLight ? 0.62 : 0.86);
+      map.setPaintProperty('ng-border-outline', 'line-width', isLight ? 1.5 : 2.0);
+    }
+    if (map.getLayer('ng-states-outline')) {
+      map.setPaintProperty('ng-states-outline', 'line-color', isLight ? '#64748b' : '#2f4b66');
+      map.setPaintProperty('ng-states-outline', 'line-opacity', isLight ? 0.34 : 0.48);
+    }
+
+    // DisCo franchise zones (keep extra subtle on light terrain so topo stays crisp)
     const discoVis = showDiscos ? 'visible' : 'none';
-    if (map.getLayer('ng-discos-fill')) map.setLayoutProperty('ng-discos-fill', 'visibility', discoVis);
-    if (map.getLayer('ng-discos-line')) map.setLayoutProperty('ng-discos-line', 'visibility', discoVis);
-    const topoVis = showTopo ? 'visible' : 'none';
-    if (map.getLayer('ng-topo-fills-layer')) map.setLayoutProperty('ng-topo-fills-layer', 'visibility', topoVis);
-    if (map.getLayer('ng-topo-lines-layer')) map.setLayoutProperty('ng-topo-lines-layer', 'visibility', topoVis);
-    if (map.getLayer('ng-topo-labels-layer')) map.setLayoutProperty('ng-topo-labels-layer', 'visibility', topoVis);
+    if (map.getLayer('ng-discos-fill')) {
+      map.setLayoutProperty('ng-discos-fill', 'visibility', discoVis);
+      map.setPaintProperty('ng-discos-fill', 'fill-opacity', isLight ? 0.04 : 0.07);
+    }
+    if (map.getLayer('ng-discos-line')) {
+      map.setLayoutProperty('ng-discos-line', 'visibility', discoVis);
+      map.setPaintProperty('ng-discos-line', 'line-opacity', isLight ? 0.25 : 0.35);
+    }
+
+    // State labels
     if (map.getLayer('ng-state-labels-layer')) {
       map.setLayoutProperty('ng-state-labels-layer', 'visibility', showStateLabels ? 'visible' : 'none');
+      map.setPaintProperty('ng-state-labels-layer', 'text-color', isLight ? '#334155' : '#6e8aa6');
+      map.setPaintProperty('ng-state-labels-layer', 'text-halo-color', isLight ? '#ffffff' : '#060c14');
     }
-  }, [mapReady, showDiscos, showTopo, showStateLabels]);
+
+    // Adapt line casing & halo colors for crisp legibility on light vs dark basemaps
+    const casingColor = isLight ? '#ffffff' : '#040810';
+    const labelHalo = isLight ? '#ffffff' : '#040810';
+    ([33, 132, 330] as VoltageKv[]).forEach((kv) => {
+      if (map.getLayer(`ng-lines-${kv}-casing`)) {
+        map.setPaintProperty(`ng-lines-${kv}-casing`, 'line-color', casingColor);
+      }
+      if (map.getLayer(`ng-lines-${kv}-glow`)) {
+        map.setPaintProperty(`ng-lines-${kv}-glow`, 'line-opacity', isLight ? 0.14 : kv === 330 ? 0.3 : kv === 132 ? 0.24 : 0.14);
+      }
+      if (map.getLayer(`ng-lines-${kv}-labels`)) {
+        map.setPaintProperty(`ng-lines-${kv}-labels`, 'text-halo-color', labelHalo);
+      }
+    });
+
+    // Adapt facility label halo
+    if (map.getLayer('ng-facilities-voltage-labels')) {
+      map.setPaintProperty('ng-facilities-voltage-labels', 'text-halo-color', labelHalo);
+    }
+
+    // Toggle crisp 2D circular markers vs 3D extruded facilities
+    if (map.getLayer('ng-facilities-dots')) {
+      map.setLayoutProperty('ng-facilities-dots', 'visibility', is3D ? 'none' : 'visible');
+    }
+    if (map.getLayer('ng-facilities-3d')) {
+      map.setLayoutProperty('ng-facilities-3d', 'visibility', is3D ? 'visible' : 'none');
+    }
+  }, [mapReady, basemap, showDiscos, showTopo, showStateLabels, is3D]);
 
   // Track map container viewport rect for portaled pop-up positioning & crisp canvas resizing
   useEffect(() => {
@@ -1117,7 +1313,11 @@ export function NigeriaGeoMap({
 
             if (!vis[item.line.voltageKv]) continue;
 
-            const color = colorForLevel(item.line.voltageKv, level);
+            const color = colorForLevel(
+              item.line.voltageKv,
+              level,
+              isLightBasemapRef.current
+            );
             const baseRadius =
               item.line.voltageKv >= 330 ? 2.8 : item.line.voltageKv >= 132 ? 2.1 : 1.5;
             const radius = baseRadius * (0.78 + flowFactor * 0.42);
@@ -1264,24 +1464,55 @@ export function NigeriaGeoMap({
           </>
         )}
         <span className="mvb-sep" aria-hidden="true" />
-        <button
-          id="map-toggle-topo-btn"
-          type="button"
-          className={`mvb-iso ${showTopo ? 'is-active' : ''}`}
-          onClick={() => setShowTopo((v) => !v)}
-          title="Toggle vector topographic contour layer"
-        >
-          Topo
-        </button>
+        {([
+          { id: 'terrain', label: 'Terrain' },
+          { id: 'map', label: 'Map' },
+          { id: 'satellite', label: 'Satellite' },
+          { id: 'dark', label: 'Dark' },
+        ] as Array<{ id: BasemapMode; label: string }>).map((bm) => (
+          <button
+            key={bm.id}
+            id={`map-basemap-${bm.id}-btn`}
+            type="button"
+            className={`mvb-iso ${basemap === bm.id ? 'is-active' : ''}`}
+            aria-pressed={basemap === bm.id}
+            onClick={() => setBasemap(bm.id)}
+            title={`Switch basemap to ${bm.label}`}
+          >
+            {bm.label}
+          </button>
+        ))}
+        {basemap === 'dark' && (
+          <button
+            id="map-toggle-topo-btn"
+            type="button"
+            className={`mvb-iso ${showTopo ? 'is-active' : ''}`}
+            onClick={() => setShowTopo((v) => !v)}
+            title="Toggle vector topographic contour layer"
+          >
+            Topo
+          </button>
+        )}
         <button
           id="map-toggle-3d-btn"
           type="button"
           className={`mvb-iso ${is3D ? 'is-active' : ''}`}
           onClick={toggle3DMode}
-          title="Switch between 3D tilted topographic view and 2D top-down view"
+          title="Switch between 2D topographic view and 3D extruded marker view"
         >
           {is3D ? '3D' : '2D'}
         </button>
+      </div>
+
+      {/* Compact tile attribution badge */}
+      <div className="map-attribution-pill mono" aria-label="Map data attribution">
+        {basemap === 'terrain'
+          ? '© OpenTopoMap · OSM (CC-BY-SA)'
+          : basemap === 'map'
+            ? '© OpenStreetMap contributors'
+            : basemap === 'satellite'
+              ? '© Esri · Maxar · Earthstar'
+              : 'Offline Dark Vector'}
       </div>
 
       {/* Portaled Hover Tooltip — floats freely above side panels & never clips */}

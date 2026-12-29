@@ -4349,6 +4349,25 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* Compact tile attribution badge */
+.map-attribution-pill {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 15;
+  padding: 2px 7px;
+  background: rgba(8, 13, 22, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(148, 179, 214, 0.22);
+  border-radius: 3px;
+  font-size: 8.5px;
+  color: #cbd5e1;
+  pointer-events: none;
+  user-select: none;
+}
+
+
 
 
 
