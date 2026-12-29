@@ -1,0 +1,6456 @@
+{
+  "center": [
+    8.6753,
+    9.082
+  ],
+  "bounds": [
+    [
+      2.4,
+      4
+    ],
+    [
+      15,
+      14.1
+    ]
+  ],
+  "borderCoords": [
+    [
+      2.69,
+      6.38
+    ],
+    [
+      2.73,
+      7.05
+    ],
+    [
+      2.76,
+      7.9
+    ],
+    [
+      2.98,
+      8.95
+    ],
+    [
+      3.35,
+      9.75
+    ],
+    [
+      3.61,
+      10.65
+    ],
+    [
+      3.62,
+      11.7
+    ],
+    [
+      4.08,
+      12.6
+    ],
+    [
+      4.16,
+      13.7
+    ],
+    [
+      5.45,
+      13.89
+    ],
+    [
+      6.45,
+      13.68
+    ],
+    [
+      7.35,
+      13.25
+    ],
+    [
+      8.35,
+      13.3
+    ],
+    [
+      9.5,
+      13.15
+    ],
+    [
+      10.85,
+      13.35
+    ],
+    [
+      12.3,
+      13.35
+    ],
+    [
+      13.55,
+      13.72
+    ],
+    [
+      14.15,
+      13.08
+    ],
+    [
+      14.66,
+      12.15
+    ],
+    [
+      14.18,
+      11.45
+    ],
+    [
+      13.72,
+      10.65
+    ],
+    [
+      13.35,
+      10.05
+    ],
+    [
+      12.95,
+      9.45
+    ],
+    [
+      12.75,
+      8.75
+    ],
+    [
+      12.15,
+      7.95
+    ],
+    [
+      11.45,
+      6.8
+    ],
+    [
+      10.45,
+      6.75
+    ],
+    [
+      9.55,
+      6.45
+    ],
+    [
+      8.92,
+      5.95
+    ],
+    [
+      8.65,
+      4.95
+    ],
+    [
+      8.52,
+      4.65
+    ],
+    [
+      7.95,
+      4.5
+    ],
+    [
+      7.15,
+      4.38
+    ],
+    [
+      6.35,
+      4.27
+    ],
+    [
+      5.75,
+      4.48
+    ],
+    [
+      5.4,
+      5.15
+    ],
+    [
+      5.05,
+      5.75
+    ],
+    [
+      4.45,
+      6.28
+    ],
+    [
+      3.65,
+      6.42
+    ],
+    [
+      3.1,
+      6.39
+    ],
+    [
+      2.69,
+      6.38
+    ]
+  ],
+  "rivers": [
+    {
+      "name": "River Niger",
+      "coordinates": [
+        [
+          3.65,
+          11.72
+        ],
+        [
+          4.25,
+          11.05
+        ],
+        [
+          4.58,
+          10.35
+        ],
+        [
+          4.61,
+          9.86
+        ],
+        [
+          4.79,
+          9.14
+        ],
+        [
+          5.45,
+          8.85
+        ],
+        [
+          6.15,
+          8.65
+        ],
+        [
+          6.74,
+          7.8
+        ],
+        [
+          6.76,
+          6.85
+        ],
+        [
+          6.78,
+          6.14
+        ],
+        [
+          6.56,
+          5.65
+        ],
+        [
+          6.38,
+          5.05
+        ],
+        [
+          6.12,
+          4.38
+        ]
+      ]
+    },
+    {
+      "name": "River Benue",
+      "coordinates": [
+        [
+          12.88,
+          9.48
+        ],
+        [
+          12.46,
+          9.24
+        ],
+        [
+          11.65,
+          9.15
+        ],
+        [
+          10.75,
+          8.82
+        ],
+        [
+          9.72,
+          8.15
+        ],
+        [
+          8.54,
+          7.74
+        ],
+        [
+          7.62,
+          7.95
+        ],
+        [
+          6.74,
+          7.8
+        ]
+      ]
+    },
+    {
+      "name": "Kaduna River",
+      "coordinates": [
+        [
+          8.6,
+          10.1
+        ],
+        [
+          7.43,
+          10.5
+        ],
+        [
+          6.83,
+          9.97
+        ],
+        [
+          6.29,
+          9.9
+        ],
+        [
+          5.85,
+          8.82
+        ]
+      ]
+    }
+  ],
+  "states": [
+    {
+      "name": "Lagos",
+      "coordinates": [
+        3.38,
+        6.52
+      ],
+      "polygon": [
+        [
+          2.78,
+          6.41
+        ],
+        [
+          4.32,
+          6.43
+        ],
+        [
+          4.32,
+          6.68
+        ],
+        [
+          2.78,
+          6.65
+        ],
+        [
+          2.78,
+          6.41
+        ]
+      ],
+      "zone": "SW",
+      "capital": "Ikeja"
+    },
+    {
+      "name": "Ogun",
+      "coordinates": [
+        3.35,
+        7.05
+      ],
+      "polygon": [
+        [
+          2.76,
+          6.65
+        ],
+        [
+          4.45,
+          6.68
+        ],
+        [
+          4.45,
+          7.38
+        ],
+        [
+          2.76,
+          7.38
+        ],
+        [
+          2.76,
+          6.65
+        ]
+      ],
+      "zone": "SW",
+      "capital": "Abeokuta"
+    },
+    {
+      "name": "Oyo",
+      "coordinates": [
+        3.9,
+        7.85
+      ],
+      "polygon": [
+        [
+          2.76,
+          7.38
+        ],
+        [
+          4.35,
+          7.38
+        ],
+        [
+          4.35,
+          8.95
+        ],
+        [
+          2.98,
+          8.95
+        ],
+        [
+          2.76,
+          7.9
+        ],
+        [
+          2.76,
+          7.38
+        ]
+      ],
+      "zone": "SW",
+      "capital": "Ibadan"
+    },
+    {
+      "name": "Osun",
+      "coordinates": [
+        4.55,
+        7.62
+      ],
+      "polygon": [
+        [
+          4.12,
+          7.15
+        ],
+        [
+          4.95,
+          7.15
+        ],
+        [
+          4.95,
+          8.02
+        ],
+        [
+          4.12,
+          8.02
+        ],
+        [
+          4.12,
+          7.15
+        ]
+      ],
+      "zone": "SW",
+      "capital": "Osogbo"
+    },
+    {
+      "name": "Ekiti",
+      "coordinates": [
+        5.22,
+        7.68
+      ],
+      "polygon": [
+        [
+          4.95,
+          7.32
+        ],
+        [
+          5.72,
+          7.32
+        ],
+        [
+          5.72,
+          8
+        ],
+        [
+          4.95,
+          8
+        ],
+        [
+          4.95,
+          7.32
+        ]
+      ],
+      "zone": "SW",
+      "capital": "Ado-Ekiti"
+    },
+    {
+      "name": "Ondo",
+      "coordinates": [
+        5.05,
+        6.95
+      ],
+      "polygon": [
+        [
+          4.45,
+          6.32
+        ],
+        [
+          5.85,
+          6.18
+        ],
+        [
+          5.85,
+          7.32
+        ],
+        [
+          4.45,
+          7.32
+        ],
+        [
+          4.45,
+          6.32
+        ]
+      ],
+      "zone": "SW",
+      "capital": "Akure"
+    },
+    {
+      "name": "Kwara",
+      "coordinates": [
+        4.65,
+        8.85
+      ],
+      "polygon": [
+        [
+          3.15,
+          8.15
+        ],
+        [
+          5.95,
+          8.15
+        ],
+        [
+          5.55,
+          9.65
+        ],
+        [
+          3.38,
+          9.65
+        ],
+        [
+          3.15,
+          8.15
+        ]
+      ],
+      "zone": "NC",
+      "capital": "Ilorin"
+    },
+    {
+      "name": "Edo",
+      "coordinates": [
+        5.85,
+        6.62
+      ],
+      "polygon": [
+        [
+          5.1,
+          6.02
+        ],
+        [
+          6.62,
+          6.02
+        ],
+        [
+          6.62,
+          7.4
+        ],
+        [
+          5.55,
+          7.4
+        ],
+        [
+          5.1,
+          6.02
+        ]
+      ],
+      "zone": "SS",
+      "capital": "Benin City"
+    },
+    {
+      "name": "Delta",
+      "coordinates": [
+        5.98,
+        5.72
+      ],
+      "polygon": [
+        [
+          5.12,
+          5.72
+        ],
+        [
+          5.5,
+          5.15
+        ],
+        [
+          6.68,
+          5.35
+        ],
+        [
+          6.7,
+          6.28
+        ],
+        [
+          5.55,
+          6.28
+        ],
+        [
+          5.12,
+          5.72
+        ]
+      ],
+      "zone": "SS",
+      "capital": "Asaba"
+    },
+    {
+      "name": "Bayelsa",
+      "coordinates": [
+        6.22,
+        4.78
+      ],
+      "polygon": [
+        [
+          5.78,
+          4.52
+        ],
+        [
+          6.58,
+          4.35
+        ],
+        [
+          6.62,
+          5.25
+        ],
+        [
+          5.68,
+          5.25
+        ],
+        [
+          5.78,
+          4.52
+        ]
+      ],
+      "zone": "SS",
+      "capital": "Yenagoa"
+    },
+    {
+      "name": "Rivers",
+      "coordinates": [
+        6.95,
+        4.86
+      ],
+      "polygon": [
+        [
+          6.58,
+          4.42
+        ],
+        [
+          7.48,
+          4.48
+        ],
+        [
+          7.48,
+          5.38
+        ],
+        [
+          6.6,
+          5.38
+        ],
+        [
+          6.58,
+          4.42
+        ]
+      ],
+      "zone": "SS",
+      "capital": "Port Harcourt"
+    },
+    {
+      "name": "Akwa Ibom",
+      "coordinates": [
+        7.88,
+        4.95
+      ],
+      "polygon": [
+        [
+          7.48,
+          4.52
+        ],
+        [
+          8.25,
+          4.62
+        ],
+        [
+          8.22,
+          5.42
+        ],
+        [
+          7.48,
+          5.38
+        ],
+        [
+          7.48,
+          4.52
+        ]
+      ],
+      "zone": "SS",
+      "capital": "Uyo"
+    },
+    {
+      "name": "Cross River",
+      "coordinates": [
+        8.55,
+        5.85
+      ],
+      "polygon": [
+        [
+          8.02,
+          4.7
+        ],
+        [
+          8.52,
+          4.72
+        ],
+        [
+          8.9,
+          5.95
+        ],
+        [
+          9.35,
+          6.52
+        ],
+        [
+          8.35,
+          6.75
+        ],
+        [
+          8.02,
+          5.42
+        ],
+        [
+          8.02,
+          4.7
+        ]
+      ],
+      "zone": "SS",
+      "capital": "Calabar"
+    },
+    {
+      "name": "Abia",
+      "coordinates": [
+        7.52,
+        5.42
+      ],
+      "polygon": [
+        [
+          7.22,
+          4.95
+        ],
+        [
+          7.92,
+          4.98
+        ],
+        [
+          7.85,
+          6
+        ],
+        [
+          7.22,
+          5.95
+        ],
+        [
+          7.22,
+          4.95
+        ]
+      ],
+      "zone": "SE",
+      "capital": "Umuahia"
+    },
+    {
+      "name": "Imo",
+      "coordinates": [
+        7.02,
+        5.56
+      ],
+      "polygon": [
+        [
+          6.68,
+          5.25
+        ],
+        [
+          7.32,
+          5.25
+        ],
+        [
+          7.32,
+          5.92
+        ],
+        [
+          6.68,
+          5.92
+        ],
+        [
+          6.68,
+          5.25
+        ]
+      ],
+      "zone": "SE",
+      "capital": "Owerri"
+    },
+    {
+      "name": "Anambra",
+      "coordinates": [
+        6.98,
+        6.22
+      ],
+      "polygon": [
+        [
+          6.68,
+          5.85
+        ],
+        [
+          7.28,
+          5.85
+        ],
+        [
+          7.28,
+          6.68
+        ],
+        [
+          6.68,
+          6.68
+        ],
+        [
+          6.68,
+          5.85
+        ]
+      ],
+      "zone": "SE",
+      "capital": "Awka"
+    },
+    {
+      "name": "Enugu",
+      "coordinates": [
+        7.48,
+        6.52
+      ],
+      "polygon": [
+        [
+          7.12,
+          6.02
+        ],
+        [
+          7.82,
+          6.02
+        ],
+        [
+          7.82,
+          7.05
+        ],
+        [
+          7.12,
+          7.05
+        ],
+        [
+          7.12,
+          6.02
+        ]
+      ],
+      "zone": "SE",
+      "capital": "Enugu"
+    },
+    {
+      "name": "Ebonyi",
+      "coordinates": [
+        8.08,
+        6.25
+      ],
+      "polygon": [
+        [
+          7.65,
+          5.82
+        ],
+        [
+          8.38,
+          5.82
+        ],
+        [
+          8.38,
+          6.72
+        ],
+        [
+          7.65,
+          6.72
+        ],
+        [
+          7.65,
+          5.82
+        ]
+      ],
+      "zone": "SE",
+      "capital": "Abakaliki"
+    },
+    {
+      "name": "Kogi",
+      "coordinates": [
+        6.75,
+        7.75
+      ],
+      "polygon": [
+        [
+          5.62,
+          6.95
+        ],
+        [
+          7.78,
+          6.95
+        ],
+        [
+          7.78,
+          8.48
+        ],
+        [
+          5.82,
+          8.48
+        ],
+        [
+          5.62,
+          6.95
+        ]
+      ],
+      "zone": "NC",
+      "capital": "Lokoja"
+    },
+    {
+      "name": "Benue",
+      "coordinates": [
+        8.75,
+        7.35
+      ],
+      "polygon": [
+        [
+          7.65,
+          6.65
+        ],
+        [
+          9.82,
+          6.68
+        ],
+        [
+          9.82,
+          8.05
+        ],
+        [
+          7.65,
+          8.05
+        ],
+        [
+          7.65,
+          6.65
+        ]
+      ],
+      "zone": "NC",
+      "capital": "Makurdi"
+    },
+    {
+      "name": "FCT Abuja",
+      "coordinates": [
+        7.35,
+        8.98
+      ],
+      "polygon": [
+        [
+          6.82,
+          8.45
+        ],
+        [
+          7.62,
+          8.45
+        ],
+        [
+          7.62,
+          9.32
+        ],
+        [
+          6.82,
+          9.32
+        ],
+        [
+          6.82,
+          8.45
+        ]
+      ],
+      "zone": "NC",
+      "capital": "Abuja"
+    },
+    {
+      "name": "Nasarawa",
+      "coordinates": [
+        8.35,
+        8.55
+      ],
+      "polygon": [
+        [
+          7.62,
+          8.02
+        ],
+        [
+          9.15,
+          8.02
+        ],
+        [
+          9.15,
+          9.15
+        ],
+        [
+          7.62,
+          9.15
+        ],
+        [
+          7.62,
+          8.02
+        ]
+      ],
+      "zone": "NC",
+      "capital": "Lafia"
+    },
+    {
+      "name": "Niger",
+      "coordinates": [
+        5.85,
+        9.85
+      ],
+      "polygon": [
+        [
+          3.72,
+          8.75
+        ],
+        [
+          7.25,
+          8.85
+        ],
+        [
+          7.25,
+          11.2
+        ],
+        [
+          3.75,
+          11.2
+        ],
+        [
+          3.72,
+          8.75
+        ]
+      ],
+      "zone": "NC",
+      "capital": "Minna"
+    },
+    {
+      "name": "Plateau",
+      "coordinates": [
+        9.35,
+        9.25
+      ],
+      "polygon": [
+        [
+          8.55,
+          8.55
+        ],
+        [
+          10.45,
+          8.55
+        ],
+        [
+          10.45,
+          10.15
+        ],
+        [
+          8.55,
+          10.15
+        ],
+        [
+          8.55,
+          8.55
+        ]
+      ],
+      "zone": "NC",
+      "capital": "Jos"
+    },
+    {
+      "name": "Taraba",
+      "coordinates": [
+        10.85,
+        7.95
+      ],
+      "polygon": [
+        [
+          9.45,
+          6.65
+        ],
+        [
+          11.35,
+          6.9
+        ],
+        [
+          11.95,
+          7.95
+        ],
+        [
+          11.65,
+          9.25
+        ],
+        [
+          9.82,
+          9.05
+        ],
+        [
+          9.45,
+          6.65
+        ]
+      ],
+      "zone": "NE",
+      "capital": "Jalingo"
+    },
+    {
+      "name": "Adamawa",
+      "coordinates": [
+        12.35,
+        9.45
+      ],
+      "polygon": [
+        [
+          11.45,
+          8.15
+        ],
+        [
+          12.7,
+          8.75
+        ],
+        [
+          13.25,
+          10.05
+        ],
+        [
+          13.55,
+          10.65
+        ],
+        [
+          11.75,
+          10.7
+        ],
+        [
+          11.45,
+          8.15
+        ]
+      ],
+      "zone": "NE",
+      "capital": "Yola"
+    },
+    {
+      "name": "Gombe",
+      "coordinates": [
+        11.18,
+        10.3
+      ],
+      "polygon": [
+        [
+          10.55,
+          9.65
+        ],
+        [
+          11.78,
+          9.65
+        ],
+        [
+          11.78,
+          11.05
+        ],
+        [
+          10.55,
+          11.05
+        ],
+        [
+          10.55,
+          9.65
+        ]
+      ],
+      "zone": "NE",
+      "capital": "Gombe"
+    },
+    {
+      "name": "Bauchi",
+      "coordinates": [
+        9.85,
+        10.65
+      ],
+      "polygon": [
+        [
+          8.85,
+          9.85
+        ],
+        [
+          10.85,
+          9.85
+        ],
+        [
+          10.85,
+          12.15
+        ],
+        [
+          8.85,
+          12.15
+        ],
+        [
+          8.85,
+          9.85
+        ]
+      ],
+      "zone": "NE",
+      "capital": "Bauchi"
+    },
+    {
+      "name": "Yobe",
+      "coordinates": [
+        11.45,
+        12.15
+      ],
+      "polygon": [
+        [
+          10.35,
+          11.05
+        ],
+        [
+          12.35,
+          11.05
+        ],
+        [
+          12.35,
+          13.25
+        ],
+        [
+          10.35,
+          13.2
+        ],
+        [
+          10.35,
+          11.05
+        ]
+      ],
+      "zone": "NE",
+      "capital": "Damaturu"
+    },
+    {
+      "name": "Borno",
+      "coordinates": [
+        13.15,
+        11.85
+      ],
+      "polygon": [
+        [
+          11.85,
+          10.65
+        ],
+        [
+          13.65,
+          10.65
+        ],
+        [
+          14.48,
+          12.15
+        ],
+        [
+          13.55,
+          13.55
+        ],
+        [
+          12.35,
+          13.25
+        ],
+        [
+          11.85,
+          10.65
+        ]
+      ],
+      "zone": "NE",
+      "capital": "Maiduguri"
+    },
+    {
+      "name": "Jigawa",
+      "coordinates": [
+        9.55,
+        12.25
+      ],
+      "polygon": [
+        [
+          8.65,
+          11.45
+        ],
+        [
+          10.45,
+          11.45
+        ],
+        [
+          10.45,
+          13.05
+        ],
+        [
+          8.65,
+          13.05
+        ],
+        [
+          8.65,
+          11.45
+        ]
+      ],
+      "zone": "NW",
+      "capital": "Dutse"
+    },
+    {
+      "name": "Kano",
+      "coordinates": [
+        8.52,
+        11.85
+      ],
+      "polygon": [
+        [
+          7.82,
+          10.85
+        ],
+        [
+          9.22,
+          10.85
+        ],
+        [
+          9.22,
+          12.55
+        ],
+        [
+          7.82,
+          12.55
+        ],
+        [
+          7.82,
+          10.85
+        ]
+      ],
+      "zone": "NW",
+      "capital": "Kano"
+    },
+    {
+      "name": "Katsina",
+      "coordinates": [
+        7.62,
+        12.45
+      ],
+      "polygon": [
+        [
+          6.92,
+          11.35
+        ],
+        [
+          8.45,
+          11.35
+        ],
+        [
+          8.45,
+          13.18
+        ],
+        [
+          6.92,
+          13.22
+        ],
+        [
+          6.92,
+          11.35
+        ]
+      ],
+      "zone": "NW",
+      "capital": "Katsina"
+    },
+    {
+      "name": "Kaduna",
+      "coordinates": [
+        7.65,
+        10.35
+      ],
+      "polygon": [
+        [
+          6.35,
+          9.18
+        ],
+        [
+          8.65,
+          9.18
+        ],
+        [
+          8.65,
+          11.35
+        ],
+        [
+          6.35,
+          11.35
+        ],
+        [
+          6.35,
+          9.18
+        ]
+      ],
+      "zone": "NW",
+      "capital": "Kaduna"
+    },
+    {
+      "name": "Zamfara",
+      "coordinates": [
+        6.25,
+        12.15
+      ],
+      "polygon": [
+        [
+          5.25,
+          11.2
+        ],
+        [
+          7.05,
+          11.2
+        ],
+        [
+          7.05,
+          13.15
+        ],
+        [
+          5.25,
+          13.15
+        ],
+        [
+          5.25,
+          11.2
+        ]
+      ],
+      "zone": "NW",
+      "capital": "Gusau"
+    },
+    {
+      "name": "Sokoto",
+      "coordinates": [
+        5.35,
+        13.05
+      ],
+      "polygon": [
+        [
+          4.35,
+          12.25
+        ],
+        [
+          6.55,
+          12.25
+        ],
+        [
+          6.35,
+          13.6
+        ],
+        [
+          5.45,
+          13.8
+        ],
+        [
+          4.35,
+          13.55
+        ],
+        [
+          4.35,
+          12.25
+        ]
+      ],
+      "zone": "NW",
+      "capital": "Sokoto"
+    },
+    {
+      "name": "Kebbi",
+      "coordinates": [
+        4.35,
+        11.85
+      ],
+      "polygon": [
+        [
+          3.72,
+          10.65
+        ],
+        [
+          5.45,
+          10.65
+        ],
+        [
+          5.45,
+          12.95
+        ],
+        [
+          4.2,
+          13.45
+        ],
+        [
+          3.72,
+          11.7
+        ],
+        [
+          3.72,
+          10.65
+        ]
+      ],
+      "zone": "NW",
+      "capital": "Birnin Kebbi"
+    }
+  ],
+  "discos": [
+    {
+      "id": "disco-ekedc",
+      "shortName": "EKEDC",
+      "name": "Eko Electricity Distribution Company (EKEDC)",
+      "color": "#0ea5e9",
+      "polygon": [
+        [
+          2.95,
+          6.42
+        ],
+        [
+          3.62,
+          6.44
+        ],
+        [
+          3.65,
+          6.53
+        ],
+        [
+          3.35,
+          6.55
+        ],
+        [
+          2.95,
+          6.5
+        ],
+        [
+          2.95,
+          6.42
+        ]
+      ]
+    },
+    {
+      "id": "disco-ikedc",
+      "shortName": "IKEDC",
+      "name": "Ikeja Electric (IE)",
+      "color": "#2563eb",
+      "polygon": [
+        [
+          3.15,
+          6.53
+        ],
+        [
+          3.65,
+          6.53
+        ],
+        [
+          4.15,
+          6.45
+        ],
+        [
+          4.2,
+          6.68
+        ],
+        [
+          3.2,
+          6.72
+        ],
+        [
+          3.15,
+          6.53
+        ]
+      ]
+    },
+    {
+      "id": "disco-ibedc",
+      "shortName": "IBEDC",
+      "name": "Ibadan Electricity Distribution Company (IBEDC)",
+      "color": "#14b8a6",
+      "polygon": [
+        [
+          2.8,
+          6.7
+        ],
+        [
+          4.4,
+          6.72
+        ],
+        [
+          5.4,
+          7.6
+        ],
+        [
+          5.4,
+          9.55
+        ],
+        [
+          3.28,
+          9.28
+        ],
+        [
+          2.92,
+          8.2
+        ],
+        [
+          2.8,
+          6.7
+        ]
+      ]
+    },
+    {
+      "id": "disco-bedc",
+      "shortName": "BEDC",
+      "name": "Benin Electricity Distribution Company (BEDC)",
+      "color": "#f59e0b",
+      "polygon": [
+        [
+          4.45,
+          6.32
+        ],
+        [
+          5.55,
+          5.2
+        ],
+        [
+          6.65,
+          5.8
+        ],
+        [
+          6.6,
+          7.6
+        ],
+        [
+          5.1,
+          7.9
+        ],
+        [
+          4.45,
+          6.72
+        ],
+        [
+          4.45,
+          6.32
+        ]
+      ]
+    },
+    {
+      "id": "disco-eedc",
+      "shortName": "EEDC",
+      "name": "Enugu Electricity Distribution Company (EEDC)",
+      "color": "#10b981",
+      "polygon": [
+        [
+          6.65,
+          5.1
+        ],
+        [
+          8.2,
+          5.05
+        ],
+        [
+          8.4,
+          6.95
+        ],
+        [
+          6.75,
+          6.9
+        ],
+        [
+          6.65,
+          5.1
+        ]
+      ]
+    },
+    {
+      "id": "disco-phed",
+      "shortName": "PHED",
+      "name": "Port Harcourt Electricity Distribution (PHED)",
+      "color": "#06b6d4",
+      "polygon": [
+        [
+          5.85,
+          4.58
+        ],
+        [
+          6.4,
+          4.35
+        ],
+        [
+          7.2,
+          4.46
+        ],
+        [
+          8.42,
+          4.72
+        ],
+        [
+          8.85,
+          5.95
+        ],
+        [
+          8.95,
+          6.62
+        ],
+        [
+          8.2,
+          6.55
+        ],
+        [
+          8.2,
+          5.05
+        ],
+        [
+          6.65,
+          5.1
+        ],
+        [
+          5.85,
+          5.2
+        ],
+        [
+          5.85,
+          4.58
+        ]
+      ]
+    },
+    {
+      "id": "disco-aedc",
+      "shortName": "AEDC",
+      "name": "Abuja Electricity Distribution Company (AEDC)",
+      "color": "#3b82f6",
+      "polygon": [
+        [
+          4.5,
+          8.2
+        ],
+        [
+          5.4,
+          7.6
+        ],
+        [
+          6.6,
+          7.1
+        ],
+        [
+          8.7,
+          7.8
+        ],
+        [
+          8.5,
+          9.8
+        ],
+        [
+          6.3,
+          10.6
+        ],
+        [
+          4.5,
+          10.2
+        ],
+        [
+          4.5,
+          8.2
+        ]
+      ]
+    },
+    {
+      "id": "disco-jed",
+      "shortName": "JED",
+      "name": "Jos Electricity Distribution (JED)",
+      "color": "#eab308",
+      "polygon": [
+        [
+          7.8,
+          6.8
+        ],
+        [
+          10,
+          6.9
+        ],
+        [
+          11.65,
+          9.6
+        ],
+        [
+          11.1,
+          11.4
+        ],
+        [
+          8.6,
+          10.6
+        ],
+        [
+          8.5,
+          8.4
+        ],
+        [
+          7.8,
+          6.8
+        ]
+      ]
+    },
+    {
+      "id": "disco-kaedco",
+      "shortName": "KAEDCO",
+      "name": "Kaduna Electric (KAEDCO)",
+      "color": "#f97316",
+      "polygon": [
+        [
+          3.72,
+          10.45
+        ],
+        [
+          6.3,
+          10.6
+        ],
+        [
+          8.6,
+          10.2
+        ],
+        [
+          8.4,
+          11.5
+        ],
+        [
+          6.6,
+          13.4
+        ],
+        [
+          5.4,
+          13.75
+        ],
+        [
+          4.25,
+          13.6
+        ],
+        [
+          3.75,
+          11.75
+        ],
+        [
+          3.72,
+          10.45
+        ]
+      ]
+    },
+    {
+      "id": "disco-kedco",
+      "shortName": "KEDCO",
+      "name": "Kano Electricity Distribution Company (KEDCO)",
+      "color": "#ef4444",
+      "polygon": [
+        [
+          7,
+          11.4
+        ],
+        [
+          10.4,
+          11.3
+        ],
+        [
+          10.45,
+          13.1
+        ],
+        [
+          7.35,
+          13.15
+        ],
+        [
+          7,
+          11.4
+        ]
+      ]
+    },
+    {
+      "id": "disco-yedc",
+      "shortName": "YEDC",
+      "name": "Yola Electricity Distribution Company (YEDC)",
+      "color": "#84cc16",
+      "polygon": [
+        [
+          10,
+          6.9
+        ],
+        [
+          11.65,
+          9.6
+        ],
+        [
+          10.4,
+          11.3
+        ],
+        [
+          10.55,
+          13.15
+        ],
+        [
+          13.5,
+          13.55
+        ],
+        [
+          14.45,
+          12.15
+        ],
+        [
+          13.6,
+          10.65
+        ],
+        [
+          12.85,
+          9.45
+        ],
+        [
+          12.05,
+          7.95
+        ],
+        [
+          11.35,
+          6.9
+        ],
+        [
+          10,
+          6.9
+        ]
+      ]
+    }
+  ],
+  "substations": [
+    {
+      "id": "gen-egbin",
+      "name": "Egbin Thermal Power Station",
+      "code": "EGB-GEN",
+      "category": "generation",
+      "subType": "Gas/Steam Thermal Plant",
+      "voltageKv": 330,
+      "state": "Lagos",
+      "operator": "Egbin Power Plc (Sahara)",
+      "coordinates": [
+        3.6153,
+        6.5631
+      ],
+      "installedCapacityMw": 1320,
+      "availableCapacityMw": 940,
+      "busVoltageKv": 331.4,
+      "frequencyHz": 50.02,
+      "status": "online",
+      "transformerCount": 4,
+      "generatorCount": 6,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-kainji",
+      "name": "Kainji Hydroelectric Power Station",
+      "code": "KNJ-HYD",
+      "category": "generation",
+      "subType": "Hydroelectric Plant",
+      "voltageKv": 330,
+      "state": "Niger",
+      "operator": "Mainstream Energy Solutions",
+      "coordinates": [
+        4.6121,
+        9.8637
+      ],
+      "installedCapacityMw": 760,
+      "availableCapacityMw": 580,
+      "busVoltageKv": 332.8,
+      "frequencyHz": 50.03,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 6,
+      "isScadaMaster": false,
+      "isHydro": true,
+      "asdu": null
+    },
+    {
+      "id": "gen-jebba",
+      "name": "Jebba Hydroelectric Power Station",
+      "code": "JEB-HYD",
+      "category": "generation",
+      "subType": "Hydroelectric Plant",
+      "voltageKv": 330,
+      "state": "Niger / Kwara",
+      "operator": "Mainstream Energy Solutions",
+      "coordinates": [
+        4.7896,
+        9.1409
+      ],
+      "installedCapacityMw": 578.4,
+      "availableCapacityMw": 482,
+      "busVoltageKv": 330.6,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 5,
+      "isScadaMaster": false,
+      "isHydro": true,
+      "asdu": null
+    },
+    {
+      "id": "gen-shiroro",
+      "name": "Shiroro Hydroelectric Power Station",
+      "code": "SHR-HYD",
+      "category": "generation",
+      "subType": "Hydroelectric Plant",
+      "voltageKv": 330,
+      "state": "Niger",
+      "operator": "North South Power (NSP)",
+      "coordinates": [
+        6.834,
+        9.975
+      ],
+      "installedCapacityMw": 600,
+      "availableCapacityMw": 450,
+      "busVoltageKv": 329.5,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 4,
+      "isScadaMaster": false,
+      "isHydro": true,
+      "asdu": null
+    },
+    {
+      "id": "gen-zungeru",
+      "name": "Zungeru Hydroelectric Power Station",
+      "code": "ZNG-HYD",
+      "category": "generation",
+      "subType": "Hydroelectric Plant",
+      "voltageKv": 330,
+      "state": "Niger",
+      "operator": "Mainstream / FGN",
+      "coordinates": [
+        6.2922,
+        9.905
+      ],
+      "installedCapacityMw": 700,
+      "availableCapacityMw": 525,
+      "busVoltageKv": 331.2,
+      "frequencyHz": 50.02,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 4,
+      "isScadaMaster": false,
+      "isHydro": true,
+      "asdu": null
+    },
+    {
+      "id": "gen-azura",
+      "name": "Azura-Edo Independent Power Plant",
+      "code": "AZR-IPP",
+      "category": "generation",
+      "subType": "Open-Cycle Gas Turbine (OCGT)",
+      "voltageKv": 330,
+      "state": "Edo",
+      "operator": "Azura Power West Africa",
+      "coordinates": [
+        5.6786,
+        6.4133
+      ],
+      "installedCapacityMw": 461,
+      "availableCapacityMw": 452,
+      "busVoltageKv": 332,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 3,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-geregu",
+      "name": "Geregu I & II Gas Power Station",
+      "code": "GER-GEN",
+      "category": "generation",
+      "subType": "Gas Turbine Plant",
+      "voltageKv": 330,
+      "state": "Kogi",
+      "operator": "Geregu Power Plc / NDPHC",
+      "coordinates": [
+        6.6597,
+        7.4706
+      ],
+      "installedCapacityMw": 869,
+      "availableCapacityMw": 610,
+      "busVoltageKv": 330.1,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 4,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-afam",
+      "name": "Afam IV–VI Power Station Complex",
+      "code": "AFM-GEN",
+      "category": "generation",
+      "subType": "Combined-Cycle Gas Turbine (CCGT)",
+      "voltageKv": 330,
+      "state": "Rivers",
+      "operator": "TransAfam / Shell SPDC",
+      "coordinates": [
+        7.2557,
+        4.8504
+      ],
+      "installedCapacityMw": 977,
+      "availableCapacityMw": 690,
+      "busVoltageKv": 331,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 4,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-okpai",
+      "name": "Okpai Independent Power Plant",
+      "code": "OKP-IPP",
+      "category": "generation",
+      "subType": "Combined-Cycle Gas Turbine (CCGT)",
+      "voltageKv": 330,
+      "state": "Delta",
+      "operator": "NAOC / Oando Energy",
+      "coordinates": [
+        6.5759,
+        5.7097
+      ],
+      "installedCapacityMw": 480,
+      "availableCapacityMw": 430,
+      "busVoltageKv": 331.5,
+      "frequencyHz": 50.02,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 3,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-delta",
+      "name": "Delta (Ughelli) Thermal Power Station",
+      "code": "DLT-GEN",
+      "category": "generation",
+      "subType": "Gas Turbine Plant",
+      "voltageKv": 330,
+      "state": "Delta",
+      "operator": "Transcorp Power Plc",
+      "coordinates": [
+        5.9156,
+        5.5411
+      ],
+      "installedCapacityMw": 900,
+      "availableCapacityMw": 620,
+      "busVoltageKv": 330.8,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 6,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-olorunsogo",
+      "name": "Olorunsogo I & II (Papalanto) Power Station",
+      "code": "OLR-GEN",
+      "category": "generation",
+      "subType": "CCGT / Gas Plant",
+      "voltageKv": 330,
+      "state": "Ogun",
+      "operator": "SEPCO / NDPHC",
+      "coordinates": [
+        3.3144,
+        6.8819
+      ],
+      "installedCapacityMw": 1085,
+      "availableCapacityMw": 540,
+      "busVoltageKv": 329.8,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 4,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-omotosho",
+      "name": "Omotosho I & II Power Station",
+      "code": "OMT-GEN",
+      "category": "generation",
+      "subType": "Gas Turbine Plant",
+      "voltageKv": 330,
+      "state": "Ondo",
+      "operator": "Omotosho Electric / NDPHC",
+      "coordinates": [
+        4.7108,
+        6.7358
+      ],
+      "installedCapacityMw": 838,
+      "availableCapacityMw": 485,
+      "busVoltageKv": 330.2,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 3,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "gen-calabar",
+      "name": "Odukpani (Calabar) NIPP Power Station",
+      "code": "CAL-GEN",
+      "category": "generation",
+      "subType": "Gas Turbine Plant",
+      "voltageKv": 330,
+      "state": "Cross River",
+      "operator": "NDPHC",
+      "coordinates": [
+        8.2736,
+        5.1892
+      ],
+      "installedCapacityMw": 561,
+      "availableCapacityMw": 390,
+      "busVoltageKv": 331.1,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 3,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-ikeja-west",
+      "name": "Ikeja West 330/132/33kV Transmission Substation",
+      "code": "IKW-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Major Load Hub",
+      "voltageKv": 330,
+      "state": "Lagos",
+      "operator": "Transmission Company of Nigeria (TCN)",
+      "coordinates": [
+        3.2372,
+        6.6094
+      ],
+      "installedCapacityMw": 1230,
+      "availableCapacityMw": null,
+      "busVoltageKv": 326.8,
+      "frequencyHz": 49.98,
+      "status": "warning",
+      "transformerCount": 8,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-osogbo",
+      "name": "Osogbo 330/132kV Substation & National Control Centre (NCC)",
+      "code": "OSG-NCC",
+      "category": "transmission-330",
+      "subType": "330/132kV Hub & National SCADA Master",
+      "voltageKv": 330,
+      "state": "Osun",
+      "operator": "TCN — National Control Centre",
+      "coordinates": [
+        4.5418,
+        7.7827
+      ],
+      "installedCapacityMw": 660,
+      "availableCapacityMw": null,
+      "busVoltageKv": 330.5,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 4,
+      "generatorCount": 0,
+      "isScadaMaster": true,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-benin",
+      "name": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "code": "BEN-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV National Spine Junction",
+      "voltageKv": 330,
+      "state": "Edo",
+      "operator": "TCN",
+      "coordinates": [
+        5.6366,
+        6.3821
+      ],
+      "installedCapacityMw": 750,
+      "availableCapacityMw": null,
+      "busVoltageKv": 331.2,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 4,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-katampe",
+      "name": "Katampe (Abuja) 330/132/33kV Transmission Substation",
+      "code": "KTM-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Capital Hub",
+      "voltageKv": 330,
+      "state": "FCT Abuja",
+      "operator": "TCN",
+      "coordinates": [
+        7.4608,
+        9.1049
+      ],
+      "installedCapacityMw": 540,
+      "availableCapacityMw": null,
+      "busVoltageKv": 328.9,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 5,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-gwagwalada",
+      "name": "Gwagwalada 330/132kV Transmission Substation",
+      "code": "GWG-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV Regional Hub",
+      "voltageKv": 330,
+      "state": "FCT Abuja",
+      "operator": "TCN",
+      "coordinates": [
+        7.0816,
+        8.9431
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 329.7,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-onitsha",
+      "name": "Onitsha 330/132kV Transmission Substation",
+      "code": "ONT-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV South-East Gateway",
+      "voltageKv": 330,
+      "state": "Anambra",
+      "operator": "TCN",
+      "coordinates": [
+        6.8012,
+        6.1355
+      ],
+      "installedCapacityMw": 450,
+      "availableCapacityMw": null,
+      "busVoltageKv": 328.4,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-new-haven",
+      "name": "New Haven (Enugu) 330/132/33kV Substation",
+      "code": "NHV-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Regional Hub",
+      "voltageKv": 330,
+      "state": "Enugu",
+      "operator": "TCN",
+      "coordinates": [
+        7.5267,
+        6.4539
+      ],
+      "installedCapacityMw": 420,
+      "availableCapacityMw": null,
+      "busVoltageKv": 329.1,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 4,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-ugwuaji",
+      "name": "Ugwuaji 330/132kV Transmission Substation",
+      "code": "UGW-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV North-East Spine Node",
+      "voltageKv": 330,
+      "state": "Enugu",
+      "operator": "TCN",
+      "coordinates": [
+        7.5419,
+        6.3924
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 330.2,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-alaoji",
+      "name": "Alaoji 330/132kV Transmission Substation",
+      "code": "ALJ-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV South-East / South-South Hub",
+      "voltageKv": 330,
+      "state": "Abia",
+      "operator": "TCN",
+      "coordinates": [
+        7.3264,
+        5.0872
+      ],
+      "installedCapacityMw": 600,
+      "availableCapacityMw": null,
+      "busVoltageKv": 330.9,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-ayede",
+      "name": "Ayede (Ibadan) 330/132/33kV Substation",
+      "code": "AYD-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Regional Load Hub",
+      "voltageKv": 330,
+      "state": "Oyo",
+      "operator": "TCN",
+      "coordinates": [
+        3.8682,
+        7.3612
+      ],
+      "installedCapacityMw": 420,
+      "availableCapacityMw": null,
+      "busVoltageKv": 328.6,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 4,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-ganmo",
+      "name": "Ganmo (Ilorin) 330/132kV Substation",
+      "code": "GNM-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV Substation",
+      "voltageKv": 330,
+      "state": "Kwara",
+      "operator": "TCN",
+      "coordinates": [
+        4.6025,
+        8.4264
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 330,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-kaduna",
+      "name": "Kaduna (Mando) 330/132/33kV Substation",
+      "code": "KAD-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Northern Spine Hub",
+      "voltageKv": 330,
+      "state": "Kaduna",
+      "operator": "TCN",
+      "coordinates": [
+        7.4021,
+        10.5734
+      ],
+      "installedCapacityMw": 570,
+      "availableCapacityMw": null,
+      "busVoltageKv": 327.9,
+      "frequencyHz": 49.98,
+      "status": "online",
+      "transformerCount": 5,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-kano",
+      "name": "Kumbotso (Kano) 330/132/33kV Substation",
+      "code": "KAN-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Northern Load Centre",
+      "voltageKv": 330,
+      "state": "Kano",
+      "operator": "TCN",
+      "coordinates": [
+        8.5015,
+        11.8891
+      ],
+      "installedCapacityMw": 420,
+      "availableCapacityMw": null,
+      "busVoltageKv": 325.4,
+      "frequencyHz": 49.97,
+      "status": "warning",
+      "transformerCount": 4,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-jos",
+      "name": "Jos (Makeri) 330/132kV Transmission Substation",
+      "code": "JOS-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV North-Central Hub",
+      "voltageKv": 330,
+      "state": "Plateau",
+      "operator": "TCN",
+      "coordinates": [
+        8.8794,
+        9.8396
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 328.1,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-gombe",
+      "name": "Gombe 330/132kV Transmission Substation",
+      "code": "GMB-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV North-East Gateway",
+      "voltageKv": 330,
+      "state": "Gombe",
+      "operator": "TCN",
+      "coordinates": [
+        11.1673,
+        10.2897
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 326.2,
+      "frequencyHz": 49.98,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-makurdi",
+      "name": "Makurdi (Apir) 330/132kV Transmission Substation",
+      "code": "MKD-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV Middle-Belt Hub",
+      "voltageKv": 330,
+      "state": "Benue",
+      "operator": "TCN",
+      "coordinates": [
+        8.5522,
+        7.6414
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 329.4,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-ajaokuta",
+      "name": "Ajaokuta 330/132kV Transmission Substation",
+      "code": "AJK-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV Switching & Industrial Hub",
+      "voltageKv": 330,
+      "state": "Kogi",
+      "operator": "TCN",
+      "coordinates": [
+        6.6542,
+        7.5561
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 330.3,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-birnin-kebbi",
+      "name": "Birnin Kebbi 330/132kV Substation (WAPP Link)",
+      "code": "BKB-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV International Interconnector",
+      "voltageKv": 330,
+      "state": "Kebbi",
+      "operator": "TCN / WAPP",
+      "coordinates": [
+        4.2011,
+        12.4539
+      ],
+      "installedCapacityMw": 300,
+      "availableCapacityMw": null,
+      "busVoltageKv": 327.2,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-yola",
+      "name": "Yola 330/132kV Transmission Substation",
+      "code": "YOL-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV Substation",
+      "voltageKv": 330,
+      "state": "Adamawa",
+      "operator": "TCN",
+      "coordinates": [
+        12.4582,
+        9.2596
+      ],
+      "installedCapacityMw": 150,
+      "availableCapacityMw": null,
+      "busVoltageKv": 324.8,
+      "frequencyHz": 49.97,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-maiduguri",
+      "name": "Maiduguri (Molai) 330/132kV Substation",
+      "code": "MDG-TS330",
+      "category": "transmission-330",
+      "subType": "330/132kV Terminal Substation",
+      "voltageKv": 330,
+      "state": "Borno",
+      "operator": "TCN",
+      "coordinates": [
+        13.1286,
+        11.7712
+      ],
+      "installedCapacityMw": 150,
+      "availableCapacityMw": null,
+      "busVoltageKv": 323.5,
+      "frequencyHz": 49.96,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-akangba",
+      "name": "Akangba 330/132/33kV Transmission Substation",
+      "code": "AKG-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Metro Hub",
+      "voltageKv": 330,
+      "state": "Lagos",
+      "operator": "TCN",
+      "coordinates": [
+        3.3478,
+        6.4944
+      ],
+      "installedCapacityMw": 480,
+      "availableCapacityMw": null,
+      "busVoltageKv": 327.4,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 5,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts-ajah",
+      "name": "Ajah 330/132/33kV Transmission Substation",
+      "code": "AJH-TS330",
+      "category": "transmission-330",
+      "subType": "330/132/33kV Lekki Corridor Hub",
+      "voltageKv": 330,
+      "state": "Lagos",
+      "operator": "TCN",
+      "coordinates": [
+        3.5752,
+        6.4698
+      ],
+      "installedCapacityMw": 420,
+      "availableCapacityMw": null,
+      "busVoltageKv": 329.6,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 4,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-alagbon",
+      "name": "Alagbon (Ikoyi/VI) 132/33kV Substation",
+      "code": "ALG-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV Urban Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Lagos",
+      "operator": "TCN",
+      "coordinates": [
+        3.4284,
+        6.4538
+      ],
+      "installedCapacityMw": 180,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131.2,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-maryland",
+      "name": "Maryland 132/33kV Transmission Substation",
+      "code": "MLD-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV Urban Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Lagos",
+      "operator": "TCN",
+      "coordinates": [
+        3.3688,
+        6.5714
+      ],
+      "installedCapacityMw": 180,
+      "availableCapacityMw": null,
+      "busVoltageKv": 130.4,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-apo",
+      "name": "Apo (Abuja) 132/33kV Transmission Substation",
+      "code": "APO-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV Metro Sub-Transmission",
+      "voltageKv": 132,
+      "state": "FCT Abuja",
+      "operator": "TCN",
+      "coordinates": [
+        7.4926,
+        8.9942
+      ],
+      "installedCapacityMw": 200,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131.5,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-ph-main",
+      "name": "Port Harcourt Main 132/33kV Substation",
+      "code": "PHM-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV Metro Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Rivers",
+      "operator": "TCN",
+      "coordinates": [
+        7.0195,
+        4.8156
+      ],
+      "installedCapacityMw": 180,
+      "availableCapacityMw": null,
+      "busVoltageKv": 130.9,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-vi-ekedc",
+      "name": "Victoria Island (Ahmadu Bello) 33/11kV Injection Substation",
+      "code": "VI-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Lagos",
+      "operator": "EKEDC",
+      "coordinates": [
+        3.4198,
+        6.4281
+      ],
+      "installedCapacityMw": 45,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.8,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-lekki-ekedc",
+      "name": "Lekki Phase 1 (Admiralty) 33/11kV Injection Substation",
+      "code": "LKK-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Lagos",
+      "operator": "EKEDC",
+      "coordinates": [
+        3.4742,
+        6.4474
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.9,
+      "frequencyHz": 50.01,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-ikeja-gra",
+      "name": "Ikeja GRA (Oba Akinjobi) 33/11kV Injection Substation",
+      "code": "GRA-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Lagos",
+      "operator": "IKEDC",
+      "coordinates": [
+        3.3514,
+        6.5844
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.5,
+      "frequencyHz": 49.99,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-wuse-aedc",
+      "name": "Wuse II (Adetokunbo Ademola) 33/11kV Injection Substation",
+      "code": "WUS-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "FCT Abuja",
+      "operator": "AEDC",
+      "coordinates": [
+        7.4812,
+        9.0765
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.7,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-ph-gra",
+      "name": "New GRA Phase 2 33/11kV Injection Substation",
+      "code": "PHG-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Rivers",
+      "operator": "PHED",
+      "coordinates": [
+        6.9942,
+        4.8286
+      ],
+      "installedCapacityMw": 22.5,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-kano-bompai",
+      "name": "Bompai Industrial 33/11kV Injection Substation",
+      "code": "BMP-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV Industrial Injection Substation",
+      "voltageKv": 33,
+      "state": "Kano",
+      "operator": "KEDCO",
+      "coordinates": [
+        8.5542,
+        12.0124
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.1,
+      "frequencyHz": 49.97,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-enugu-ind",
+      "name": "Independence Layout 33/11kV Injection Substation",
+      "code": "IND-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Enugu",
+      "operator": "EEDC",
+      "coordinates": [
+        7.5174,
+        6.4368
+      ],
+      "installedCapacityMw": 22.5,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.7,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-abeokuta",
+      "name": "Abeokuta 132/33kV Substation",
+      "code": "ABK-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Ogun",
+      "operator": "TCN",
+      "coordinates": [
+        3.3619,
+        7.1475
+      ],
+      "installedCapacityMw": 150,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-sagamu",
+      "name": "Sagamu 132/33kV Substation",
+      "code": "SGM-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Ogun",
+      "operator": "TCN",
+      "coordinates": [
+        3.6319,
+        6.8433
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-akure",
+      "name": "Akure 132/33kV Substation",
+      "code": "AKR-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Ondo",
+      "operator": "TCN",
+      "coordinates": [
+        5.195,
+        7.2571
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-ado-ekiti",
+      "name": "Ado-Ekiti 132/33kV Substation",
+      "code": "ADK-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Ekiti",
+      "operator": "TCN",
+      "coordinates": [
+        5.2209,
+        7.6233
+      ],
+      "installedCapacityMw": 100,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-ile-ife",
+      "name": "Ile-Ife 132/33kV Substation",
+      "code": "IFE-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Osun",
+      "operator": "TCN",
+      "coordinates": [
+        4.56,
+        7.4905
+      ],
+      "installedCapacityMw": 100,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-warri",
+      "name": "Effurun (Warri) 132/33kV Substation",
+      "code": "WAR-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Delta",
+      "operator": "TCN",
+      "coordinates": [
+        5.7805,
+        5.5544
+      ],
+      "installedCapacityMw": 180,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-yenagoa",
+      "name": "Yenagoa (Gbarain) 132/33kV Substation",
+      "code": "YNG-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Bayelsa",
+      "operator": "TCN",
+      "coordinates": [
+        6.2986,
+        4.9412
+      ],
+      "installedCapacityMw": 100,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-uyo",
+      "name": "Uyo (Afaha Ube) 132/33kV Substation",
+      "code": "UYO-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Akwa Ibom",
+      "operator": "TCN",
+      "coordinates": [
+        7.9304,
+        5.0377
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-calabar",
+      "name": "Calabar (Adiabo) 132/33kV Substation",
+      "code": "CLB-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Cross River",
+      "operator": "TCN",
+      "coordinates": [
+        8.3345,
+        5.0124
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-owerri",
+      "name": "Owerri (Egbu) 132/33kV Substation",
+      "code": "OWR-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Imo",
+      "operator": "TCN",
+      "coordinates": [
+        7.0498,
+        5.4836
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-awka",
+      "name": "Awka (Agu-Awka) 132/33kV Substation",
+      "code": "AWK-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Anambra",
+      "operator": "TCN",
+      "coordinates": [
+        7.0815,
+        6.2107
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-abakaliki",
+      "name": "Abakaliki 132/33kV Substation",
+      "code": "ABK-EBN",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Ebonyi",
+      "operator": "TCN",
+      "coordinates": [
+        8.1137,
+        6.3249
+      ],
+      "installedCapacityMw": 100,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-minna",
+      "name": "Minna 132/33kV Substation",
+      "code": "MNA-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Niger",
+      "operator": "TCN",
+      "coordinates": [
+        6.5569,
+        9.6139
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-lokoja",
+      "name": "Lokoja 132/33kV Substation",
+      "code": "LKJ-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Kogi",
+      "operator": "TCN",
+      "coordinates": [
+        6.7405,
+        7.8023
+      ],
+      "installedCapacityMw": 100,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-lafia",
+      "name": "Lafia 132/33kV Substation",
+      "code": "LAF-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Nasarawa",
+      "operator": "TCN",
+      "coordinates": [
+        8.5167,
+        8.4939
+      ],
+      "installedCapacityMw": 100,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-zaria",
+      "name": "Zaria 132/33kV Substation",
+      "code": "ZAR-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Kaduna",
+      "operator": "TCN",
+      "coordinates": [
+        7.7227,
+        11.0855
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-katsina",
+      "name": "Katsina 132/33kV Substation",
+      "code": "KTS-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Katsina",
+      "operator": "TCN",
+      "coordinates": [
+        7.6018,
+        12.9816
+      ],
+      "installedCapacityMw": 100,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-sokoto",
+      "name": "Sokoto 132/33kV Substation",
+      "code": "SKT-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Sokoto",
+      "operator": "TCN",
+      "coordinates": [
+        5.239,
+        13.0622
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-gusau",
+      "name": "Gusau 132/33kV Substation",
+      "code": "GUS-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Zamfara",
+      "operator": "TCN",
+      "coordinates": [
+        6.6641,
+        12.1628
+      ],
+      "installedCapacityMw": 90,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-bauchi",
+      "name": "Bauchi 132/33kV Substation",
+      "code": "BAU-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Bauchi",
+      "operator": "TCN",
+      "coordinates": [
+        9.8442,
+        10.3158
+      ],
+      "installedCapacityMw": 120,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-damaturu",
+      "name": "Damaturu 132/33kV Substation",
+      "code": "DMT-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Yobe",
+      "operator": "TCN",
+      "coordinates": [
+        11.9608,
+        11.747
+      ],
+      "installedCapacityMw": 90,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "ts132-jalingo",
+      "name": "Jalingo 132/33kV Substation",
+      "code": "JLG-TS132",
+      "category": "transmission-132",
+      "subType": "132/33kV TCN Sub-Transmission",
+      "voltageKv": 132,
+      "state": "Taraba",
+      "operator": "TCN",
+      "coordinates": [
+        11.3596,
+        8.8937
+      ],
+      "installedCapacityMw": 70,
+      "availableCapacityMw": null,
+      "busVoltageKv": 131,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-ibadan-ring",
+      "name": "Ring Road 33/11kV Injection Substation",
+      "code": "RNG-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Oyo",
+      "operator": "IBEDC",
+      "coordinates": [
+        3.8645,
+        7.349
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-benin-gra",
+      "name": "Benin GRA 33/11kV Injection Substation",
+      "code": "BGR-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Edo",
+      "operator": "BEDC",
+      "coordinates": [
+        5.6145,
+        6.3176
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-maitama-aedc",
+      "name": "Maitama 33/11kV Injection Substation",
+      "code": "MTM-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "FCT Abuja",
+      "operator": "AEDC",
+      "coordinates": [
+        7.4982,
+        9.0882
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-surulere-ekedc",
+      "name": "Surulere (Bode Thomas) 33/11kV Injection",
+      "code": "SRL-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Lagos",
+      "operator": "EKEDC",
+      "coordinates": [
+        3.3562,
+        6.4985
+      ],
+      "installedCapacityMw": 37.5,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 3,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-uyo-ewet",
+      "name": "Ewet Housing 33/11kV Injection Substation",
+      "code": "EWT-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Akwa Ibom",
+      "operator": "PHED",
+      "coordinates": [
+        7.9495,
+        5.0195
+      ],
+      "installedCapacityMw": 22.5,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-kaduna-barnawa",
+      "name": "Barnawa 33/11kV Injection Substation",
+      "code": "BNW-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Kaduna",
+      "operator": "KAEDCO",
+      "coordinates": [
+        7.4342,
+        10.4838
+      ],
+      "installedCapacityMw": 30,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-jos-bukuru",
+      "name": "Bukuru 33/11kV Injection Substation",
+      "code": "BKR-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Plateau",
+      "operator": "JED",
+      "coordinates": [
+        8.8642,
+        9.7932
+      ],
+      "installedCapacityMw": 22.5,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    },
+    {
+      "id": "dist-yola-jimeta",
+      "name": "Jimeta 33/11kV Injection Substation",
+      "code": "JMT-INJ33",
+      "category": "distribution-33",
+      "subType": "33/11kV DisCo Injection Substation",
+      "voltageKv": 33,
+      "state": "Adamawa",
+      "operator": "YEDC",
+      "coordinates": [
+        12.452,
+        9.2795
+      ],
+      "installedCapacityMw": 22.5,
+      "availableCapacityMw": null,
+      "busVoltageKv": 32.6,
+      "frequencyHz": 50,
+      "status": "online",
+      "transformerCount": 2,
+      "generatorCount": 0,
+      "isScadaMaster": false,
+      "isHydro": false,
+      "asdu": null
+    }
+  ],
+  "powerLines": [
+    {
+      "id": "ln-egb-ikw",
+      "name": "Egbin – Ikeja West 330kV Double Circuit",
+      "fromId": "gen-egbin",
+      "toId": "ts-ikeja-west",
+      "fromName": "Egbin Thermal Power Station",
+      "toName": "Ikeja West 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×400mm² ACSR Bison (Quad Bundle)",
+      "thermalRatingMw": 1120,
+      "lengthKm": 62,
+      "operator": "TCN",
+      "flowMw": 845,
+      "currentA": 1556,
+      "loadingPct": 75,
+      "lossesMw": 9.43,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-EGB-IKW",
+      "coordinates": [
+        [
+          3.6153,
+          6.5631
+        ],
+        [
+          3.45,
+          6.62
+        ],
+        [
+          3.2372,
+          6.6094
+        ]
+      ]
+    },
+    {
+      "id": "ln-egb-ajh",
+      "name": "Egbin – Ajah 330kV Double Circuit",
+      "fromId": "gen-egbin",
+      "toId": "ts-ajah",
+      "fromName": "Egbin Thermal Power Station",
+      "toName": "Ajah 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 920,
+      "lengthKm": 18,
+      "operator": "TCN",
+      "flowMw": 320,
+      "currentA": 589,
+      "loadingPct": 35,
+      "lossesMw": 1.04,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-EGB-AJH",
+      "coordinates": [
+        [
+          3.6153,
+          6.5631
+        ],
+        [
+          3.62,
+          6.51
+        ],
+        [
+          3.5752,
+          6.4698
+        ]
+      ]
+    },
+    {
+      "id": "ln-ikw-akg",
+      "name": "Ikeja West – Akangba 330kV Double Circuit",
+      "fromId": "ts-ikeja-west",
+      "toId": "ts-akangba",
+      "fromName": "Ikeja West 330/132/33kV Transmission Substation",
+      "toName": "Akangba 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 920,
+      "lengthKm": 21,
+      "operator": "TCN",
+      "flowMw": 465,
+      "currentA": 856,
+      "loadingPct": 51,
+      "lossesMw": 1.76,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-IKW-AKG",
+      "coordinates": [
+        [
+          3.2372,
+          6.6094
+        ],
+        [
+          3.29,
+          6.55
+        ],
+        [
+          3.3478,
+          6.4944
+        ]
+      ]
+    },
+    {
+      "id": "ln-ikw-olr",
+      "name": "Olorunsogo – Ikeja West 330kV Line",
+      "fromId": "gen-olorunsogo",
+      "toId": "ts-ikeja-west",
+      "fromName": "Olorunsogo I & II (Papalanto) Power Station",
+      "toName": "Ikeja West 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 880,
+      "lengthKm": 44,
+      "operator": "TCN",
+      "flowMw": 390,
+      "currentA": 718,
+      "loadingPct": 44,
+      "lossesMw": 3.09,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-IKW-OLR",
+      "coordinates": [
+        [
+          3.3144,
+          6.8819
+        ],
+        [
+          3.26,
+          6.74
+        ],
+        [
+          3.2372,
+          6.6094
+        ]
+      ]
+    },
+    {
+      "id": "ln-olr-ayd",
+      "name": "Olorunsogo – Ayede (Ibadan) 330kV Line",
+      "fromId": "gen-olorunsogo",
+      "toId": "ts-ayede",
+      "fromName": "Olorunsogo I & II (Papalanto) Power Station",
+      "toName": "Ayede (Ibadan) 330/132/33kV Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 89,
+      "operator": "TCN",
+      "flowMw": 245,
+      "currentA": 451,
+      "loadingPct": 47,
+      "lossesMw": 3.92,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-OLR-AYD",
+      "coordinates": [
+        [
+          3.3144,
+          6.8819
+        ],
+        [
+          3.58,
+          7.12
+        ],
+        [
+          3.8682,
+          7.3612
+        ]
+      ]
+    },
+    {
+      "id": "ln-ikw-ayd",
+      "name": "Ikeja West – Ayede 330kV Corridor",
+      "fromId": "ts-ikeja-west",
+      "toId": "ts-ayede",
+      "fromName": "Ikeja West 330/132/33kV Transmission Substation",
+      "toName": "Ayede (Ibadan) 330/132/33kV Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 137,
+      "operator": "TCN",
+      "flowMw": 310,
+      "currentA": 571,
+      "loadingPct": 60,
+      "lossesMw": 7.64,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-IKW-AYD",
+      "coordinates": [
+        [
+          3.2372,
+          6.6094
+        ],
+        [
+          3.54,
+          6.95
+        ],
+        [
+          3.8682,
+          7.3612
+        ]
+      ]
+    },
+    {
+      "id": "ln-ayd-osg",
+      "name": "Ayede – Osogbo 330kV Transmission Line",
+      "fromId": "ts-ayede",
+      "toId": "ts-osogbo",
+      "fromName": "Ayede (Ibadan) 330/132/33kV Substation",
+      "toName": "Osogbo 330/132kV Substation & National Control Centre (NCC)",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 119,
+      "operator": "TCN",
+      "flowMw": 285,
+      "currentA": 525,
+      "loadingPct": 55,
+      "lossesMw": 6.1,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-AYD-OSG",
+      "coordinates": [
+        [
+          3.8682,
+          7.3612
+        ],
+        [
+          4.21,
+          7.58
+        ],
+        [
+          4.5418,
+          7.7827
+        ]
+      ]
+    },
+    {
+      "id": "ln-ikw-omt",
+      "name": "Omotosho – Ikeja West 330kV Line",
+      "fromId": "gen-omotosho",
+      "toId": "ts-ikeja-west",
+      "fromName": "Omotosho I & II Power Station",
+      "toName": "Ikeja West 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 540,
+      "lengthKm": 185,
+      "operator": "TCN",
+      "flowMw": 365,
+      "currentA": 672,
+      "loadingPct": 68,
+      "lossesMw": 12.15,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-IKW-OMT",
+      "coordinates": [
+        [
+          4.7108,
+          6.7358
+        ],
+        [
+          4.05,
+          6.69
+        ],
+        [
+          3.2372,
+          6.6094
+        ]
+      ]
+    },
+    {
+      "id": "ln-ben-omt",
+      "name": "Benin – Omotosho 330kV Line",
+      "fromId": "ts-benin",
+      "toId": "gen-omotosho",
+      "fromName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "toName": "Omotosho I & II Power Station",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 540,
+      "lengthKm": 120,
+      "operator": "TCN",
+      "flowMw": 295,
+      "currentA": 543,
+      "loadingPct": 55,
+      "lossesMw": 6.37,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-BEN-OMT",
+      "coordinates": [
+        [
+          5.6366,
+          6.3821
+        ],
+        [
+          5.18,
+          6.56
+        ],
+        [
+          4.7108,
+          6.7358
+        ]
+      ]
+    },
+    {
+      "id": "ln-ben-ikw",
+      "name": "Benin – Ikeja West 330kV Direct Tie",
+      "fromId": "ts-benin",
+      "toId": "ts-ikeja-west",
+      "fromName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "toName": "Ikeja West 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 280,
+      "operator": "TCN",
+      "flowMw": 455,
+      "currentA": 838,
+      "loadingPct": 88,
+      "lossesMw": 22.93,
+      "status": "warning",
+      "scadaTag": "LINE.330KV.LN-BEN-IKW",
+      "coordinates": [
+        [
+          5.6366,
+          6.3821
+        ],
+        [
+          4.9,
+          6.48
+        ],
+        [
+          4.1,
+          6.55
+        ],
+        [
+          3.2372,
+          6.6094
+        ]
+      ]
+    },
+    {
+      "id": "ln-ben-osg",
+      "name": "Benin – Osogbo 330kV Trunk Line",
+      "fromId": "ts-benin",
+      "toId": "ts-osogbo",
+      "fromName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "toName": "Osogbo 330/132kV Substation & National Control Centre (NCC)",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 960,
+      "lengthKm": 251,
+      "operator": "TCN",
+      "flowMw": 515,
+      "currentA": 948,
+      "loadingPct": 54,
+      "lossesMw": 23.27,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-BEN-OSG",
+      "coordinates": [
+        [
+          5.6366,
+          6.3821
+        ],
+        [
+          5.25,
+          7.12
+        ],
+        [
+          4.5418,
+          7.7827
+        ]
+      ]
+    },
+    {
+      "id": "ln-azr-ben",
+      "name": "Azura-Edo IPP – Benin 330kV Evacuator",
+      "fromId": "gen-azura",
+      "toId": "ts-benin",
+      "fromName": "Azura-Edo Independent Power Plant",
+      "toName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×400mm² ACSR Bison",
+      "thermalRatingMw": 1040,
+      "lengthKm": 11,
+      "operator": "TCN",
+      "flowMw": 440,
+      "currentA": 810,
+      "loadingPct": 42,
+      "lossesMw": 0.87,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-AZR-BEN",
+      "coordinates": [
+        [
+          5.6786,
+          6.4133
+        ],
+        [
+          5.6366,
+          6.3821
+        ]
+      ]
+    },
+    {
+      "id": "ln-dlt-ben",
+      "name": "Delta (Ughelli) – Benin 330kV Double Circuit",
+      "fromId": "gen-delta",
+      "toId": "ts-benin",
+      "fromName": "Delta (Ughelli) Thermal Power Station",
+      "toName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 920,
+      "lengthKm": 107,
+      "operator": "TCN",
+      "flowMw": 545,
+      "currentA": 1004,
+      "loadingPct": 59,
+      "lossesMw": 10.5,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-DLT-BEN",
+      "coordinates": [
+        [
+          5.9156,
+          5.5411
+        ],
+        [
+          5.78,
+          5.95
+        ],
+        [
+          5.6366,
+          6.3821
+        ]
+      ]
+    },
+    {
+      "id": "ln-ben-ont",
+      "name": "Benin – Onitsha 330kV Double Circuit",
+      "fromId": "ts-benin",
+      "toId": "ts-onitsha",
+      "fromName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "toName": "Onitsha 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 960,
+      "lengthKm": 137,
+      "operator": "TCN",
+      "flowMw": 610,
+      "currentA": 1123,
+      "loadingPct": 64,
+      "lossesMw": 15.04,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-BEN-ONT",
+      "coordinates": [
+        [
+          5.6366,
+          6.3821
+        ],
+        [
+          6.22,
+          6.24
+        ],
+        [
+          6.8012,
+          6.1355
+        ]
+      ]
+    },
+    {
+      "id": "ln-okp-ont",
+      "name": "Okpai IPP – Onitsha 330kV Double Circuit",
+      "fromId": "gen-okpai",
+      "toId": "ts-onitsha",
+      "fromName": "Okpai Independent Power Plant",
+      "toName": "Onitsha 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 900,
+      "lengthKm": 56,
+      "operator": "TCN",
+      "flowMw": 420,
+      "currentA": 773,
+      "loadingPct": 47,
+      "lossesMw": 4.23,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-OKP-ONT",
+      "coordinates": [
+        [
+          6.5759,
+          5.7097
+        ],
+        [
+          6.69,
+          5.92
+        ],
+        [
+          6.8012,
+          6.1355
+        ]
+      ]
+    },
+    {
+      "id": "ln-ont-nhv",
+      "name": "Onitsha – New Haven (Enugu) 330kV Line",
+      "fromId": "ts-onitsha",
+      "toId": "ts-new-haven",
+      "fromName": "Onitsha 330/132kV Transmission Substation",
+      "toName": "New Haven (Enugu) 330/132/33kV Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 900,
+      "lengthKm": 96,
+      "operator": "TCN",
+      "flowMw": 485,
+      "currentA": 893,
+      "loadingPct": 54,
+      "lossesMw": 8.38,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-ONT-NHV",
+      "coordinates": [
+        [
+          6.8012,
+          6.1355
+        ],
+        [
+          7.18,
+          6.3
+        ],
+        [
+          7.5267,
+          6.4539
+        ]
+      ]
+    },
+    {
+      "id": "ln-nhv-ugw",
+      "name": "New Haven – Ugwuaji 330kV Interlink",
+      "fromId": "ts-new-haven",
+      "toId": "ts-ugwuaji",
+      "fromName": "New Haven (Enugu) 330/132/33kV Substation",
+      "toName": "Ugwuaji 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 900,
+      "lengthKm": 12,
+      "operator": "TCN",
+      "flowMw": 340,
+      "currentA": 626,
+      "loadingPct": 38,
+      "lossesMw": 0.73,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-NHV-UGW",
+      "coordinates": [
+        [
+          7.5267,
+          6.4539
+        ],
+        [
+          7.5419,
+          6.3924
+        ]
+      ]
+    },
+    {
+      "id": "ln-ont-alj",
+      "name": "Onitsha – Alaoji 330kV Corridor",
+      "fromId": "ts-onitsha",
+      "toId": "ts-alaoji",
+      "fromName": "Onitsha 330/132kV Transmission Substation",
+      "toName": "Alaoji 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 940,
+      "lengthKm": 138,
+      "operator": "TCN",
+      "flowMw": 470,
+      "currentA": 866,
+      "loadingPct": 50,
+      "lossesMw": 11.67,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-ONT-ALJ",
+      "coordinates": [
+        [
+          6.8012,
+          6.1355
+        ],
+        [
+          7.05,
+          5.62
+        ],
+        [
+          7.3264,
+          5.0872
+        ]
+      ]
+    },
+    {
+      "id": "ln-afm-alj",
+      "name": "Afam – Alaoji 330kV Double Circuit",
+      "fromId": "gen-afam",
+      "toId": "ts-alaoji",
+      "fromName": "Afam IV–VI Power Station Complex",
+      "toName": "Alaoji 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×400mm² ACSR Bison",
+      "thermalRatingMw": 1050,
+      "lengthKm": 28,
+      "operator": "TCN",
+      "flowMw": 625,
+      "currentA": 1151,
+      "loadingPct": 60,
+      "lossesMw": 3.15,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-AFM-ALJ",
+      "coordinates": [
+        [
+          7.2557,
+          4.8504
+        ],
+        [
+          7.3264,
+          5.0872
+        ]
+      ]
+    },
+    {
+      "id": "ln-cal-alj",
+      "name": "Calabar (Odukpani) – Alaoji 330kV Double Circuit",
+      "fromId": "gen-calabar",
+      "toId": "ts-alaoji",
+      "fromName": "Odukpani (Calabar) NIPP Power Station",
+      "toName": "Alaoji 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 900,
+      "lengthKm": 118,
+      "operator": "TCN",
+      "flowMw": 375,
+      "currentA": 691,
+      "loadingPct": 42,
+      "lossesMw": 7.97,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-CAL-ALJ",
+      "coordinates": [
+        [
+          8.2736,
+          5.1892
+        ],
+        [
+          7.82,
+          5.1
+        ],
+        [
+          7.3264,
+          5.0872
+        ]
+      ]
+    },
+    {
+      "id": "ln-ben-ajk",
+      "name": "Benin – Ajaokuta 330kV Double Circuit",
+      "fromId": "ts-benin",
+      "toId": "ts-ajaokuta",
+      "fromName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "toName": "Ajaokuta 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 920,
+      "lengthKm": 195,
+      "operator": "TCN",
+      "flowMw": 530,
+      "currentA": 976,
+      "loadingPct": 58,
+      "lossesMw": 18.6,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-BEN-AJK",
+      "coordinates": [
+        [
+          5.6366,
+          6.3821
+        ],
+        [
+          6.18,
+          6.95
+        ],
+        [
+          6.6542,
+          7.5561
+        ]
+      ]
+    },
+    {
+      "id": "ln-ger-ajk",
+      "name": "Geregu – Ajaokuta 330kV Double Circuit",
+      "fromId": "gen-geregu",
+      "toId": "ts-ajaokuta",
+      "fromName": "Geregu I & II Gas Power Station",
+      "toName": "Ajaokuta 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×400mm² ACSR Bison",
+      "thermalRatingMw": 1020,
+      "lengthKm": 11,
+      "operator": "TCN",
+      "flowMw": 590,
+      "currentA": 1087,
+      "loadingPct": 58,
+      "lossesMw": 1.17,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-GER-AJK",
+      "coordinates": [
+        [
+          6.6597,
+          7.4706
+        ],
+        [
+          6.6542,
+          7.5561
+        ]
+      ]
+    },
+    {
+      "id": "ln-ajk-gwg",
+      "name": "Ajaokuta – Gwagwalada 330kV North-South Tie",
+      "fromId": "ts-ajaokuta",
+      "toId": "ts-gwagwalada",
+      "fromName": "Ajaokuta 330/132kV Transmission Substation",
+      "toName": "Gwagwalada 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 920,
+      "lengthKm": 168,
+      "operator": "TCN",
+      "flowMw": 560,
+      "currentA": 1031,
+      "loadingPct": 61,
+      "lossesMw": 16.93,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-AJK-GWG",
+      "coordinates": [
+        [
+          6.6542,
+          7.5561
+        ],
+        [
+          6.86,
+          8.26
+        ],
+        [
+          7.0816,
+          8.9431
+        ]
+      ]
+    },
+    {
+      "id": "ln-gwg-ktm",
+      "name": "Gwagwalada – Katampe (Abuja) 330kV Double Circuit",
+      "fromId": "ts-gwagwalada",
+      "toId": "ts-katampe",
+      "fromName": "Gwagwalada 330/132kV Transmission Substation",
+      "toName": "Katampe (Abuja) 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 940,
+      "lengthKm": 48,
+      "operator": "TCN",
+      "flowMw": 495,
+      "currentA": 912,
+      "loadingPct": 53,
+      "lossesMw": 4.28,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-GWG-KTM",
+      "coordinates": [
+        [
+          7.0816,
+          8.9431
+        ],
+        [
+          7.26,
+          9.03
+        ],
+        [
+          7.4608,
+          9.1049
+        ]
+      ]
+    },
+    {
+      "id": "ln-knj-bkb",
+      "name": "Kainji – Birnin Kebbi 330kV Line (WAPP Corridor)",
+      "fromId": "gen-kainji",
+      "toId": "ts-birnin-kebbi",
+      "fromName": "Kainji Hydroelectric Power Station",
+      "toName": "Birnin Kebbi 330/132kV Substation (WAPP Link)",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 310,
+      "operator": "TCN / WAPP",
+      "flowMw": 225,
+      "currentA": 414,
+      "loadingPct": 43,
+      "lossesMw": 12.55,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-KNJ-BKB",
+      "coordinates": [
+        [
+          4.6121,
+          9.8637
+        ],
+        [
+          4.36,
+          11.15
+        ],
+        [
+          4.2011,
+          12.4539
+        ]
+      ]
+    },
+    {
+      "id": "ln-knj-jeb",
+      "name": "Kainji – Jebba 330kV Double Circuit",
+      "fromId": "gen-kainji",
+      "toId": "gen-jebba",
+      "fromName": "Kainji Hydroelectric Power Station",
+      "toName": "Jebba Hydroelectric Power Station",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 980,
+      "lengthKm": 81,
+      "operator": "TCN",
+      "flowMw": 490,
+      "currentA": 902,
+      "loadingPct": 50,
+      "lossesMw": 7.14,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-KNJ-JEB",
+      "coordinates": [
+        [
+          4.6121,
+          9.8637
+        ],
+        [
+          4.71,
+          9.5
+        ],
+        [
+          4.7896,
+          9.1409
+        ]
+      ]
+    },
+    {
+      "id": "ln-jeb-gnm",
+      "name": "Jebba – Ganmo (Ilorin) 330kV Line",
+      "fromId": "gen-jebba",
+      "toId": "ts-ganmo",
+      "fromName": "Jebba Hydroelectric Power Station",
+      "toName": "Ganmo (Ilorin) 330/132kV Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 82,
+      "operator": "TCN",
+      "flowMw": 295,
+      "currentA": 543,
+      "loadingPct": 57,
+      "lossesMw": 4.35,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-JEB-GNM",
+      "coordinates": [
+        [
+          4.7896,
+          9.1409
+        ],
+        [
+          4.68,
+          8.78
+        ],
+        [
+          4.6025,
+          8.4264
+        ]
+      ]
+    },
+    {
+      "id": "ln-gnm-osg",
+      "name": "Ganmo – Osogbo 330kV Line",
+      "fromId": "ts-ganmo",
+      "toId": "ts-osogbo",
+      "fromName": "Ganmo (Ilorin) 330/132kV Substation",
+      "toName": "Osogbo 330/132kV Substation & National Control Centre (NCC)",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 76,
+      "operator": "TCN",
+      "flowMw": 260,
+      "currentA": 479,
+      "loadingPct": 50,
+      "lossesMw": 3.56,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-GNM-OSG",
+      "coordinates": [
+        [
+          4.6025,
+          8.4264
+        ],
+        [
+          4.58,
+          8.11
+        ],
+        [
+          4.5418,
+          7.7827
+        ]
+      ]
+    },
+    {
+      "id": "ln-jeb-osg",
+      "name": "Jebba – Osogbo 330kV Direct Double Circuit",
+      "fromId": "gen-jebba",
+      "toId": "ts-osogbo",
+      "fromName": "Jebba Hydroelectric Power Station",
+      "toName": "Osogbo 330/132kV Substation & National Control Centre (NCC)",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 960,
+      "lengthKm": 157,
+      "operator": "TCN",
+      "flowMw": 540,
+      "currentA": 994,
+      "loadingPct": 56,
+      "lossesMw": 15.26,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-JEB-OSG",
+      "coordinates": [
+        [
+          4.7896,
+          9.1409
+        ],
+        [
+          4.42,
+          8.45
+        ],
+        [
+          4.5418,
+          7.7827
+        ]
+      ]
+    },
+    {
+      "id": "ln-jeb-shr",
+      "name": "Jebba – Shiroro 330kV Double Circuit",
+      "fromId": "gen-jebba",
+      "toId": "gen-shiroro",
+      "fromName": "Jebba Hydroelectric Power Station",
+      "toName": "Shiroro Hydroelectric Power Station",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 960,
+      "lengthKm": 244,
+      "operator": "TCN",
+      "flowMw": 480,
+      "currentA": 884,
+      "loadingPct": 50,
+      "lossesMw": 21.08,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-JEB-SHR",
+      "coordinates": [
+        [
+          4.7896,
+          9.1409
+        ],
+        [
+          5.8,
+          9.52
+        ],
+        [
+          6.834,
+          9.975
+        ]
+      ]
+    },
+    {
+      "id": "ln-zng-shr",
+      "name": "Zungeru – Shiroro 330kV Double Circuit",
+      "fromId": "gen-zungeru",
+      "toId": "gen-shiroro",
+      "fromName": "Zungeru Hydroelectric Power Station",
+      "toName": "Shiroro Hydroelectric Power Station",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×400mm² ACSR Bison",
+      "thermalRatingMw": 1020,
+      "lengthKm": 66,
+      "operator": "TCN",
+      "flowMw": 495,
+      "currentA": 912,
+      "loadingPct": 49,
+      "lossesMw": 5.88,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-ZNG-SHR",
+      "coordinates": [
+        [
+          6.2922,
+          9.905
+        ],
+        [
+          6.834,
+          9.975
+        ]
+      ]
+    },
+    {
+      "id": "ln-shr-ktm",
+      "name": "Shiroro – Katampe (Abuja) 330kV Double Circuit",
+      "fromId": "gen-shiroro",
+      "toId": "ts-katampe",
+      "fromName": "Shiroro Hydroelectric Power Station",
+      "toName": "Katampe (Abuja) 330/132/33kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 940,
+      "lengthKm": 144,
+      "operator": "TCN",
+      "flowMw": 515,
+      "currentA": 948,
+      "loadingPct": 55,
+      "lossesMw": 13.35,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-SHR-KTM",
+      "coordinates": [
+        [
+          6.834,
+          9.975
+        ],
+        [
+          7.15,
+          9.52
+        ],
+        [
+          7.4608,
+          9.1049
+        ]
+      ]
+    },
+    {
+      "id": "ln-shr-kad",
+      "name": "Shiroro – Kaduna (Mando) 330kV Double Circuit",
+      "fromId": "gen-shiroro",
+      "toId": "ts-kaduna",
+      "fromName": "Shiroro Hydroelectric Power Station",
+      "toName": "Kaduna (Mando) 330/132/33kV Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 960,
+      "lengthKm": 96,
+      "operator": "TCN",
+      "flowMw": 690,
+      "currentA": 1271,
+      "loadingPct": 72,
+      "lossesMw": 11.92,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-SHR-KAD",
+      "coordinates": [
+        [
+          6.834,
+          9.975
+        ],
+        [
+          7.12,
+          10.28
+        ],
+        [
+          7.4021,
+          10.5734
+        ]
+      ]
+    },
+    {
+      "id": "ln-kad-kan",
+      "name": "Kaduna – Kumbotso (Kano) 330kV Line",
+      "fromId": "ts-kaduna",
+      "toId": "ts-kano",
+      "fromName": "Kaduna (Mando) 330/132/33kV Substation",
+      "toName": "Kumbotso (Kano) 330/132/33kV Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 880,
+      "lengthKm": 230,
+      "operator": "TCN",
+      "flowMw": 465,
+      "currentA": 856,
+      "loadingPct": 53,
+      "lossesMw": 19.25,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-KAD-KAN",
+      "coordinates": [
+        [
+          7.4021,
+          10.5734
+        ],
+        [
+          7.92,
+          11.24
+        ],
+        [
+          8.5015,
+          11.8891
+        ]
+      ]
+    },
+    {
+      "id": "ln-kad-jos",
+      "name": "Kaduna – Jos 330kV Corridor",
+      "fromId": "ts-kaduna",
+      "toId": "ts-jos",
+      "fromName": "Kaduna (Mando) 330/132/33kV Substation",
+      "toName": "Jos (Makeri) 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 197,
+      "operator": "TCN",
+      "flowMw": 325,
+      "currentA": 599,
+      "loadingPct": 63,
+      "lossesMw": 11.52,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-KAD-JOS",
+      "coordinates": [
+        [
+          7.4021,
+          10.5734
+        ],
+        [
+          8.15,
+          10.2
+        ],
+        [
+          8.8794,
+          9.8396
+        ]
+      ]
+    },
+    {
+      "id": "ln-ugw-mkd",
+      "name": "Ugwuaji – Makurdi (Apir) 330kV Double Circuit",
+      "fromId": "ts-ugwuaji",
+      "toId": "ts-makurdi",
+      "fromName": "Ugwuaji 330/132kV Transmission Substation",
+      "toName": "Makurdi (Apir) 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 920,
+      "lengthKm": 185,
+      "operator": "TCN",
+      "flowMw": 310,
+      "currentA": 571,
+      "loadingPct": 34,
+      "lossesMw": 10.32,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-UGW-MKD",
+      "coordinates": [
+        [
+          7.5419,
+          6.3924
+        ],
+        [
+          8.06,
+          7.05
+        ],
+        [
+          8.5522,
+          7.6414
+        ]
+      ]
+    },
+    {
+      "id": "ln-mkd-jos",
+      "name": "Makurdi – Jos 330kV Double Circuit",
+      "fromId": "ts-makurdi",
+      "toId": "ts-jos",
+      "fromName": "Makurdi (Apir) 330/132kV Transmission Substation",
+      "toName": "Jos (Makeri) 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 2,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 920,
+      "lengthKm": 274,
+      "operator": "TCN",
+      "flowMw": 295,
+      "currentA": 543,
+      "loadingPct": 32,
+      "lossesMw": 14.55,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-MKD-JOS",
+      "coordinates": [
+        [
+          8.5522,
+          7.6414
+        ],
+        [
+          8.74,
+          8.75
+        ],
+        [
+          8.8794,
+          9.8396
+        ]
+      ]
+    },
+    {
+      "id": "ln-jos-gmb",
+      "name": "Jos – Gombe 330kV North-East Spine",
+      "fromId": "ts-jos",
+      "toId": "ts-gombe",
+      "fromName": "Jos (Makeri) 330/132kV Transmission Substation",
+      "toName": "Gombe 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 520,
+      "lengthKm": 265,
+      "operator": "TCN",
+      "flowMw": 275,
+      "currentA": 506,
+      "loadingPct": 53,
+      "lossesMw": 13.12,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-JOS-GMB",
+      "coordinates": [
+        [
+          8.8794,
+          9.8396
+        ],
+        [
+          10.02,
+          10.12
+        ],
+        [
+          11.1673,
+          10.2897
+        ]
+      ]
+    },
+    {
+      "id": "ln-gmb-yol",
+      "name": "Gombe – Yola 330kV Radial Corridor",
+      "fromId": "ts-gombe",
+      "toId": "ts-yola",
+      "fromName": "Gombe 330/132kV Transmission Substation",
+      "toName": "Yola 330/132kV Transmission Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 480,
+      "lengthKm": 215,
+      "operator": "TCN",
+      "flowMw": 135,
+      "currentA": 249,
+      "loadingPct": 28,
+      "lossesMw": 5.22,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-GMB-YOL",
+      "coordinates": [
+        [
+          11.1673,
+          10.2897
+        ],
+        [
+          11.82,
+          9.75
+        ],
+        [
+          12.4582,
+          9.2596
+        ]
+      ]
+    },
+    {
+      "id": "ln-gmb-mdg",
+      "name": "Gombe – Damaturu – Maiduguri 330kV Corridor",
+      "fromId": "ts-gombe",
+      "toId": "ts-maiduguri",
+      "fromName": "Gombe 330/132kV Transmission Substation",
+      "toName": "Maiduguri (Molai) 330/132kV Substation",
+      "voltageKv": 330,
+      "circuits": 1,
+      "conductor": "2×350mm² ACSR Bison",
+      "thermalRatingMw": 480,
+      "lengthKm": 298,
+      "operator": "TCN",
+      "flowMw": 118,
+      "currentA": 217,
+      "loadingPct": 25,
+      "lossesMw": 6.33,
+      "status": "online",
+      "scadaTag": "LINE.330KV.LN-GMB-MDG",
+      "coordinates": [
+        [
+          11.1673,
+          10.2897
+        ],
+        [
+          11.96,
+          11.74
+        ],
+        [
+          13.1286,
+          11.7712
+        ]
+      ]
+    },
+    {
+      "id": "ln132-ikw-mld",
+      "name": "Ikeja West – Maryland 132kV Double Circuit",
+      "fromId": "ts-ikeja-west",
+      "toId": "ts132-maryland",
+      "fromName": "Ikeja West 330/132/33kV Transmission Substation",
+      "toName": "Maryland 132/33kV Transmission Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 240,
+      "lengthKm": 16,
+      "operator": "TCN",
+      "flowMw": 168,
+      "currentA": 773,
+      "loadingPct": 70,
+      "lossesMw": 0.48,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-IKW-MLD",
+      "coordinates": [
+        [
+          3.2372,
+          6.6094
+        ],
+        [
+          3.3,
+          6.59
+        ],
+        [
+          3.3688,
+          6.5714
+        ]
+      ]
+    },
+    {
+      "id": "ln132-akg-alg",
+      "name": "Akangba – Alagbon (Ikoyi) 132kV Underground/OH Line",
+      "fromId": "ts-akangba",
+      "toId": "ts132-alagbon",
+      "fromName": "Akangba 330/132/33kV Transmission Substation",
+      "toName": "Alagbon (Ikoyi/VI) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "630mm² XLPE / ACSR Bear",
+      "thermalRatingMw": 240,
+      "lengthKm": 11,
+      "operator": "TCN",
+      "flowMw": 152,
+      "currentA": 700,
+      "loadingPct": 63,
+      "lossesMw": 0.3,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-AKG-ALG",
+      "coordinates": [
+        [
+          3.3478,
+          6.4944
+        ],
+        [
+          3.39,
+          6.47
+        ],
+        [
+          3.4284,
+          6.4538
+        ]
+      ]
+    },
+    {
+      "id": "ln132-ajh-alg",
+      "name": "Ajah – Alagbon 132kV Lekki Ring",
+      "fromId": "ts-ajah",
+      "toId": "ts132-alagbon",
+      "fromName": "Ajah 330/132/33kV Transmission Substation",
+      "toName": "Alagbon (Ikoyi/VI) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 240,
+      "lengthKm": 17,
+      "operator": "TCN",
+      "flowMw": 141,
+      "currentA": 649,
+      "loadingPct": 59,
+      "lossesMw": 0.43,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-AJH-ALG",
+      "coordinates": [
+        [
+          3.5752,
+          6.4698
+        ],
+        [
+          3.5,
+          6.46
+        ],
+        [
+          3.4284,
+          6.4538
+        ]
+      ]
+    },
+    {
+      "id": "ln132-ktm-apo",
+      "name": "Katampe – Apo 132kV Abuja Metro Ring",
+      "fromId": "ts-katampe",
+      "toId": "ts132-apo",
+      "fromName": "Katampe (Abuja) 330/132/33kV Transmission Substation",
+      "toName": "Apo (Abuja) 132/33kV Transmission Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 240,
+      "lengthKm": 14,
+      "operator": "TCN",
+      "flowMw": 145,
+      "currentA": 668,
+      "loadingPct": 60,
+      "lossesMw": 0.37,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-KTM-APO",
+      "coordinates": [
+        [
+          7.4608,
+          9.1049
+        ],
+        [
+          7.48,
+          9.05
+        ],
+        [
+          7.4926,
+          8.9942
+        ]
+      ]
+    },
+    {
+      "id": "ln132-afm-phm",
+      "name": "Afam – Port Harcourt Main 132kV Double Circuit",
+      "fromId": "gen-afam",
+      "toId": "ts132-ph-main",
+      "fromName": "Afam IV–VI Power Station Complex",
+      "toName": "Port Harcourt Main 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 240,
+      "lengthKm": 28,
+      "operator": "TCN",
+      "flowMw": 162,
+      "currentA": 746,
+      "loadingPct": 68,
+      "lossesMw": 0.82,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-AFM-PHM",
+      "coordinates": [
+        [
+          7.2557,
+          4.8504
+        ],
+        [
+          7.13,
+          4.83
+        ],
+        [
+          7.0195,
+          4.8156
+        ]
+      ]
+    },
+    {
+      "id": "ln33-alg-vi",
+      "name": "Alagbon – Victoria Island 33kV Feeder",
+      "fromId": "ts132-alagbon",
+      "toId": "dist-vi-ekedc",
+      "fromName": "Alagbon (Ikoyi/VI) 132/33kV Substation",
+      "toName": "Victoria Island (Ahmadu Bello) 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "300mm² XLPE Underground Cable",
+      "thermalRatingMw": 48,
+      "lengthKm": 3.4,
+      "operator": "EKEDC",
+      "flowMw": 36,
+      "currentA": 663,
+      "loadingPct": 75,
+      "lossesMw": 0.02,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-ALG-VI",
+      "coordinates": [
+        [
+          3.4284,
+          6.4538
+        ],
+        [
+          3.4198,
+          6.4281
+        ]
+      ]
+    },
+    {
+      "id": "ln33-ajh-lkk",
+      "name": "Ajah – Lekki Phase 1 33kV Feeder",
+      "fromId": "ts-ajah",
+      "toId": "dist-lekki-ekedc",
+      "fromName": "Ajah 330/132/33kV Transmission Substation",
+      "toName": "Lekki Phase 1 (Admiralty) 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 1,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 36,
+      "lengthKm": 11.8,
+      "operator": "EKEDC",
+      "flowMw": 24,
+      "currentA": 442,
+      "loadingPct": 67,
+      "lossesMw": 0.05,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-AJH-LKK",
+      "coordinates": [
+        [
+          3.5752,
+          6.4698
+        ],
+        [
+          3.52,
+          6.45
+        ],
+        [
+          3.4742,
+          6.4474
+        ]
+      ]
+    },
+    {
+      "id": "ln33-mld-gra",
+      "name": "Maryland – Ikeja GRA 33kV Feeder",
+      "fromId": "ts132-maryland",
+      "toId": "dist-ikeja-gra",
+      "fromName": "Maryland 132/33kV Transmission Substation",
+      "toName": "Ikeja GRA (Oba Akinjobi) 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 42,
+      "lengthKm": 2.8,
+      "operator": "IKEDC",
+      "flowMw": 28,
+      "currentA": 516,
+      "loadingPct": 67,
+      "lossesMw": 0.01,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-MLD-GRA",
+      "coordinates": [
+        [
+          3.3688,
+          6.5714
+        ],
+        [
+          3.3514,
+          6.5844
+        ]
+      ]
+    },
+    {
+      "id": "ln33-ktm-wus",
+      "name": "Katampe – Wuse II 33kV Feeder",
+      "fromId": "ts-katampe",
+      "toId": "dist-wuse-aedc",
+      "fromName": "Katampe (Abuja) 330/132/33kV Transmission Substation",
+      "toName": "Wuse II (Adetokunbo Ademola) 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "240mm² XLPE Cable",
+      "thermalRatingMw": 42,
+      "lengthKm": 4.1,
+      "operator": "AEDC",
+      "flowMw": 26,
+      "currentA": 479,
+      "loadingPct": 62,
+      "lossesMw": 0.02,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-KTM-WUS",
+      "coordinates": [
+        [
+          7.4608,
+          9.1049
+        ],
+        [
+          7.4812,
+          9.0765
+        ]
+      ]
+    },
+    {
+      "id": "ln33-phm-gra",
+      "name": "PH Main – New GRA Phase 2 33kV Feeder",
+      "fromId": "ts132-ph-main",
+      "toId": "dist-ph-gra",
+      "fromName": "Port Harcourt Main 132/33kV Substation",
+      "toName": "New GRA Phase 2 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 1,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 32,
+      "lengthKm": 3.6,
+      "operator": "PHED",
+      "flowMw": 19,
+      "currentA": 350,
+      "loadingPct": 59,
+      "lossesMw": 0.01,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-PHM-GRA",
+      "coordinates": [
+        [
+          7.0195,
+          4.8156
+        ],
+        [
+          6.9942,
+          4.8286
+        ]
+      ]
+    },
+    {
+      "id": "ln33-kan-bmp",
+      "name": "Kumbotso – Bompai Industrial 33kV Feeder",
+      "fromId": "ts-kano",
+      "toId": "dist-kano-bompai",
+      "fromName": "Kumbotso (Kano) 330/132/33kV Substation",
+      "toName": "Bompai Industrial 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 40,
+      "lengthKm": 14.5,
+      "operator": "KEDCO",
+      "flowMw": 27,
+      "currentA": 497,
+      "loadingPct": 68,
+      "lossesMw": 0.07,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-KAN-BMP",
+      "coordinates": [
+        [
+          8.5015,
+          11.8891
+        ],
+        [
+          8.53,
+          11.95
+        ],
+        [
+          8.5542,
+          12.0124
+        ]
+      ]
+    },
+    {
+      "id": "ln33-nhv-ind",
+      "name": "New Haven – Independence Layout 33kV Feeder",
+      "fromId": "ts-new-haven",
+      "toId": "dist-enugu-ind",
+      "fromName": "New Haven (Enugu) 330/132/33kV Substation",
+      "toName": "Independence Layout 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 1,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 32,
+      "lengthKm": 2.5,
+      "operator": "EEDC",
+      "flowMw": 18,
+      "currentA": 331,
+      "loadingPct": 56,
+      "lossesMw": 0.01,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-NHV-IND",
+      "coordinates": [
+        [
+          7.5267,
+          6.4539
+        ],
+        [
+          7.5174,
+          6.4368
+        ]
+      ]
+    },
+    {
+      "id": "ln132-olr-abk",
+      "name": "Olorunsogo – Abeokuta 132kV Double Circuit",
+      "fromId": "gen-olorunsogo",
+      "toId": "ts132-abeokuta",
+      "fromName": "Olorunsogo I & II (Papalanto) Power Station",
+      "toName": "Abeokuta 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 34,
+      "operator": "TCN",
+      "flowMw": 138,
+      "currentA": 635,
+      "loadingPct": 63,
+      "lossesMw": 0.84,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-OLR-ABK",
+      "coordinates": [
+        [
+          3.3144,
+          6.8819
+        ],
+        [
+          3.3619,
+          7.1475
+        ]
+      ]
+    },
+    {
+      "id": "ln132-egb-sgm",
+      "name": "Egbin – Sagamu 132kV Double Circuit",
+      "fromId": "gen-egbin",
+      "toId": "ts132-sagamu",
+      "fromName": "Egbin Thermal Power Station",
+      "toName": "Sagamu 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 38,
+      "operator": "TCN",
+      "flowMw": 144,
+      "currentA": 663,
+      "loadingPct": 65,
+      "lossesMw": 0.98,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-EGB-SGM",
+      "coordinates": [
+        [
+          3.6153,
+          6.5631
+        ],
+        [
+          3.6319,
+          6.8433
+        ]
+      ]
+    },
+    {
+      "id": "ln132-sgm-ayd",
+      "name": "Sagamu – Ayede (Ibadan) 132kV Tie",
+      "fromId": "ts132-sagamu",
+      "toId": "ts-ayede",
+      "fromName": "Sagamu 132/33kV Substation",
+      "toName": "Ayede (Ibadan) 330/132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 68,
+      "operator": "TCN",
+      "flowMw": 78,
+      "currentA": 359,
+      "loadingPct": 65,
+      "lossesMw": 0.95,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-SGM-AYD",
+      "coordinates": [
+        [
+          3.6319,
+          6.8433
+        ],
+        [
+          3.8682,
+          7.3612
+        ]
+      ]
+    },
+    {
+      "id": "ln132-osg-ife",
+      "name": "Osogbo – Ile-Ife 132kV Sub-Transmission",
+      "fromId": "ts-osogbo",
+      "toId": "ts132-ile-ife",
+      "fromName": "Osogbo 330/132kV Substation & National Control Centre (NCC)",
+      "toName": "Ile-Ife 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 38,
+      "operator": "TCN",
+      "flowMw": 72,
+      "currentA": 331,
+      "loadingPct": 60,
+      "lossesMw": 0.49,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-OSG-IFE",
+      "coordinates": [
+        [
+          4.5418,
+          7.7827
+        ],
+        [
+          4.56,
+          7.4905
+        ]
+      ]
+    },
+    {
+      "id": "ln132-osg-akr",
+      "name": "Osogbo – Akure 132kV Corridor",
+      "fromId": "ts-osogbo",
+      "toId": "ts132-akure",
+      "fromName": "Osogbo 330/132kV Substation & National Control Centre (NCC)",
+      "toName": "Akure 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 102,
+      "operator": "TCN",
+      "flowMw": 84,
+      "currentA": 387,
+      "loadingPct": 70,
+      "lossesMw": 1.54,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-OSG-AKR",
+      "coordinates": [
+        [
+          4.5418,
+          7.7827
+        ],
+        [
+          5.195,
+          7.2571
+        ]
+      ]
+    },
+    {
+      "id": "ln132-akr-adk",
+      "name": "Akure – Ado-Ekiti 132kV Line",
+      "fromId": "ts132-akure",
+      "toId": "ts132-ado-ekiti",
+      "fromName": "Akure 132/33kV Substation",
+      "toName": "Ado-Ekiti 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 48,
+      "operator": "TCN",
+      "flowMw": 69,
+      "currentA": 318,
+      "loadingPct": 57,
+      "lossesMw": 0.6,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-AKR-ADK",
+      "coordinates": [
+        [
+          5.195,
+          7.2571
+        ],
+        [
+          5.2209,
+          7.6233
+        ]
+      ]
+    },
+    {
+      "id": "ln132-dlt-war",
+      "name": "Delta (Ughelli) – Effurun (Warri) 132kV Line",
+      "fromId": "gen-delta",
+      "toId": "ts132-warri",
+      "fromName": "Delta (Ughelli) Thermal Power Station",
+      "toName": "Effurun (Warri) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 240,
+      "lengthKm": 24,
+      "operator": "TCN",
+      "flowMw": 162,
+      "currentA": 746,
+      "loadingPct": 68,
+      "lossesMw": 0.7,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-DLT-WAR",
+      "coordinates": [
+        [
+          5.9156,
+          5.5411
+        ],
+        [
+          5.7805,
+          5.5544
+        ]
+      ]
+    },
+    {
+      "id": "ln132-phm-yng",
+      "name": "Port Harcourt – Yenagoa (Gbarain) 132kV Line",
+      "fromId": "ts132-ph-main",
+      "toId": "ts132-yenagoa",
+      "fromName": "Port Harcourt Main 132/33kV Substation",
+      "toName": "Yenagoa (Gbarain) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 92,
+      "operator": "TCN",
+      "flowMw": 112,
+      "currentA": 516,
+      "loadingPct": 51,
+      "lossesMw": 1.85,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-PHM-YNG",
+      "coordinates": [
+        [
+          7.0195,
+          4.8156
+        ],
+        [
+          6.2986,
+          4.9412
+        ]
+      ]
+    },
+    {
+      "id": "ln132-alj-uyo",
+      "name": "Alaoji – Uyo 132kV Double Circuit",
+      "fromId": "ts-alaoji",
+      "toId": "ts132-uyo",
+      "fromName": "Alaoji 330/132kV Transmission Substation",
+      "toName": "Uyo (Afaha Ube) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 74,
+      "operator": "TCN",
+      "flowMw": 134,
+      "currentA": 617,
+      "loadingPct": 61,
+      "lossesMw": 1.78,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-ALJ-UYO",
+      "coordinates": [
+        [
+          7.3264,
+          5.0872
+        ],
+        [
+          7.9304,
+          5.0377
+        ]
+      ]
+    },
+    {
+      "id": "ln132-uyo-clb",
+      "name": "Uyo – Calabar 132kV Cross-River Tie",
+      "fromId": "ts132-uyo",
+      "toId": "ts132-calabar",
+      "fromName": "Uyo (Afaha Ube) 132/33kV Substation",
+      "toName": "Calabar (Adiabo) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 52,
+      "operator": "TCN",
+      "flowMw": 108,
+      "currentA": 497,
+      "loadingPct": 49,
+      "lossesMw": 1.01,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-UYO-CLB",
+      "coordinates": [
+        [
+          7.9304,
+          5.0377
+        ],
+        [
+          8.3345,
+          5.0124
+        ]
+      ]
+    },
+    {
+      "id": "ln132-alj-owr",
+      "name": "Alaoji – Owerri 132kV Double Circuit",
+      "fromId": "ts-alaoji",
+      "toId": "ts132-owerri",
+      "fromName": "Alaoji 330/132kV Transmission Substation",
+      "toName": "Owerri (Egbu) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 62,
+      "operator": "TCN",
+      "flowMw": 141,
+      "currentA": 649,
+      "loadingPct": 64,
+      "lossesMw": 1.57,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-ALJ-OWR",
+      "coordinates": [
+        [
+          7.3264,
+          5.0872
+        ],
+        [
+          7.0498,
+          5.4836
+        ]
+      ]
+    },
+    {
+      "id": "ln132-ont-awk",
+      "name": "Onitsha – Awka 132kV Line",
+      "fromId": "ts-onitsha",
+      "toId": "ts132-awka",
+      "fromName": "Onitsha 330/132kV Transmission Substation",
+      "toName": "Awka (Agu-Awka) 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 38,
+      "operator": "TCN",
+      "flowMw": 126,
+      "currentA": 580,
+      "loadingPct": 57,
+      "lossesMw": 0.86,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-ONT-AWK",
+      "coordinates": [
+        [
+          6.8012,
+          6.1355
+        ],
+        [
+          7.0815,
+          6.2107
+        ]
+      ]
+    },
+    {
+      "id": "ln132-nhv-ebn",
+      "name": "New Haven (Enugu) – Abakaliki 132kV Line",
+      "fromId": "ts-new-haven",
+      "toId": "ts132-abakaliki",
+      "fromName": "New Haven (Enugu) 330/132/33kV Substation",
+      "toName": "Abakaliki 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 76,
+      "operator": "TCN",
+      "flowMw": 71,
+      "currentA": 327,
+      "loadingPct": 59,
+      "lossesMw": 0.97,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-NHV-EBN",
+      "coordinates": [
+        [
+          7.5267,
+          6.4539
+        ],
+        [
+          8.1137,
+          6.3249
+        ]
+      ]
+    },
+    {
+      "id": "ln132-shr-mna",
+      "name": "Shiroro – Minna 132kV Double Circuit",
+      "fromId": "gen-shiroro",
+      "toId": "ts132-minna",
+      "fromName": "Shiroro Hydroelectric Power Station",
+      "toName": "Minna 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 58,
+      "operator": "TCN",
+      "flowMw": 124,
+      "currentA": 571,
+      "loadingPct": 56,
+      "lossesMw": 1.29,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-SHR-MNA",
+      "coordinates": [
+        [
+          6.834,
+          9.975
+        ],
+        [
+          6.5569,
+          9.6139
+        ]
+      ]
+    },
+    {
+      "id": "ln132-ajk-lkj",
+      "name": "Ajaokuta – Lokoja 132kV Double Circuit",
+      "fromId": "ts-ajaokuta",
+      "toId": "ts132-lokoja",
+      "fromName": "Ajaokuta 330/132kV Transmission Substation",
+      "toName": "Lokoja 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 36,
+      "operator": "TCN",
+      "flowMw": 98,
+      "currentA": 451,
+      "loadingPct": 45,
+      "lossesMw": 0.64,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-AJK-LKJ",
+      "coordinates": [
+        [
+          6.6542,
+          7.5561
+        ],
+        [
+          6.7405,
+          7.8023
+        ]
+      ]
+    },
+    {
+      "id": "ln132-mkd-laf",
+      "name": "Makurdi – Lafia 132kV Sub-Transmission",
+      "fromId": "ts-makurdi",
+      "toId": "ts132-lafia",
+      "fromName": "Makurdi (Apir) 330/132kV Transmission Substation",
+      "toName": "Lafia 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 220,
+      "lengthKm": 105,
+      "operator": "TCN",
+      "flowMw": 104,
+      "currentA": 479,
+      "loadingPct": 47,
+      "lossesMw": 1.97,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-MKD-LAF",
+      "coordinates": [
+        [
+          8.5522,
+          7.6414
+        ],
+        [
+          8.5167,
+          8.4939
+        ]
+      ]
+    },
+    {
+      "id": "ln132-kad-zar",
+      "name": "Kaduna (Mando) – Zaria 132kV Double Circuit",
+      "fromId": "ts-kaduna",
+      "toId": "ts132-zaria",
+      "fromName": "Kaduna (Mando) 330/132/33kV Substation",
+      "toName": "Zaria 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 2,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 240,
+      "lengthKm": 78,
+      "operator": "TCN",
+      "flowMw": 158,
+      "currentA": 727,
+      "loadingPct": 66,
+      "lossesMw": 2.22,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-KAD-ZAR",
+      "coordinates": [
+        [
+          7.4021,
+          10.5734
+        ],
+        [
+          7.7227,
+          11.0855
+        ]
+      ]
+    },
+    {
+      "id": "ln132-zar-gus",
+      "name": "Zaria – Gusau 132kV Radial Line",
+      "fromId": "ts132-zaria",
+      "toId": "ts132-gusau",
+      "fromName": "Zaria 132/33kV Substation",
+      "toName": "Gusau 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 185,
+      "operator": "TCN",
+      "flowMw": 79,
+      "currentA": 364,
+      "loadingPct": 66,
+      "lossesMw": 2.63,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-ZAR-GUS",
+      "coordinates": [
+        [
+          7.7227,
+          11.0855
+        ],
+        [
+          6.6641,
+          12.1628
+        ]
+      ]
+    },
+    {
+      "id": "ln132-kan-kts",
+      "name": "Kumbotso (Kano) – Katsina 132kV Corridor",
+      "fromId": "ts-kano",
+      "toId": "ts132-katsina",
+      "fromName": "Kumbotso (Kano) 330/132/33kV Substation",
+      "toName": "Katsina 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 168,
+      "operator": "TCN",
+      "flowMw": 86,
+      "currentA": 396,
+      "loadingPct": 72,
+      "lossesMw": 2.6,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-KAN-KTS",
+      "coordinates": [
+        [
+          8.5015,
+          11.8891
+        ],
+        [
+          7.6018,
+          12.9816
+        ]
+      ]
+    },
+    {
+      "id": "ln132-bkb-skt",
+      "name": "Birnin Kebbi – Sokoto 132kV Line",
+      "fromId": "ts-birnin-kebbi",
+      "toId": "ts132-sokoto",
+      "fromName": "Birnin Kebbi 330/132kV Substation (WAPP Link)",
+      "toName": "Sokoto 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 142,
+      "operator": "TCN",
+      "flowMw": 92,
+      "currentA": 424,
+      "loadingPct": 77,
+      "lossesMw": 2.35,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-BKB-SKT",
+      "coordinates": [
+        [
+          4.2011,
+          12.4539
+        ],
+        [
+          5.239,
+          13.0622
+        ]
+      ]
+    },
+    {
+      "id": "ln132-jos-bau",
+      "name": "Jos – Bauchi 132kV Sub-Transmission",
+      "fromId": "ts-jos",
+      "toId": "ts132-bauchi",
+      "fromName": "Jos (Makeri) 330/132kV Transmission Substation",
+      "toName": "Bauchi 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 132,
+      "operator": "TCN",
+      "flowMw": 84,
+      "currentA": 387,
+      "loadingPct": 70,
+      "lossesMw": 2,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-JOS-BAU",
+      "coordinates": [
+        [
+          8.8794,
+          9.8396
+        ],
+        [
+          9.8442,
+          10.3158
+        ]
+      ]
+    },
+    {
+      "id": "ln132-bau-gmb",
+      "name": "Bauchi – Gombe 132kV Parallel Line",
+      "fromId": "ts132-bauchi",
+      "toId": "ts-gombe",
+      "fromName": "Bauchi 132/33kV Substation",
+      "toName": "Gombe 330/132kV Transmission Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 156,
+      "operator": "TCN",
+      "flowMw": 76,
+      "currentA": 350,
+      "loadingPct": 63,
+      "lossesMw": 2.13,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-BAU-GMB",
+      "coordinates": [
+        [
+          9.8442,
+          10.3158
+        ],
+        [
+          11.1673,
+          10.2897
+        ]
+      ]
+    },
+    {
+      "id": "ln132-gmb-dmt",
+      "name": "Gombe – Damaturu 132kV Sub-Transmission",
+      "fromId": "ts-gombe",
+      "toId": "ts132-damaturu",
+      "fromName": "Gombe 330/132kV Transmission Substation",
+      "toName": "Damaturu 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 195,
+      "operator": "TCN",
+      "flowMw": 68,
+      "currentA": 313,
+      "loadingPct": 57,
+      "lossesMw": 2.39,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-GMB-DMT",
+      "coordinates": [
+        [
+          11.1673,
+          10.2897
+        ],
+        [
+          11.9608,
+          11.747
+        ]
+      ]
+    },
+    {
+      "id": "ln132-dmt-mdg",
+      "name": "Damaturu – Maiduguri 132kV Tie",
+      "fromId": "ts132-damaturu",
+      "toId": "ts-maiduguri",
+      "fromName": "Damaturu 132/33kV Substation",
+      "toName": "Maiduguri (Molai) 330/132kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 138,
+      "operator": "TCN",
+      "flowMw": 64,
+      "currentA": 295,
+      "loadingPct": 53,
+      "lossesMw": 1.59,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-DMT-MDG",
+      "coordinates": [
+        [
+          11.9608,
+          11.747
+        ],
+        [
+          13.1286,
+          11.7712
+        ]
+      ]
+    },
+    {
+      "id": "ln132-yol-jlg",
+      "name": "Yola – Jalingo 132kV Taraba Corridor",
+      "fromId": "ts-yola",
+      "toId": "ts132-jalingo",
+      "fromName": "Yola 330/132kV Transmission Substation",
+      "toName": "Jalingo 132/33kV Substation",
+      "voltageKv": 132,
+      "circuits": 1,
+      "conductor": "250mm² ACSR Bear",
+      "thermalRatingMw": 120,
+      "lengthKm": 145,
+      "operator": "TCN",
+      "flowMw": 58,
+      "currentA": 267,
+      "loadingPct": 48,
+      "lossesMw": 1.51,
+      "status": "online",
+      "scadaTag": "LINE.132KV.LN132-YOL-JLG",
+      "coordinates": [
+        [
+          12.4582,
+          9.2596
+        ],
+        [
+          11.3596,
+          8.8937
+        ]
+      ]
+    },
+    {
+      "id": "ln33-ayd-rng",
+      "name": "Ayede – Ring Road 33kV Feeder",
+      "fromId": "ts-ayede",
+      "toId": "dist-ibadan-ring",
+      "fromName": "Ayede (Ibadan) 330/132/33kV Substation",
+      "toName": "Ring Road 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 38,
+      "lengthKm": 3.2,
+      "operator": "IBEDC",
+      "flowMw": 24,
+      "currentA": 442,
+      "loadingPct": 63,
+      "lossesMw": 0.01,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-AYD-RNG",
+      "coordinates": [
+        [
+          3.8682,
+          7.3612
+        ],
+        [
+          3.8645,
+          7.349
+        ]
+      ]
+    },
+    {
+      "id": "ln33-ben-gra",
+      "name": "Benin Main – Benin GRA 33kV Feeder",
+      "fromId": "ts-benin",
+      "toId": "dist-benin-gra",
+      "fromName": "Benin (Ihovbor Main) 330/132kV Transmission Substation",
+      "toName": "Benin GRA 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 38,
+      "lengthKm": 8.5,
+      "operator": "BEDC",
+      "flowMw": 26,
+      "currentA": 479,
+      "loadingPct": 68,
+      "lossesMw": 0.04,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-BEN-GRA",
+      "coordinates": [
+        [
+          5.6366,
+          6.3821
+        ],
+        [
+          5.6145,
+          6.3176
+        ]
+      ]
+    },
+    {
+      "id": "ln33-ktm-mtm",
+      "name": "Katampe – Maitama 33kV Underground Feeder",
+      "fromId": "ts-katampe",
+      "toId": "dist-maitama-aedc",
+      "fromName": "Katampe (Abuja) 330/132/33kV Transmission Substation",
+      "toName": "Maitama 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "240mm² XLPE Cable",
+      "thermalRatingMw": 42,
+      "lengthKm": 5.4,
+      "operator": "AEDC",
+      "flowMw": 27,
+      "currentA": 497,
+      "loadingPct": 64,
+      "lossesMw": 0.03,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-KTM-MTM",
+      "coordinates": [
+        [
+          7.4608,
+          9.1049
+        ],
+        [
+          7.4982,
+          9.0882
+        ]
+      ]
+    },
+    {
+      "id": "ln33-akg-srl",
+      "name": "Akangba – Surulere 33kV Feeder",
+      "fromId": "ts-akangba",
+      "toId": "dist-surulere-ekedc",
+      "fromName": "Akangba 330/132/33kV Transmission Substation",
+      "toName": "Surulere (Bode Thomas) 33/11kV Injection",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "300mm² XLPE Cable",
+      "thermalRatingMw": 45,
+      "lengthKm": 2.6,
+      "operator": "EKEDC",
+      "flowMw": 31,
+      "currentA": 571,
+      "loadingPct": 69,
+      "lossesMw": 0.01,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-AKG-SRL",
+      "coordinates": [
+        [
+          3.3478,
+          6.4944
+        ],
+        [
+          3.3562,
+          6.4985
+        ]
+      ]
+    },
+    {
+      "id": "ln33-uyo-ewt",
+      "name": "Uyo – Ewet Housing 33kV Feeder",
+      "fromId": "ts132-uyo",
+      "toId": "dist-uyo-ewet",
+      "fromName": "Uyo (Afaha Ube) 132/33kV Substation",
+      "toName": "Ewet Housing 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 1,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 32,
+      "lengthKm": 3.5,
+      "operator": "PHED",
+      "flowMw": 19,
+      "currentA": 350,
+      "loadingPct": 59,
+      "lossesMw": 0.01,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-UYO-EWT",
+      "coordinates": [
+        [
+          7.9304,
+          5.0377
+        ],
+        [
+          7.9495,
+          5.0195
+        ]
+      ]
+    },
+    {
+      "id": "ln33-kad-bnw",
+      "name": "Kaduna Mando – Barnawa 33kV Feeder",
+      "fromId": "ts-kaduna",
+      "toId": "dist-kaduna-barnawa",
+      "fromName": "Kaduna (Mando) 330/132/33kV Substation",
+      "toName": "Barnawa 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 2,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 38,
+      "lengthKm": 11.4,
+      "operator": "KAEDCO",
+      "flowMw": 25,
+      "currentA": 460,
+      "loadingPct": 66,
+      "lossesMw": 0.05,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-KAD-BNW",
+      "coordinates": [
+        [
+          7.4021,
+          10.5734
+        ],
+        [
+          7.4342,
+          10.4838
+        ]
+      ]
+    },
+    {
+      "id": "ln33-jos-bkr",
+      "name": "Jos Makeri – Bukuru 33kV Feeder",
+      "fromId": "ts-jos",
+      "toId": "dist-jos-bukuru",
+      "fromName": "Jos (Makeri) 330/132kV Transmission Substation",
+      "toName": "Bukuru 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 1,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 32,
+      "lengthKm": 6.2,
+      "operator": "JED",
+      "flowMw": 21,
+      "currentA": 387,
+      "loadingPct": 66,
+      "lossesMw": 0.02,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-JOS-BKR",
+      "coordinates": [
+        [
+          8.8794,
+          9.8396
+        ],
+        [
+          8.8642,
+          9.7932
+        ]
+      ]
+    },
+    {
+      "id": "ln33-yol-jmt",
+      "name": "Yola – Jimeta 33kV Feeder",
+      "fromId": "ts-yola",
+      "toId": "dist-yola-jimeta",
+      "fromName": "Yola 330/132kV Transmission Substation",
+      "toName": "Jimeta 33/11kV Injection Substation",
+      "voltageKv": 33,
+      "circuits": 1,
+      "conductor": "150mm² ACSR Wolf",
+      "thermalRatingMw": 30,
+      "lengthKm": 4,
+      "operator": "YEDC",
+      "flowMw": 17,
+      "currentA": 313,
+      "loadingPct": 57,
+      "lossesMw": 0.01,
+      "status": "online",
+      "scadaTag": "LINE.33KV.LN33-YOL-JMT",
+      "coordinates": [
+        [
+          12.4582,
+          9.2596
+        ],
+        [
+          12.452,
+          9.2795
+        ]
+      ]
+    }
+  ]
+}
