@@ -7,7 +7,11 @@ import {
   voltagePalette,
   type PowerLine,
 } from '../data/nigeriaGrid';
-import { getAlertLevel, type GridTelemetrySnapshot } from '../data/telemetryEngine';
+import {
+  computeFlowFactor,
+  getAlertLevel,
+  type GridTelemetrySnapshot,
+} from '../data/telemetryEngine';
 import { DEFAULT_INK_COLOR } from '../shaders/celOutlineShader';
 
 export interface TransmissionLinesProps {
@@ -258,20 +262,36 @@ export function TransmissionLines({
 
   // Keep telemetry in a ref so useFrame always reads latest rates without remounting
   const telemetryRef = useRef(telemetry);
+  const linePhasesRef = useRef<Float32Array>(new Float32Array(0));
   useEffect(() => {
     telemetryRef.current = telemetry;
   }, [telemetry]);
+
+  useEffect(() => {
+    linePhasesRef.current = new Float32Array(lineItems.length);
+  }, [lineItems]);
 
   useFrame((_state, delta) => {
     const mesh = pulseMeshRef.current;
     if (!mesh || !showPulses) return;
 
-    if (isPlaying) {
-      clockRef.current += Math.min(delta, 0.05) * simSpeed;
-    }
-
-    const t = clockRef.current;
+    const dt = Math.min(delta, 0.05);
     const snap = telemetryRef.current;
+    const phases = linePhasesRef.current;
+
+    if (isPlaying && phases.length === lineItems.length) {
+      for (let idx = 0; idx < lineItems.length; idx++) {
+        const item = lineItems[idx];
+        const lineData = snap.lines[item.line.id];
+        const loadPct = lineData?.loadingPct ?? 55;
+        const flowMw = lineData?.flowMw ?? 0;
+        const dir = lineData?.direction ?? 1;
+        const flowFactor = computeFlowFactor(item.line.voltageKv, loadPct, flowMw);
+        const worldSpeed = 0.22 + flowFactor * 1.18;
+        const cycleRate = worldSpeed / item.length;
+        phases[idx] = (phases[idx] + dt * simSpeed * cycleRate * dir) % 1;
+      }
+    }
 
     for (let i = 0; i < pulseSlots.length; i++) {
       const slot = pulseSlots[i];
@@ -280,13 +300,13 @@ export function TransmissionLines({
 
       const lineData = snap.lines[item.line.id];
       const loadPct = lineData?.loadingPct ?? 55;
+      const flowMw = lineData?.flowMw ?? 0;
+      const flowFactor = computeFlowFactor(item.line.voltageKv, loadPct, flowMw);
       const isWarn = lineData?.status === 'warning';
       const dir = lineData?.direction ?? 1;
 
-      // Speed scales smoothly with live line loading % (normalized by corridor length)
-      const worldSpeed = (0.38 + (loadPct / 100) * 0.95) * (isWarn ? 1.25 : 1.0);
-      const cycleRate = worldSpeed / item.length;
-      const rawU = (slot.phase + t * cycleRate * dir) % 1;
+      const basePhase = phases.length === lineItems.length ? phases[slot.itemIdx] : clockRef.current;
+      const rawU = (slot.phase + basePhase) % 1;
       const u = rawU < 0 ? rawU + 1 : rawU;
 
       item.curve.getPointAt(u, posVec);
@@ -299,12 +319,13 @@ export function TransmissionLines({
       dummy.quaternion.copy(quat);
 
       const scaleBase =
-        item.line.voltageKv >= 330 ? 1.05 : item.line.voltageKv === 132 ? 0.78 : 0.56;
-      const warnBoost = isWarn ? 1.22 : 1.0;
+        item.line.voltageKv >= 330 ? 1.0 : item.line.voltageKv === 132 ? 0.76 : 0.56;
+      const flowScale = 0.78 + flowFactor * 0.42;
+      const warnBoost = isWarn ? 1.18 : 1.0;
       dummy.scale.set(
-        scaleBase * 0.62 * warnBoost,
-        scaleBase * 1.9 * warnBoost,
-        scaleBase * 0.62 * warnBoost
+        scaleBase * 0.62 * flowScale * warnBoost,
+        scaleBase * 1.9 * flowScale * warnBoost,
+        scaleBase * 0.62 * flowScale * warnBoost
       );
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);

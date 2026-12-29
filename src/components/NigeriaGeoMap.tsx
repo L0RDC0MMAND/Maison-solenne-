@@ -12,7 +12,11 @@ import {
   type SubstationNode,
   type VoltageKv,
 } from '../data/nigeriaGrid';
-import { getAlertLevel, type GridTelemetrySnapshot } from '../data/telemetryEngine';
+import {
+  computeFlowFactor,
+  getAlertLevel,
+  type GridTelemetrySnapshot,
+} from '../data/telemetryEngine';
 import type { AnnotationMode } from './SubstationModel';
 import {
   buildGeographicLinePath,
@@ -272,21 +276,32 @@ export function NigeriaGeoMap({
     for (const line of NIGERIA_GRID.powerLines) {
       const live = telemetry.lines[line.id];
       const loadingPct = live?.loadingPct ?? 50;
+      const flowMw = live?.flowMw ?? 0;
+      const flowFactor = computeFlowFactor(line.voltageKv, loadingPct, flowMw);
       const level = getAlertLevel(loadingPct);
       const isSelected = selectedLine?.id === line.id;
       const isIsolated = isolatedKv === line.voltageKv;
       const baseWidth =
         line.voltageKv >= 330
           ? isIsolated
-            ? 4.2
-            : 3.4
+            ? 4.0
+            : 3.1
           : line.voltageKv >= 132
             ? isIsolated
-              ? 3.0
-              : 2.2
+              ? 2.8
+              : 2.0
             : isIsolated
-              ? 2.0
-              : 1.2;
+              ? 1.8
+              : 1.1;
+
+      const flowMultiplier =
+        line.voltageKv >= 330
+          ? 0.56 + flowFactor * 0.88
+          : line.voltageKv >= 132
+            ? 0.58 + flowFactor * 0.82
+            : 0.64 + flowFactor * 0.72;
+      const dynamicWidth = Number((baseWidth * flowMultiplier).toFixed(2));
+      const casingPad = line.voltageKv >= 330 ? 3.0 : 2.0;
 
       buckets[line.voltageKv].push({
         type: 'Feature',
@@ -296,11 +311,15 @@ export function NigeriaGeoMap({
           voltageKv: line.voltageKv,
           circuits: line.circuits,
           loadingPct,
+          flowMw: Math.abs(flowMw),
+          flowFactor: Number(flowFactor.toFixed(2)),
           level,
           isSelected: isSelected ? 1 : 0,
           color: isSelected ? '#f8fafc' : colorForLevel(line.voltageKv, level),
-          width: isSelected ? 5.0 : baseWidth,
-          casingWidth: isSelected ? 8.2 : baseWidth + (line.voltageKv >= 330 ? 3.0 : 2.0),
+          width: isSelected ? Math.max(5.4, dynamicWidth + 1.2) : dynamicWidth,
+          casingWidth: isSelected
+            ? Math.max(8.6, dynamicWidth + casingPad + 1.6)
+            : Number((dynamicWidth + casingPad).toFixed(2)),
         },
         geometry: {
           type: 'LineString',
@@ -997,7 +1016,7 @@ export function NigeriaGeoMap({
     });
   }, [mapReady, resetSignal, is3D]);
 
-  // Animate geographic power-flow pulses along smoothed corridors
+  // Animate geographic power-flow pulses along smoothed corridors (phase accumulated smoothly per line)
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
@@ -1009,20 +1028,16 @@ export function NigeriaGeoMap({
         path,
         len: getGeoPathLength(path),
         count: line.voltageKv >= 330 ? 3 : line.voltageKv >= 132 ? 2 : 1,
+        phase: 0,
       };
     });
 
     let rafId = 0;
-    let simClock = 0;
     let lastTs = performance.now();
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
-
-      if (isPlayingRef.current) {
-        simClock += dt * simSpeedRef.current;
-      }
 
       const src = map.getSource('ng-pulses') as maplibregl.GeoJSONSource | undefined;
       if (src) {
@@ -1034,27 +1049,37 @@ export function NigeriaGeoMap({
           const features: GeoJSON.Feature[] = [];
 
           for (const item of lineMeta) {
-            if (!vis[item.line.voltageKv]) continue;
             const lLive = snap.lines[item.line.id];
             const loadPct = lLive?.loadingPct ?? 55;
+            const flowMw = lLive?.flowMw ?? 0;
+            const flowFactor = computeFlowFactor(item.line.voltageKv, loadPct, flowMw);
             const level = getAlertLevel(loadPct);
             const dir = lLive?.direction ?? 1;
-            const speed = (0.14 + (loadPct / 100) * 0.34) * (level === 'alert' ? 1.25 : 1);
+
+            // Speed scales proportionally with real-time MW flow & loading %
+            const speed = 0.08 + flowFactor * 0.56;
             const cycleRate = speed / Math.sqrt(item.len);
+            if (isPlayingRef.current) {
+              item.phase = (item.phase + dt * simSpeedRef.current * cycleRate * dir) % 1;
+            }
+
+            if (!vis[item.line.voltageKv]) continue;
+
             const color = colorForLevel(item.line.voltageKv, level);
-            const radius =
-              item.line.voltageKv >= 330 ? 3.2 : item.line.voltageKv >= 132 ? 2.4 : 1.7;
+            const baseRadius =
+              item.line.voltageKv >= 330 ? 2.8 : item.line.voltageKv >= 132 ? 2.1 : 1.5;
+            const radius = baseRadius * (0.78 + flowFactor * 0.42);
 
             for (let k = 0; k < item.count; k++) {
-              const rawU = (k / item.count + simClock * cycleRate * dir) % 1;
+              const rawU = (k / item.count + item.phase) % 1;
               const u = rawU < 0 ? rawU + 1 : rawU;
               const coord = interpolateGeoPath(item.path, u);
               features.push({
                 type: 'Feature',
                 properties: {
                   color,
-                  radius: level === 'alert' ? radius + 0.9 : radius,
-                  haloRadius: level === 'alert' ? radius * 3.2 : radius * 2.5,
+                  radius: level === 'alert' ? radius + 0.8 : radius,
+                  haloRadius: level === 'alert' ? radius * 3.3 : radius * 2.5,
                 },
                 geometry: {
                   type: 'Point',

@@ -14,6 +14,21 @@ export function getAlertLevel(loadPct: number): AlertLevel {
   return 'normal';
 }
 
+/**
+ * Computes a smooth normalized power-flow factor (~0.15–1.45) combining
+ * corridor loading percentage and absolute real-time MW flow relative to its voltage tier.
+ */
+export function computeFlowFactor(
+  voltageKv: number,
+  loadingPct: number,
+  flowMw: number
+): number {
+  const tierRefMw = voltageKv >= 330 ? 700 : voltageKv >= 132 ? 160 : 30;
+  const loadRatio = Math.max(0.1, Math.min(1.35, loadingPct / 100));
+  const mwRatio = Math.max(0.05, Math.min(1.5, Math.abs(flowMw) / tierRefMw));
+  return Math.max(0.15, Math.min(1.45, loadRatio * 0.65 + mwRatio * 0.35));
+}
+
 export interface LineTelemetry {
   id: string;
   flowMw: number;
