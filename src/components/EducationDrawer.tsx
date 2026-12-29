@@ -75,9 +75,21 @@ export interface EducationDrawerProps {
   progressLabel: string;
 }
 
-const COMPONENT_CATALOG = [
+type CatalogFilter = 'all' | 'gen' | '330' | '132' | '33';
+type ControlAccordionKey = 'voltage' | 'scenario' | 'overlays' | 'ink';
+
+const COMPONENT_CATALOG: Array<{
+  id: string;
+  filterKey: Exclude<CatalogFilter, 'all'>;
+  title: string;
+  badge: string;
+  swatch: string;
+  description: string;
+  examples: string[];
+}> = [
   {
     id: 'comp-hydro',
+    filterKey: 'gen',
     title: 'Hydroelectric Dam',
     badge: 'GEN · HYDRO',
     swatch: '#6c919e',
@@ -87,6 +99,7 @@ const COMPONENT_CATALOG = [
   },
   {
     id: 'comp-thermal',
+    filterKey: 'gen',
     title: 'Gas / Thermal Plant',
     badge: 'GEN · GAS/STEAM',
     swatch: '#c46845',
@@ -96,27 +109,30 @@ const COMPONENT_CATALOG = [
   },
   {
     id: 'comp-330',
+    filterKey: '330',
     title: '330 kV Transmission Hub',
     badge: 'TCN · 330/132 kV',
-    swatch: '#b85636',
+    swatch: '#f59e0b',
     description:
       'Steel H-frame gantry switchyard with auto-transformers and ceramic bushings. Links regional corridors at high voltage to slash I²R losses.',
     examples: ['ts-ikeja-west', 'ts-osogbo', 'ts-katampe'],
   },
   {
     id: 'comp-132',
+    filterKey: '132',
     title: '132 kV Sub-Transmission',
     badge: 'TCN · 132/33 kV',
-    swatch: '#4e6f7a',
+    swatch: '#38bdf8',
     description:
       'Compact twin-bay switchyard stepping 330 kV backbone power down to regional sub-transmission loops serving cities and industrial estates.',
     examples: ['ts-apapa-132', 'ts-akure-132'].filter((id) => NIGERIA_GRID_SCHEMA.nodesById[id]),
   },
   {
     id: 'comp-33',
+    filterKey: '33',
     title: '33/11 kV Injection Sub',
     badge: 'DISCO · FEEDER',
-    swatch: '#8d7d63',
+    swatch: '#94a3b8',
     description:
       'Urban pad-mounted transformer and feeder cabinet operated by the 11 DisCos for final distribution toward street transformers and homes.',
     examples: NIGERIA_GRID.substations
@@ -171,7 +187,55 @@ export function EducationDrawer({
   canGoNext,
   progressLabel,
 }: EducationDrawerProps) {
-  const [showInkSettings, setShowInkSettings] = useState(false);
+  const [openAccordions, setOpenAccordions] = useState<Set<ControlAccordionKey>>(
+    () => new Set(['voltage'])
+  );
+  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('all');
+  const [catalogQuery, setCatalogQuery] = useState('');
+
+  const toggleAccordion = (key: ControlAccordionKey) => {
+    setOpenAccordions((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const activeVoltageCount = ([330, 132, 33] as VoltageKv[]).filter(
+    (kv) => visibleVoltages[kv]
+  ).length;
+  const activeOverlayCount =
+    (showPulses ? 1 : 0) +
+    (showDiscos ? 1 : 0) +
+    (showTowers ? 1 : 0) +
+    (showStateLabels ? 1 : 0) +
+    (autoRotate ? 1 : 0);
+
+  const normalizedQuery = catalogQuery.trim().toLowerCase();
+  const filteredCatalog = COMPONENT_CATALOG.filter((comp) => {
+    if (catalogFilter !== 'all' && comp.filterKey !== catalogFilter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      comp.title.toLowerCase().includes(normalizedQuery) ||
+      comp.badge.toLowerCase().includes(normalizedQuery) ||
+      comp.description.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const filteredFacilities = NIGERIA_GRID.substations.filter((st) => {
+    if (catalogFilter === 'gen' && st.category !== 'generation') return false;
+    if (catalogFilter === '330' && st.voltageKv !== 330) return false;
+    if (catalogFilter === '132' && st.voltageKv !== 132) return false;
+    if (catalogFilter === '33' && st.voltageKv !== 33) return false;
+    if (!normalizedQuery) return catalogFilter !== 'all';
+    return (
+      st.name.toLowerCase().includes(normalizedQuery) ||
+      st.code.toLowerCase().includes(normalizedQuery) ||
+      st.state.toLowerCase().includes(normalizedQuery) ||
+      st.operator.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   const totalAlerts = telemetry.warningStations + telemetry.warningLines;
   const liveStation = selectedStation ? telemetry.stations[selectedStation.id] : null;
@@ -374,114 +438,267 @@ export function EducationDrawer({
             <p className="lesson-copy">{lesson.summary}</p>
             <p className="lesson-prompt">{lesson.tryPrompt}</p>
 
-            {/* Interactive circuit switches */}
-            <div className="panel-section">
-              <div className="section-label">Voltage layers</div>
-              <p className="section-sub">Press a switch to connect or isolate a voltage tier.</p>
-              <div className="switch-row">
-                {([330, 132, 33] as VoltageKv[]).map((kv) => (
-                  <button
-                    key={kv}
-                    id={`toggle-${kv}kv-btn`}
-                    type="button"
-                    className={`wire-switch kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''}`}
-                    onClick={() => onToggleVoltage(kv)}
-                  >
-                    <i className="wire-dot" />
-                    <span>{kv} kV</span>
-                  </button>
-                ))}
+            {/* Tidy Collapsible Control Accordions */}
+            <div className="accordion-group" role="region" aria-label="Grid Control Panels">
+              {/* 1. Voltage Layers */}
+              <div className={`ctrl-accordion ${openAccordions.has('voltage') ? 'is-open' : ''}`}>
+                <button
+                  id="accordion-voltage-btn"
+                  type="button"
+                  className="ctrl-accordion-head"
+                  aria-expanded={openAccordions.has('voltage')}
+                  onClick={() => toggleAccordion('voltage')}
+                >
+                  <span className="ctrl-accordion-title">Voltage Layers</span>
+                  <span className="ctrl-accordion-right">
+                    <span className="ctrl-summary-pill mono">{activeVoltageCount}/3 on</span>
+                    <span className="ctrl-chevron" aria-hidden="true">
+                      {openAccordions.has('voltage') ? '−' : '+'}
+                    </span>
+                  </span>
+                </button>
+                {openAccordions.has('voltage') && (
+                  <div className="ctrl-accordion-body">
+                    <p className="section-sub">Switch to connect or isolate a voltage tier.</p>
+                    <div className="switch-row">
+                      {([330, 132, 33] as VoltageKv[]).map((kv) => (
+                        <button
+                          key={kv}
+                          id={`toggle-${kv}kv-btn`}
+                          type="button"
+                          className={`wire-switch kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''}`}
+                          onClick={() => onToggleVoltage(kv)}
+                        >
+                          <i className="wire-dot" />
+                          <span>{kv} kV</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
 
-            <div className="panel-section">
-              <div className="section-label">Operating scenario</div>
-              <div className="chip-row">
-                {(['normal', 'peak', 'stress'] as TelemetryScenario[]).map((sc) => (
-                  <button
-                    key={sc}
-                    id={`scenario-${sc}-btn`}
-                    type="button"
-                    className={`chip-btn ${scenario === sc ? 'is-active' : ''}`}
-                    onClick={() => onScenarioChange(sc)}
-                  >
-                    {sc}
-                  </button>
-                ))}
-              </div>
-              <div className="chip-row" style={{ marginTop: 6 }}>
+              {/* 2. Operating Scenario & Feed Controls */}
+              <div className={`ctrl-accordion ${openAccordions.has('scenario') ? 'is-open' : ''}`}>
                 <button
-                  id="tele-play-btn"
+                  id="accordion-scenario-btn"
                   type="button"
-                  className={`chip-btn ${isPlaying ? 'is-active' : ''}`}
-                  onClick={onTogglePlaying}
+                  className="ctrl-accordion-head"
+                  aria-expanded={openAccordions.has('scenario')}
+                  onClick={() => toggleAccordion('scenario')}
                 >
-                  {isPlaying ? 'Pause Feed' : 'Play Feed'}
+                  <span className="ctrl-accordion-title">Operating Scenario</span>
+                  <span className="ctrl-accordion-right">
+                    <span className="ctrl-summary-pill mono">
+                      {scenario} · {isPlaying ? `${simSpeed}×` : 'paused'}
+                    </span>
+                    <span className="ctrl-chevron" aria-hidden="true">
+                      {openAccordions.has('scenario') ? '−' : '+'}
+                    </span>
+                  </span>
                 </button>
-                <button
-                  id="tele-speed-btn"
-                  type="button"
-                  className="chip-btn"
-                  onClick={onCycleSpeed}
-                >
-                  Speed {simSpeed}×
-                </button>
+                {openAccordions.has('scenario') && (
+                  <div className="ctrl-accordion-body">
+                    <div className="chip-row">
+                      {(['normal', 'peak', 'stress'] as TelemetryScenario[]).map((sc) => (
+                        <button
+                          key={sc}
+                          id={`scenario-${sc}-btn`}
+                          type="button"
+                          className={`chip-btn ${scenario === sc ? 'is-active' : ''}`}
+                          onClick={() => onScenarioChange(sc)}
+                        >
+                          {sc}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="chip-row" style={{ marginTop: 6 }}>
+                      <button
+                        id="tele-play-btn"
+                        type="button"
+                        className={`chip-btn ${isPlaying ? 'is-active' : ''}`}
+                        onClick={onTogglePlaying}
+                      >
+                        {isPlaying ? 'Pause Feed' : 'Play Feed'}
+                      </button>
+                      <button
+                        id="tele-speed-btn"
+                        type="button"
+                        className="chip-btn"
+                        onClick={onCycleSpeed}
+                      >
+                        Speed {simSpeed}×
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
 
-            <div className="panel-section">
-              <div className="section-label">Drafting overlays</div>
-              <div className="chip-row">
+              {/* 3. Map & Drafting Overlays */}
+              <div className={`ctrl-accordion ${openAccordions.has('overlays') ? 'is-open' : ''}`}>
                 <button
-                  id="toggle-pulses-btn"
+                  id="accordion-overlays-btn"
                   type="button"
-                  className={`chip-btn ${showPulses ? 'is-active' : ''}`}
-                  onClick={onTogglePulses}
+                  className="ctrl-accordion-head"
+                  aria-expanded={openAccordions.has('overlays')}
+                  onClick={() => toggleAccordion('overlays')}
                 >
-                  Pulses
+                  <span className="ctrl-accordion-title">Map Overlays</span>
+                  <span className="ctrl-accordion-right">
+                    <span className="ctrl-summary-pill mono">{activeOverlayCount} active</span>
+                    <span className="ctrl-chevron" aria-hidden="true">
+                      {openAccordions.has('overlays') ? '−' : '+'}
+                    </span>
+                  </span>
                 </button>
-                <button
-                  id="toggle-discos-btn"
-                  type="button"
-                  className={`chip-btn ${showDiscos ? 'is-active' : ''}`}
-                  onClick={onToggleDiscos}
-                >
-                  DisCos
-                </button>
-                <button
-                  id="toggle-towers-btn"
-                  type="button"
-                  className={`chip-btn ${showTowers ? 'is-active' : ''}`}
-                  onClick={onToggleTowers}
-                >
-                  Towers
-                </button>
+                {openAccordions.has('overlays') && (
+                  <div className="ctrl-accordion-body">
+                    <div className="chip-row">
+                      <button
+                        id="toggle-pulses-btn"
+                        type="button"
+                        className={`chip-btn ${showPulses ? 'is-active' : ''}`}
+                        onClick={onTogglePulses}
+                      >
+                        Pulses
+                      </button>
+                      <button
+                        id="toggle-discos-btn"
+                        type="button"
+                        className={`chip-btn ${showDiscos ? 'is-active' : ''}`}
+                        onClick={onToggleDiscos}
+                      >
+                        DisCos
+                      </button>
+                      <button
+                        id="toggle-towers-btn"
+                        type="button"
+                        className={`chip-btn ${showTowers ? 'is-active' : ''}`}
+                        onClick={onToggleTowers}
+                      >
+                        Towers
+                      </button>
+                    </div>
+                    <div className="chip-row" style={{ marginTop: 6 }}>
+                      <button
+                        id="toggle-states-btn"
+                        type="button"
+                        className={`chip-btn ${showStateLabels ? 'is-active' : ''}`}
+                        onClick={onToggleStateLabels}
+                      >
+                        State Names
+                      </button>
+                      <button
+                        id="toggle-rotate-btn"
+                        type="button"
+                        className={`chip-btn ${autoRotate ? 'is-active' : ''}`}
+                        onClick={onToggleRotate}
+                      >
+                        Auto Orbit
+                      </button>
+                      <button
+                        id="reset-camera-btn"
+                        type="button"
+                        className="chip-btn"
+                        onClick={onResetView}
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="chip-row" style={{ marginTop: 6 }}>
+
+              {/* 4. Ink & Shader Settings */}
+              <div className={`ctrl-accordion ${openAccordions.has('ink') ? 'is-open' : ''}`}>
                 <button
-                  id="toggle-states-btn"
+                  id="toggle-ink-settings-btn"
                   type="button"
-                  className={`chip-btn ${showStateLabels ? 'is-active' : ''}`}
-                  onClick={onToggleStateLabels}
+                  className="ctrl-accordion-head"
+                  aria-expanded={openAccordions.has('ink')}
+                  onClick={() => toggleAccordion('ink')}
                 >
-                  State Names
+                  <span className="ctrl-accordion-title">Annotations &amp; Style</span>
+                  <span className="ctrl-accordion-right">
+                    <span className="ctrl-summary-pill mono">{annotationMode}</span>
+                    <span className="ctrl-chevron" aria-hidden="true">
+                      {openAccordions.has('ink') ? '−' : '+'}
+                    </span>
+                  </span>
                 </button>
-                <button
-                  id="toggle-rotate-btn"
-                  type="button"
-                  className={`chip-btn ${autoRotate ? 'is-active' : ''}`}
-                  onClick={onToggleRotate}
-                >
-                  Auto Orbit
-                </button>
-                <button
-                  id="reset-camera-btn"
-                  type="button"
-                  className="chip-btn"
-                  onClick={onResetView}
-                >
-                  Reset
-                </button>
+                {openAccordions.has('ink') && (
+                  <div className="ctrl-accordion-body">
+                    <div className="section-label">Labels</div>
+                    <div className="chip-row" style={{ marginBottom: 10 }}>
+                      {(['key', '330', 'all', 'off'] as AnnotationMode[]).map((mode) => (
+                        <button
+                          key={mode}
+                          id={`annot-${mode}-btn`}
+                          type="button"
+                          className={`chip-btn ${annotationMode === mode ? 'is-active' : ''}`}
+                          onClick={() => onAnnotationModeChange(mode)}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="control-row">
+                      <label className="control-label" htmlFor="outline-thickness">
+                        <span>Outline Weight</span>
+                        <span className="control-value">{outlineThickness.toFixed(3)}</span>
+                      </label>
+                      <input
+                        id="outline-thickness"
+                        type="range"
+                        min={0}
+                        max={0.03}
+                        step={0.002}
+                        value={outlineThickness}
+                        onChange={(e) => onOutlineChange(Number(e.target.value))}
+                      />
+                    </div>
+                    <div className="control-row">
+                      <label className="control-label" htmlFor="cel-bands">
+                        <span>Cel Bands</span>
+                        <span className="control-value">{bands}</span>
+                      </label>
+                      <input
+                        id="cel-bands"
+                        type="range"
+                        min={2}
+                        max={5}
+                        step={1}
+                        value={bands}
+                        onChange={(e) => onBandsChange(Number(e.target.value))}
+                      />
+                    </div>
+                    <div className="control-row">
+                      <label className="control-label" htmlFor="light-angle">
+                        <span>Sun Angle</span>
+                        <span className="control-value">{lightAngleDeg}°</span>
+                      </label>
+                      <input
+                        id="light-angle"
+                        type="range"
+                        min={0}
+                        max={360}
+                        step={1}
+                        value={lightAngleDeg}
+                        onChange={(e) => onLightAngleChange(Number(e.target.value))}
+                      />
+                    </div>
+                    <div className="chip-row" style={{ marginTop: 8 }}>
+                      <button
+                        id="toggle-hatching-btn"
+                        type="button"
+                        className={`chip-btn ${hatching ? 'is-active' : ''}`}
+                        onClick={onToggleHatching}
+                      >
+                        Ink Hatching: {hatching ? 'On' : 'Off'}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -494,133 +711,132 @@ export function EducationDrawer({
             <p className="takeaway-note">
               <strong>Key idea:</strong> {lesson.keyTakeaway}
             </p>
-
-            {/* Collapsible Ink & Shader settings */}
-            <button
-              id="toggle-ink-settings-btn"
-              type="button"
-              className="ink-accordion-btn"
-              onClick={() => setShowInkSettings((v) => !v)}
-            >
-              <span>Ink &amp; Shader Settings</span>
-              <span>{showInkSettings ? '−' : '+'}</span>
-            </button>
-
-            {showInkSettings && (
-              <div className="ink-settings-box">
-                <div className="section-label">Annotations</div>
-                <div className="chip-row" style={{ marginBottom: 10 }}>
-                  {(['key', '330', 'all', 'off'] as AnnotationMode[]).map((mode) => (
-                    <button
-                      key={mode}
-                      id={`annot-${mode}-btn`}
-                      type="button"
-                      className={`chip-btn ${annotationMode === mode ? 'is-active' : ''}`}
-                      onClick={() => onAnnotationModeChange(mode)}
-                    >
-                      {mode}
-                    </button>
-                  ))}
-                </div>
-                <div className="control-row">
-                  <label className="control-label" htmlFor="outline-thickness">
-                    <span>Outline Weight</span>
-                    <span className="control-value">{outlineThickness.toFixed(3)}</span>
-                  </label>
-                  <input
-                    id="outline-thickness"
-                    type="range"
-                    min={0}
-                    max={0.03}
-                    step={0.002}
-                    value={outlineThickness}
-                    onChange={(e) => onOutlineChange(Number(e.target.value))}
-                  />
-                </div>
-                <div className="control-row">
-                  <label className="control-label" htmlFor="cel-bands">
-                    <span>Cel Bands</span>
-                    <span className="control-value">{bands}</span>
-                  </label>
-                  <input
-                    id="cel-bands"
-                    type="range"
-                    min={2}
-                    max={5}
-                    step={1}
-                    value={bands}
-                    onChange={(e) => onBandsChange(Number(e.target.value))}
-                  />
-                </div>
-                <div className="control-row">
-                  <label className="control-label" htmlFor="light-angle">
-                    <span>Sun Angle</span>
-                    <span className="control-value">{lightAngleDeg}°</span>
-                  </label>
-                  <input
-                    id="light-angle"
-                    type="range"
-                    min={0}
-                    max={360}
-                    step={1}
-                    value={lightAngleDeg}
-                    onChange={(e) => onLightAngleChange(Number(e.target.value))}
-                  />
-                </div>
-                <div className="chip-row" style={{ marginTop: 8 }}>
-                  <button
-                    id="toggle-hatching-btn"
-                    type="button"
-                    className={`chip-btn ${hatching ? 'is-active' : ''}`}
-                    onClick={onToggleHatching}
-                  >
-                    Ink Hatching: {hatching ? 'On' : 'Off'}
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         )}
 
-        {/* === TAB 2: COMPONENTS === */}
+        {/* === TAB 2: COMPONENTS (Filterable & Searchable Catalog) === */}
         {activeTab === 'components' && (
           <div className="tab-pane">
-            <h2 className="lesson-title">Grid Components</h2>
+            <h2 className="lesson-title">Grid Catalog</h2>
             <p className="lesson-copy">
-              Every 3D model on the drafting plate maps to a real TCN, GenCo, or DisCo facility
-              type in your GIS dataset. Click any example below to inspect it up close.
+              Filter by facility tier or search by name, code, state, or operator. Click any
+              item to focus the map and open the Component Inspector.
             </p>
 
-            <div className="component-list">
-              {COMPONENT_CATALOG.map((comp) => (
-                <article key={comp.id} className="component-card">
-                  <div className="component-card-head">
-                    <i className="comp-swatch" style={{ background: comp.swatch }} />
-                    <div>
-                      <h3>{comp.title}</h3>
-                      <span className="comp-badge">{comp.badge}</span>
-                    </div>
-                  </div>
-                  <p>{comp.description}</p>
-                  <div className="comp-examples">
-                    {comp.examples.map((id) => {
-                      const node = NIGERIA_GRID_SCHEMA.nodesById[id];
-                      if (!node) return null;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          className="comp-link-chip"
-                          onClick={() => onSelectStationById(id, true)}
-                        >
-                          {node.code} · {node.state}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </article>
-              ))}
+            <div className="catalog-toolbar">
+              <div className="catalog-search-wrap">
+                <input
+                  id="catalog-search-input"
+                  type="search"
+                  className="catalog-search-input"
+                  value={catalogQuery}
+                  onChange={(e) => setCatalogQuery(e.target.value)}
+                  placeholder="Search station, code, or state…"
+                  aria-label="Filter grid components"
+                />
+                {(catalogQuery || catalogFilter !== 'all') && (
+                  <button
+                    type="button"
+                    className="catalog-clear-btn"
+                    onClick={() => {
+                      setCatalogQuery('');
+                      setCatalogFilter('all');
+                    }}
+                    aria-label="Clear catalog filters"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              <div className="catalog-filter-chips" role="group" aria-label="Filter by voltage tier">
+                {([
+                  { key: 'all', label: 'All' },
+                  { key: 'gen', label: 'Gen' },
+                  { key: '330', label: '330 kV' },
+                  { key: '132', label: '132 kV' },
+                  { key: '33', label: '33 kV' },
+                ] as Array<{ key: CatalogFilter; label: string }>).map((chip) => (
+                  <button
+                    key={chip.key}
+                    id={`catalog-filter-${chip.key}-btn`}
+                    type="button"
+                    className={`catalog-chip ${catalogFilter === chip.key ? 'is-active' : ''}`}
+                    onClick={() => setCatalogFilter(chip.key)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="catalog-count-row mono">
+                <span>{filteredCatalog.length} types</span>
+                {(catalogFilter !== 'all' || normalizedQuery) && (
+                  <span>· {filteredFacilities.length} matching facilities</span>
+                )}
+              </div>
             </div>
+
+            {filteredCatalog.length > 0 && (
+              <div className="component-list">
+                {filteredCatalog.map((comp) => (
+                  <article key={comp.id} className="component-card">
+                    <div className="component-card-head">
+                      <i className="comp-swatch" style={{ background: comp.swatch }} />
+                      <div>
+                        <h3>{comp.title}</h3>
+                        <span className="comp-badge">{comp.badge}</span>
+                      </div>
+                    </div>
+                    <p>{comp.description}</p>
+                    <div className="comp-examples">
+                      {comp.examples.map((id) => {
+                        const node = NIGERIA_GRID_SCHEMA.nodesById[id];
+                        if (!node) return null;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            className="comp-link-chip"
+                            onClick={() => onSelectStationById(id, true)}
+                          >
+                            {node.code} · {node.state}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {(catalogFilter !== 'all' || normalizedQuery) && (
+              <div className="panel-section" style={{ marginTop: 10 }}>
+                <div className="section-label">
+                  Matching Facilities ({filteredFacilities.length})
+                </div>
+                {filteredFacilities.length === 0 ? (
+                  <p className="trace-empty">No facilities match your current filter.</p>
+                ) : (
+                  <div className="inspector-chip-list">
+                    {filteredFacilities.slice(0, 18).map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        className="inspector-quick-btn"
+                        onClick={() => onSelectStationById(st.id, true)}
+                      >
+                        <span className="mono kv-pill" data-kv={st.voltageKv}>
+                          {st.voltageKv}kV
+                        </span>
+                        <span className="quick-name">{st.name}</span>
+                        <span className="mono quick-code">{st.state}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 
