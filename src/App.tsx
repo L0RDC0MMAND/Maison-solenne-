@@ -43,6 +43,8 @@ export function App() {
     () => new Set([GRID_LESSONS[0].id])
   );
   const [activeTab, setActiveTab] = useState<DrawerTab>('overview');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [modulesOpen, setModulesOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
 
   // Simulated telemetry feed state
@@ -187,24 +189,31 @@ export function App() {
 
   return (
     <main
-      className={`paper-stage has-edu-drawer dark-control-room ${inspectorOpen ? 'has-inspector' : ''}`}
+      className={`paper-stage dark-control-room ${drawerOpen ? 'has-edu-drawer' : ''} ${inspectorOpen ? 'has-inspector' : ''}`}
     >
-      {/* Main true geospatial MapLibre viewport (3-row flex column: top bar / map / bottom dock) */}
+      {/* Main full-bleed geospatial MapLibre viewport */}
       <div className="canvas-viewport">
-        {/* Docked non-overlapping top bar for brand header + live metrics */}
-        <div className="viewport-top-bar">
-          <header className="editorial-header">
-            <p className="editorial-eyebrow">
+        {/* Ultra-compact single-row top bar (~40px) */}
+        <div className="viewport-top-bar is-compact">
+          <header className="editorial-header is-compact">
+            <h1 className="editorial-title is-compact">Nigeria National Grid</h1>
+            <span className="header-meta-pill mono">
               <i className={`tele-dot ${isPlaying ? 'is-live' : ''}`} />
-              WGS84 Geospatial SCADA · {activeStationCount} Nodes · {activeLineCount} Lines
-            </p>
-            <h1 className="editorial-title">Nigeria National Grid</h1>
-            <p className="editorial-subtitle">
-              Live Control Room · Osogbo NCC · 50 Hz
-            </p>
+              {activeStationCount} Nodes · {activeLineCount} Lines · 50 Hz
+            </span>
           </header>
 
           <div className="top-bar-right">
+            <button
+              id="toggle-controls-btn"
+              type="button"
+              className={`inspector-toggle-btn ${drawerOpen ? 'is-active' : ''}`}
+              aria-pressed={drawerOpen}
+              onClick={() => setDrawerOpen((v) => !v)}
+              title="Toggle Controls, Charts & Learning Drawer"
+            >
+              <span>{drawerOpen ? 'Hide Controls' : 'Controls'}</span>
+            </button>
             <button
               id="toggle-inspector-btn"
               type="button"
@@ -243,6 +252,7 @@ export function App() {
             onTraceStation={(station) => {
               setSelectedStation(station);
               setInspectorOpen(true);
+              setDrawerOpen(true);
               setActiveTab('circuit');
             }}
             onToggleVoltage={toggleVoltage}
@@ -250,81 +260,97 @@ export function App() {
           />
         </div>
 
-        {/* Docked bottom panel: dedicated summary metric cards + navigation stepper */}
-        <div className="bottom-dock">
-          <BottomMetricCards telemetry={telemetry} isPlaying={isPlaying} />
-          <div className="bottom-nav-wrap">
-            <p className="viewport-hint" aria-hidden="true">
-              Drag to pan · Scroll to zoom · Click any substation or corridor
-            </p>
-            <LessonStepper
-              activeLessonId={activeLesson.id}
-              completedIds={completedLessonIds}
-              onSelectLesson={handleSelectLesson}
-            />
+        {/* Ultra-slim docked bottom strip (~40px) — Modules expand on demand */}
+        <div className="bottom-dock is-slim">
+          {modulesOpen && (
+            <div className="bottom-modules-drawer">
+              <LessonStepper
+                activeLessonId={activeLesson.id}
+                completedIds={completedLessonIds}
+                onSelectLesson={handleSelectLesson}
+              />
+            </div>
+          )}
+          <div className="bottom-slim-row">
+            <BottomMetricCards telemetry={telemetry} isPlaying={isPlaying} />
+            <button
+              id="toggle-modules-btn"
+              type="button"
+              className={`modules-toggle-btn mono ${modulesOpen ? 'is-active' : ''}`}
+              aria-expanded={modulesOpen}
+              onClick={() => setModulesOpen((v) => !v)}
+              title="Show or hide chapter & lesson buttons"
+            >
+              <span>
+                Modules {activeLesson.chapter}.{activeLesson.indexInChapter}
+              </span>
+              <span aria-hidden="true">{modulesOpen ? '▾' : '▴'}</span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Right-hand 4-tab Educational Drawer */}
-      <EducationDrawer
-        lesson={activeLesson}
-        telemetry={telemetry}
-        isPlaying={isPlaying}
-        simSpeed={simSpeed}
-        scenario={scenario}
-        visibleVoltages={visibleVoltages}
-        showDiscos={showDiscos}
-        showTowers={showTowers}
-        showPulses={showPulses}
-        showStateLabels={showStateLabels}
-        annotationMode={annotationMode}
-        outlineThickness={outlineThickness}
-        bands={bands}
-        lightAngleDeg={lightAngleDeg}
-        hatching={hatching}
-        autoRotate={autoRotate}
-        selectedStation={selectedStation}
-        selectedLine={selectedLine}
-        onTogglePlaying={() => setIsPlaying((p) => !p)}
-        onCycleSpeed={() => setSimSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))}
-        onScenarioChange={handleScenarioChange}
-        onToggleVoltage={toggleVoltage}
-        onToggleDiscos={() => setShowDiscos((v) => !v)}
-        onToggleTowers={() => setShowTowers((v) => !v)}
-        onTogglePulses={() => setShowPulses((v) => !v)}
-        onToggleStateLabels={() => setShowStateLabels((v) => !v)}
-        onAnnotationModeChange={setAnnotationMode}
-        onOutlineChange={setOutlineThickness}
-        onBandsChange={setBands}
-        onLightAngleChange={setLightAngleDeg}
-        onToggleHatching={() => setHatching((v) => !v)}
-        onToggleRotate={() => setAutoRotate((v) => !v)}
-        onResetView={() => {
-          setSelectedStation(null);
-          setSelectedLine(null);
-          setResetSignal((s) => s + 1);
-        }}
-        onSelectStationById={handleSelectStationById}
-        onSelectLineById={handleSelectLineById}
-        onClearSelection={() => {
-          setSelectedStation(null);
-          setSelectedLine(null);
-        }}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        onPrevLesson={() => {
-          if (activeIndex > 0) handleSelectLesson(GRID_LESSONS[activeIndex - 1]);
-        }}
-        onNextLesson={() => {
-          if (activeIndex < GRID_LESSONS.length - 1) {
-            handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
-          }
-        }}
-        canGoPrev={activeIndex > 0}
-        canGoNext={activeIndex < GRID_LESSONS.length - 1}
-        progressLabel={`${completedLessonIds.size}/${GRID_LESSONS.length} done`}
-      />
+      {/* Collapsible Right-hand 4-tab Controls & Learning Drawer */}
+      {drawerOpen && (
+        <EducationDrawer
+          lesson={activeLesson}
+          telemetry={telemetry}
+          isPlaying={isPlaying}
+          simSpeed={simSpeed}
+          scenario={scenario}
+          visibleVoltages={visibleVoltages}
+          showDiscos={showDiscos}
+          showTowers={showTowers}
+          showPulses={showPulses}
+          showStateLabels={showStateLabels}
+          annotationMode={annotationMode}
+          outlineThickness={outlineThickness}
+          bands={bands}
+          lightAngleDeg={lightAngleDeg}
+          hatching={hatching}
+          autoRotate={autoRotate}
+          selectedStation={selectedStation}
+          selectedLine={selectedLine}
+          onTogglePlaying={() => setIsPlaying((p) => !p)}
+          onCycleSpeed={() => setSimSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))}
+          onScenarioChange={handleScenarioChange}
+          onToggleVoltage={toggleVoltage}
+          onToggleDiscos={() => setShowDiscos((v) => !v)}
+          onToggleTowers={() => setShowTowers((v) => !v)}
+          onTogglePulses={() => setShowPulses((v) => !v)}
+          onToggleStateLabels={() => setShowStateLabels((v) => !v)}
+          onAnnotationModeChange={setAnnotationMode}
+          onOutlineChange={setOutlineThickness}
+          onBandsChange={setBands}
+          onLightAngleChange={setLightAngleDeg}
+          onToggleHatching={() => setHatching((v) => !v)}
+          onToggleRotate={() => setAutoRotate((v) => !v)}
+          onResetView={() => {
+            setSelectedStation(null);
+            setSelectedLine(null);
+            setResetSignal((s) => s + 1);
+          }}
+          onSelectStationById={handleSelectStationById}
+          onSelectLineById={handleSelectLineById}
+          onClearSelection={() => {
+            setSelectedStation(null);
+            setSelectedLine(null);
+          }}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onPrevLesson={() => {
+            if (activeIndex > 0) handleSelectLesson(GRID_LESSONS[activeIndex - 1]);
+          }}
+          onNextLesson={() => {
+            if (activeIndex < GRID_LESSONS.length - 1) {
+              handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
+            }
+          }}
+          canGoPrev={activeIndex > 0}
+          canGoNext={activeIndex < GRID_LESSONS.length - 1}
+          progressLabel={`${completedLessonIds.size}/${GRID_LESSONS.length} done`}
+        />
+      )}
 
       {/* Dedicated Right-Hand Component Inspector Panel */}
       <ComponentInspector
@@ -343,8 +369,14 @@ export function App() {
           setFocusTarget(station.coordinates);
           setFocusSignal((s) => s + 1);
         }}
-        onOpenCircuitTab={() => setActiveTab('circuit')}
-        onOpenMathsTab={() => setActiveTab('maths')}
+        onOpenCircuitTab={() => {
+          setDrawerOpen(true);
+          setActiveTab('circuit');
+        }}
+        onOpenMathsTab={() => {
+          setDrawerOpen(true);
+          setActiveTab('maths');
+        }}
       />
     </main>
   );
