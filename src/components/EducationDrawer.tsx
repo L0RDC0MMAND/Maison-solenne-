@@ -12,7 +12,19 @@ import {
   type VoltageKv,
 } from '../data/nigeriaGrid';
 import type { GridLesson } from '../data/gridLessons';
-import type { GridTelemetrySnapshot, TelemetryScenario } from '../data/telemetryEngine';
+import {
+  THRESHOLD_ALERT_PCT,
+  THRESHOLD_ELEVATED_PCT,
+  getAlertLevel,
+  type GridTelemetrySnapshot,
+  type TelemetryScenario,
+} from '../data/telemetryEngine';
+import {
+  EdgeDistributionBars,
+  GridLoadBreakdownChart,
+  LinePhysicsGaugeChart,
+  TierArchitectureChart,
+} from './PanelCharts';
 import type { AnnotationMode } from './SubstationModel';
 
 export type DrawerTab = 'overview' | 'components' | 'circuit' | 'maths';
@@ -279,36 +291,68 @@ export function EducationDrawer({
               </>
             )}
 
-            {selectedLine && liveLine && (
-              <dl className="mini-spec-grid">
-                <div className="span-2">
-                  <dt>Path</dt>
-                  <dd>
-                    {selectedLine.fromName} → {selectedLine.toName}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Live Flow</dt>
-                  <dd className="mono">{liveLine.flowMw.toFixed(1)} MW</dd>
-                </div>
-                <div>
-                  <dt>Loading</dt>
-                  <dd>
-                    <span className={`status-tag status-${liveLine.status}`}>
-                      {liveLine.loadingPct}% {liveLine.status === 'warning' ? 'HIGH' : 'OK'}
-                    </span>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Current</dt>
-                  <dd className="mono">{liveLine.currentA.toLocaleString()} A</dd>
-                </div>
-                <div>
-                  <dt>Losses</dt>
-                  <dd className="mono">{liveLine.lossesMw.toFixed(2)} MW</dd>
-                </div>
-              </dl>
-            )}
+            {selectedLine && liveLine && (() => {
+              const lvl = getAlertLevel(liveLine.loadingPct);
+              const barColor =
+                lvl === 'alert' ? '#ef4444' : lvl === 'elevated' ? '#fbbf24' : '#10b981';
+              return (
+                <>
+                  <div className="load-gauge-card" style={{ marginBottom: 8 }}>
+                    <div className="load-gauge-head">
+                      <span>Corridor Thermal Loading</span>
+                      <span className="mono" style={{ color: barColor, fontWeight: 700 }}>
+                        {liveLine.loadingPct}%
+                      </span>
+                    </div>
+                    <div className="threshold-bar-track">
+                      <div
+                        className="threshold-bar-fill"
+                        style={{
+                          width: `${Math.min(100, Math.max(3, liveLine.loadingPct))}%`,
+                          backgroundColor: barColor,
+                        }}
+                      />
+                      <span
+                        className="threshold-tick is-elevated"
+                        style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
+                      />
+                      <span
+                        className="threshold-tick is-alert"
+                        style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
+                      />
+                    </div>
+                  </div>
+                  <dl className="mini-spec-grid">
+                    <div className="span-2">
+                      <dt>Corridor Path</dt>
+                      <dd>
+                        {selectedLine.fromName} → {selectedLine.toName}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Live Flow</dt>
+                      <dd className="mono">{liveLine.flowMw.toFixed(1)} MW</dd>
+                    </div>
+                    <div>
+                      <dt>Status</dt>
+                      <dd>
+                        <span className={`status-tag status-${liveLine.status}`}>
+                          {lvl === 'alert' ? 'ALERT ≥85%' : lvl === 'elevated' ? 'ELEVATED' : 'NORMAL'}
+                        </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Current</dt>
+                      <dd className="mono">{liveLine.currentA.toLocaleString()} A</dd>
+                    </div>
+                    <div>
+                      <dt>Line Loss</dt>
+                      <dd className="mono">{liveLine.lossesMw.toFixed(2)} MW</dd>
+                    </div>
+                  </dl>
+                </>
+              );
+            })()}
           </div>
         )}
 
@@ -441,12 +485,11 @@ export function EducationDrawer({
               </div>
             </div>
 
-            {/* Compact live readout strip mirroring reference style */}
-            <div className="readout-box">
-              <span className="mono">{telemetry.frequencyHz.toFixed(2)} Hz</span>
-              <span>Gen: {telemetry.totalGenerationMw.toLocaleString()} MW</span>
-              <span>Loss: {telemetry.totalLossesMw.toFixed(1)} MW</span>
-            </div>
+            {/* Live telemetry KPIs, load capacity gauge & per-voltage breakdown bars */}
+            <GridLoadBreakdownChart
+              telemetry={telemetry}
+              visibleVoltages={visibleVoltages}
+            />
 
             <p className="takeaway-note">
               <strong>Key idea:</strong> {lesson.keyTakeaway}
@@ -592,95 +635,11 @@ export function EducationDrawer({
               {NIGERIA_GRID_SCHEMA.stats.orphanEdges.length} orphan edges).
             </p>
 
-            {/* Clean hand-drawn SVG tier architecture diagram */}
-            <div className="schema-diagram-wrap">
-              <svg viewBox="0 0 280 218" className="schema-svg" role="img" aria-label="Nigerian National Grid 4-tier power-flow schema">
-                {/* Connectors */}
-                <g stroke="#2b2520" strokeWidth="1.2" fill="none">
-                  <line x1="140" y1="44" x2="140" y2="62" />
-                  <polygon points="136,57 144,57 140,63" fill="#2b2520" />
-                  <line x1="140" y1="100" x2="140" y2="118" />
-                  <polygon points="136,113 144,113 140,119" fill="#2b2520" />
-                  <line x1="140" y1="156" x2="140" y2="174" />
-                  <polygon points="136,169 144,169 140,175" fill="#2b2520" />
-                </g>
+            {/* Visual 4-tier power-flow architecture with node share bars & transition labels */}
+            <TierArchitectureChart />
 
-                {NIGERIA_GRID_SCHEMA.tiers.map((tier, idx) => {
-                  const y = 8 + idx * 56;
-                  const fill =
-                    tier.tier === 'generation'
-                      ? '#efe3d2'
-                      : tier.tier === 'transmission-330'
-                        ? '#f0ded5'
-                        : tier.tier === 'transmission-132'
-                          ? '#dde6e9'
-                          : '#eae4d8';
-                  const accent =
-                    tier.tier === 'generation'
-                      ? '#c46845'
-                      : tier.tier === 'transmission-330'
-                        ? '#b85636'
-                        : tier.tier === 'transmission-132'
-                          ? '#41636e'
-                          : '#73644e';
-                  return (
-                    <g key={tier.tier}>
-                      <rect
-                        x="14"
-                        y={y}
-                        width="252"
-                        height="36"
-                        rx="3"
-                        fill={fill}
-                        stroke="#2b2520"
-                        strokeWidth="1"
-                      />
-                      <rect x="14" y={y} width="5" height="36" fill={accent} />
-                      <text x="27" y={y + 15} className="svg-tier-title">
-                        {tier.shortLabel} ({tier.nodeCount})
-                      </text>
-                      <text x="27" y={y + 28} className="svg-tier-meta">
-                        {tier.nominalVoltage}
-                      </text>
-                      <text x="256" y={y + 22} textAnchor="end" className="svg-tier-stat">
-                        {tier.installedMw > 0 ? `${tier.installedMw.toLocaleString()} MW` : `${tier.nodeCount} nodes`}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            {/* Schema Transition Counts */}
-            <div className="panel-section">
-              <div className="section-label">Edge breakdown ({NIGERIA_GRID_SCHEMA.stats.totalEdges})</div>
-              <dl className="schema-stats-list">
-                <div>
-                  <dt>Gen → Grid evacuation</dt>
-                  <dd className="mono">{NIGERIA_GRID_SCHEMA.stats.edgesByTransition['gen-evacuation']}</dd>
-                </div>
-                <div>
-                  <dt>330 kV backbone ties</dt>
-                  <dd className="mono">{NIGERIA_GRID_SCHEMA.stats.edgesByTransition['backbone-330']}</dd>
-                </div>
-                <div>
-                  <dt>330 → 132 kV step-down</dt>
-                  <dd className="mono">{NIGERIA_GRID_SCHEMA.stats.edgesByTransition['step-down-132']}</dd>
-                </div>
-                <div>
-                  <dt>132 kV sub-transmission</dt>
-                  <dd className="mono">{NIGERIA_GRID_SCHEMA.stats.edgesByTransition['sub-transmission-132']}</dd>
-                </div>
-                <div>
-                  <dt>132 → 33 kV injection</dt>
-                  <dd className="mono">{NIGERIA_GRID_SCHEMA.stats.edgesByTransition['step-down-33']}</dd>
-                </div>
-                <div>
-                  <dt>Total mapped length</dt>
-                  <dd className="mono">{NIGERIA_GRID_SCHEMA.stats.totalLineLengthKm.toLocaleString()} km</dd>
-                </div>
-              </dl>
-            </div>
+            {/* Proportional corridor breakdown horizontal bar chart */}
+            <EdgeDistributionBars />
 
             {/* Interactive Hop-by-Hop Node Tracer */}
             {tracedNode && (
@@ -770,47 +729,46 @@ export function EducationDrawer({
             <p className="lesson-copy">{lesson.mathExplanation}</p>
 
             {mathLine && mathLineLive && (
-              <div className="panel-section">
-                <div className="section-label">
-                  Live worked example · {mathLine.name.split(' 330kV')[0].split(' 132kV')[0]}
-                </div>
-                <dl className="schema-stats-list">
-                  <div>
-                    <dt>Voltage (V)</dt>
-                    <dd className="mono">{mathLine.voltageKv} kV</dd>
-                  </div>
-                  <div>
-                    <dt>Power flow (P)</dt>
-                    <dd className="mono">{mathLineLive.flowMw.toFixed(1)} MW</dd>
-                  </div>
-                  <div>
-                    <dt>Current I = P/(√3·V·0.92)</dt>
-                    <dd className="mono">{mathLineLive.currentA.toLocaleString()} A</dd>
-                  </div>
-                  <div>
-                    <dt>Loading (P / {mathRating} MW)</dt>
-                    <dd className="mono">{mathLineLive.loadingPct}%</dd>
-                  </div>
-                  <div>
-                    <dt>Est. line loss</dt>
-                    <dd className="mono">{mathLineLive.lossesMw.toFixed(2)} MW</dd>
-                  </div>
-                  <div>
-                    <dt>Grid frequency</dt>
-                    <dd className="mono">{telemetry.frequencyHz.toFixed(2)} Hz</dd>
-                  </div>
-                </dl>
-              </div>
+              <LinePhysicsGaugeChart
+                line={mathLine}
+                live={mathLineLive}
+                ratingMw={mathRating}
+                gridFrequencyHz={telemetry.frequencyHz}
+                isSelected={Boolean(selectedLine)}
+              />
             )}
 
             <div className="panel-section">
-              <div className="section-label">National balance (live)</div>
-              <div className="readout-box" style={{ marginTop: 4 }}>
-                <span>Gen {telemetry.totalGenerationMw.toLocaleString()} MW</span>
-                <span>− Loss {telemetry.totalLossesMw.toFixed(1)} MW</span>
-                <span>
-                  = {(telemetry.totalGenerationMw - telemetry.totalLossesMw).toFixed(0)} MW net
+              <div className="chart-header-row">
+                <span className="section-label" style={{ margin: 0 }}>
+                  National Power Balance (Live)
                 </span>
+                <span className="mono chart-meta-note">
+                  {(
+                    ((telemetry.totalGenerationMw - telemetry.totalLossesMw) /
+                      Math.max(1, telemetry.totalGenerationMw)) *
+                    100
+                  ).toFixed(1)}
+                  % delivered
+                </span>
+              </div>
+              <div className="balance-equation-card mono">
+                <div>
+                  <span>Generated</span>
+                  <strong>{telemetry.totalGenerationMw.toLocaleString()} MW</strong>
+                </div>
+                <span className="balance-op">−</span>
+                <div>
+                  <span>Losses</span>
+                  <strong className="is-loss">{telemetry.totalLossesMw.toFixed(1)} MW</strong>
+                </div>
+                <span className="balance-op">=</span>
+                <div>
+                  <span>Net Delivered</span>
+                  <strong className="is-net">
+                    {(telemetry.totalGenerationMw - telemetry.totalLossesMw).toFixed(0)} MW
+                  </strong>
+                </div>
               </div>
             </div>
           </div>
