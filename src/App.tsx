@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NigeriaGeoMap } from './components/NigeriaGeoMap';
 import { EducationDrawer, type DrawerTab } from './components/EducationDrawer';
+import { ComponentInspector } from './components/ComponentInspector';
 import { LessonStepper } from './components/LessonStepper';
 import { MapMetricsOverlay } from './components/MapMetricsOverlay';
 import {
@@ -42,6 +43,7 @@ export function App() {
     () => new Set([GRID_LESSONS[0].id])
   );
   const [activeTab, setActiveTab] = useState<DrawerTab>('overview');
+  const [inspectorOpen, setInspectorOpen] = useState(false);
 
   // Simulated telemetry feed state
   const [isPlaying, setIsPlaying] = useState(true);
@@ -72,12 +74,13 @@ export function App() {
     return () => window.clearInterval(id);
   }, [isPlaying, simSpeed, scenario]);
 
-  // Dismiss click-to-inspect pop-up on Escape
+  // Dismiss click-to-inspect pop-up & inspector on Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedStation(null);
         setSelectedLine(null);
+        setInspectorOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -89,11 +92,22 @@ export function App() {
     setTelemetry((prev) => computeTelemetrySnapshot(prev.tick + 1, nextScenario, prev));
   };
 
+  const handleSelectStation = (station: SubstationNode | null) => {
+    setSelectedStation(station);
+    if (station) setInspectorOpen(true);
+  };
+
+  const handleSelectLine = (line: PowerLine | null) => {
+    setSelectedLine(line);
+    if (line) setInspectorOpen(true);
+  };
+
   const handleSelectStationById = (id: string, focus = false) => {
     const station = NIGERIA_GRID.substations.find((s) => s.id === id);
     if (!station) return;
     setSelectedLine(null);
     setSelectedStation(station);
+    setInspectorOpen(true);
     if (!visibleVoltages[station.voltageKv]) {
       setVisibleVoltages((prev) => ({ ...prev, [station.voltageKv]: true }));
     }
@@ -108,6 +122,7 @@ export function App() {
     if (!line) return;
     setSelectedStation(null);
     setSelectedLine(line);
+    setInspectorOpen(true);
     if (!visibleVoltages[line.voltageKv]) {
       setVisibleVoltages((prev) => ({ ...prev, [line.voltageKv]: true }));
     }
@@ -171,7 +186,9 @@ export function App() {
   ).length;
 
   return (
-    <main className="paper-stage has-edu-drawer dark-control-room">
+    <main
+      className={`paper-stage has-edu-drawer dark-control-room ${inspectorOpen ? 'has-inspector' : ''}`}
+    >
       {/* Main true geospatial MapLibre viewport (3-row flex column: top bar / map / bottom dock) */}
       <div className="canvas-viewport">
         {/* Docked non-overlapping top bar for brand header + live metrics */}
@@ -187,7 +204,20 @@ export function App() {
             </p>
           </header>
 
-          <MapMetricsOverlay telemetry={telemetry} isPlaying={isPlaying} />
+          <div className="top-bar-right">
+            <MapMetricsOverlay telemetry={telemetry} isPlaying={isPlaying} />
+            <button
+              id="toggle-inspector-btn"
+              type="button"
+              className={`inspector-toggle-btn ${inspectorOpen ? 'is-active' : ''}`}
+              aria-pressed={inspectorOpen}
+              onClick={() => setInspectorOpen((v) => !v)}
+              title="Toggle dedicated Component Inspector panel"
+            >
+              <span className="inspector-dot" aria-hidden="true" />
+              <span>Inspector</span>
+            </button>
+          </div>
         </div>
 
         <div className="map-area">
@@ -205,14 +235,15 @@ export function App() {
             focusTarget={focusTarget}
             focusSignal={focusSignal}
             resetSignal={resetSignal}
-            onSelectStation={setSelectedStation}
-            onSelectLine={setSelectedLine}
+            onSelectStation={handleSelectStation}
+            onSelectLine={handleSelectLine}
             onZoomStation={(station) => {
               setFocusTarget(station.coordinates);
               setFocusSignal((s) => s + 1);
             }}
             onTraceStation={(station) => {
               setSelectedStation(station);
+              setInspectorOpen(true);
               setActiveTab('circuit');
             }}
             onToggleVoltage={toggleVoltage}
@@ -291,6 +322,27 @@ export function App() {
         canGoPrev={activeIndex > 0}
         canGoNext={activeIndex < GRID_LESSONS.length - 1}
         progressLabel={`${completedLessonIds.size}/${GRID_LESSONS.length} done`}
+      />
+
+      {/* Dedicated Right-Hand Component Inspector Panel */}
+      <ComponentInspector
+        isOpen={inspectorOpen}
+        selectedStation={selectedStation}
+        selectedLine={selectedLine}
+        telemetry={telemetry}
+        onClose={() => setInspectorOpen(false)}
+        onClearSelection={() => {
+          setSelectedStation(null);
+          setSelectedLine(null);
+        }}
+        onSelectStationById={handleSelectStationById}
+        onSelectLineById={handleSelectLineById}
+        onZoomStation={(station) => {
+          setFocusTarget(station.coordinates);
+          setFocusSignal((s) => s + 1);
+        }}
+        onOpenCircuitTab={() => setActiveTab('circuit')}
+        onOpenMathsTab={() => setActiveTab('maths')}
       />
     </main>
   );
