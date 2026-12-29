@@ -303,6 +303,29 @@ export function NigeriaGeoMap({
       const dynamicWidth = Number((baseWidth * flowMultiplier).toFixed(2));
       const casingPad = line.voltageKv >= 330 ? 3.0 : 2.0;
 
+      const showCableLabel =
+        isSelected ||
+        line.voltageKv >= 330 ||
+        isolatedKv === line.voltageKv ||
+        (line.voltageKv === 132 && currentZoom >= 6.4) ||
+        (line.voltageKv === 33 && currentZoom >= 7.6);
+      const loadLabel = showCableLabel
+        ? line.voltageKv >= 132
+          ? `${Math.round(Math.abs(flowMw))} MW · ${loadingPct}%`
+          : `${loadingPct}%`
+        : '';
+      const labelSortKey = isSelected
+        ? 0
+        : level === 'alert'
+          ? 1
+          : level === 'elevated'
+            ? 2
+            : line.voltageKv >= 330
+              ? 3
+              : line.voltageKv >= 132
+                ? 4
+                : 5;
+
       buckets[line.voltageKv].push({
         type: 'Feature',
         properties: {
@@ -316,6 +339,8 @@ export function NigeriaGeoMap({
           level,
           isSelected: isSelected ? 1 : 0,
           color: isSelected ? '#f8fafc' : colorForLevel(line.voltageKv, level),
+          loadLabel,
+          labelSortKey,
           width: isSelected ? Math.max(5.4, dynamicWidth + 1.2) : dynamicWidth,
           casingWidth: isSelected
             ? Math.max(8.6, dynamicWidth + casingPad + 1.6)
@@ -333,7 +358,7 @@ export function NigeriaGeoMap({
       132: { type: 'FeatureCollection', features: buckets[132] },
       33: { type: 'FeatureCollection', features: buckets[33] },
     };
-  }, [telemetry, selectedLine, geoPathsById, visibleVoltages]);
+  }, [telemetry, selectedLine, geoPathsById, visibleVoltages, currentZoom]);
 
   // Build 3D extruded facility marker footprints + live voltage overlay points
   const { facilities3DGeo, voltageOverlayGeo } = useMemo(() => {
@@ -717,6 +742,32 @@ export function NigeriaGeoMap({
             paint: doublePaint,
           });
         }
+
+        // Live power-flow & loading % displayed directly along each cable
+        map.addLayer({
+          id: `ng-lines-${kv}-labels`,
+          type: 'symbol',
+          source: sourceId,
+          layout: {
+            visibility: 'visible',
+            'symbol-placement': 'line-center',
+            'text-field': ['get', 'loadLabel'],
+            'text-size': kv === 330 ? 9.5 : kv === 132 ? 8.5 : 8,
+            'text-letter-spacing': 0.04,
+            'text-rotation-alignment': 'map',
+            'text-keep-upright': true,
+            'text-max-angle': 45,
+            'text-padding': 6,
+            'text-allow-overlap': false,
+            'symbol-sort-key': ['get', 'labelSortKey'],
+          },
+          paint: {
+            'text-color': ['get', 'color'],
+            'text-halo-color': '#040810',
+            'text-halo-width': 2.2,
+            'text-opacity': kv === 33 ? 0.85 : 0.96,
+          },
+        });
       }
 
       // Animated geographic power-flow pulses along real corridors
@@ -898,6 +949,7 @@ export function NigeriaGeoMap({
         `ng-lines-${kv}-casing`,
         `ng-lines-${kv}-core`,
         `ng-lines-${kv}-double`,
+        `ng-lines-${kv}-labels`,
       ];
       for (const id of ids) {
         if (map.getLayer(id)) {

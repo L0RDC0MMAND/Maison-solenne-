@@ -2,59 +2,62 @@ import type { PowerLine } from '../data/nigeriaGrid';
 
 export type LngLat = [number, number];
 
-function hashLineId(id: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) {
-    h ^= id.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+const DEG_TO_RAD = Math.PI / 180;
+const RAD_TO_DEG = 180 / Math.PI;
+
+/**
+ * Evaluates a spherical great-circle (slerp) point between two WGS84 [lon, lat]
+ * coordinates so 2-endpoint transmission spans follow true geodesic paths on Earth.
+ */
+function greatCirclePoint(a: LngLat, b: LngLat, t: number): LngLat {
+  const lat1 = a[1] * DEG_TO_RAD;
+  const lon1 = a[0] * DEG_TO_RAD;
+  const lat2 = b[1] * DEG_TO_RAD;
+  const lon2 = b[0] * DEG_TO_RAD;
+
+  const x1 = Math.cos(lat1) * Math.cos(lon1);
+  const y1 = Math.cos(lat1) * Math.sin(lon1);
+  const z1 = Math.sin(lat1);
+
+  const x2 = Math.cos(lat2) * Math.cos(lon2);
+  const y2 = Math.cos(lat2) * Math.sin(lon2);
+  const z2 = Math.sin(lat2);
+
+  const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+  const omega = Math.acos(dot);
+  if (omega < 1e-6) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   }
-  return ((h >>> 0) % 10000) / 10000;
+
+  const sinOmega = Math.sin(omega);
+  const w1 = Math.sin((1 - t) * omega) / sinOmega;
+  const w2 = Math.sin(t * omega) / sinOmega;
+
+  const x = w1 * x1 + w2 * x2;
+  const y = w1 * y1 + w2 * y2;
+  const z = w1 * z1 + w2 * z2;
+
+  const lat = Math.atan2(z, Math.hypot(x, y)) * RAD_TO_DEG;
+  const lon = Math.atan2(y, x) * RAD_TO_DEG;
+  return [lon, lat];
 }
 
 /**
- * Evaluates a centripetal Catmull-Rom spline segment between p1 and p2.
+ * Densifies a multi-waypoint geographic path along true great-circle segments,
+ * strictly passing through every exact recorded GIS coordinate without synthetic bending.
  */
-function catmullRomPoint(
-  p0: LngLat,
-  p1: LngLat,
-  p2: LngLat,
-  p3: LngLat,
-  t: number
-): LngLat {
-  const t2 = t * t;
-  const t3 = t2 * t;
-  const x =
-    0.5 *
-    (2 * p1[0] +
-      (-p0[0] + p2[0]) * t +
-      (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
-      (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
-  const y =
-    0.5 *
-    (2 * p1[1] +
-      (-p0[1] + p2[1]) * t +
-      (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
-      (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
-  return [x, y];
-}
-
-/**
- * Densifies and smooths a geographic control-point array while preserving exact
- * start/end substation coordinates and intermediate waypoints.
- */
-function smoothSpline(points: LngLat[], samplesPerSegment = 10): LngLat[] {
+function buildTrueGeodesicPolyline(points: LngLat[], maxStepDeg = 0.18): LngLat[] {
   if (points.length < 2) return points;
-  if (points.length === 2) return points;
 
   const out: LngLat[] = [];
   for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[Math.max(0, i - 1)];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[Math.min(points.length - 1, i + 2)];
+    const a = points[i];
+    const b = points[i + 1];
+    const segDist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const steps = Math.max(1, Math.min(16, Math.ceil(segDist / maxStepDeg)));
 
-    for (let s = 0; s < samplesPerSegment; s++) {
-      out.push(catmullRomPoint(p0, p1, p2, p3, s / samplesPerSegment));
+    for (let s = 0; s < steps; s++) {
+      out.push(greatCirclePoint(a, b, s / steps));
     }
   }
   out.push(points[points.length - 1]);
@@ -62,51 +65,20 @@ function smoothSpline(points: LngLat[], samplesPerSegment = 10): LngLat[] {
 }
 
 /**
- * Builds realistic right-of-way geographic transmission line geometry from a
- * PowerLine's WGS84 coordinates:
- *  - Preserves exact start & end substation coordinates.
- *  - Uses real intermediate waypoints when available and smooths them via spline.
- *  - For 2-point lines longer than ~10km, introduces subtle deterministic RoW
- *    deflection waypoints (mimicking terrain/road avoidance) before splining.
+ * Builds true WGS84 geographic transmission line paths directly from each
+ * corridor's recorded GIS waypoints:
+ *  - Preserves every real intermediate coordinate verbatim (no synthetic deflection).
+ *  - Interpolates each span along its spherical great-circle geodesic arc so
+ *    both straight spans and multi-waypoint corridors align truthfully to the map.
  */
 export function buildGeographicLinePath(line: PowerLine): LngLat[] {
   const raw = line.coordinates;
   if (raw.length < 2) return raw;
-
-  let controlPoints: LngLat[] = raw;
-
-  if (raw.length === 2) {
-    const [a, b] = raw;
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const dist = Math.hypot(dx, dy);
-
-    // Very short urban 33kV/evacuator runs (< ~12km) stay nearly direct
-    if (dist > 0.1) {
-      const seed = hashLineId(line.id);
-      const sign = seed > 0.5 ? 1 : -1;
-      const nx = -dy / dist;
-      const ny = dx / dist;
-
-      // Keep deflection realistic (4%–9% of span, capped at 0.26°)
-      const amp = Math.min(0.26, dist * (0.045 + (seed % 0.045)));
-      const mid1: LngLat = [
-        a[0] + dx * 0.33 + nx * amp * sign * 0.85,
-        a[1] + dy * 0.33 + ny * amp * sign * 0.85,
-      ];
-      const mid2: LngLat = [
-        a[0] + dx * 0.67 + nx * amp * sign * -0.45,
-        a[1] + dy * 0.67 + ny * amp * sign * -0.45,
-      ];
-      controlPoints = [a, mid1, mid2, b];
-    }
-  }
-
-  return smoothSpline(controlPoints, controlPoints.length > 2 ? 10 : 1);
+  return buildTrueGeodesicPolyline(raw, 0.18);
 }
 
 /**
- * Computes total Euclidean length in degrees for smooth pulse speed scaling.
+ * Computes total path length in degrees for smooth pulse speed scaling.
  */
 export function getGeoPathLength(coords: LngLat[]): number {
   let total = 0;
