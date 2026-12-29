@@ -4543,6 +4543,243 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* =========================================================
+   Embedded 3D Facility Asset Viewer (Facility3DViewer.tsx)
+   ========================================================= */
+
+.facility-3d-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  background: rgba(12, 20, 34, 0.92);
+  border: 1px solid rgba(148, 179, 214, 0.22);
+  border-radius: 6px;
+}
+
+.facility-3d-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.f3d-btn {
+  appearance: none;
+  padding: 3px 7px;
+  background: rgba(16, 26, 44, 0.85);
+  border: 1px solid rgba(148, 179, 214, 0.24);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.f3d-btn:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.f3d-btn.is-active {
+  background: #1d4ed8;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.facility-3d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 196px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 179, 214, 0.28);
+  background: #dfe3e8;
+}
+
+.facility-3d-canvas-wrap.is-modal {
+  height: min(62vh, 520px);
+}
+
+.facility-3d-hint {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 5px;
+  margin: 0;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #334155;
+  font-size: 8px;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.facility-3d-shell.is-night .facility-3d-hint {
+  background: rgba(8, 13, 22, 0.76);
+  color: #cbd5e1;
+}
+
+/* Floating 3D Machine Labels */
+.asset-3d-label {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.asset-3d-label.is-night {
+  background: rgba(10, 16, 28, 0.92);
+  border-color: rgba(148, 179, 214, 0.36);
+  color: #f8fafc;
+}
+
+.asset-3d-label:hover,
+.asset-3d-label.is-selected {
+  transform: scale(1.06);
+  border-color: #2563eb;
+}
+
+.asset-label-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+/* Horizontal Asset Chip Bar */
+.facility-asset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.asset-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background: rgba(16, 26, 44, 0.88);
+  border: 1px solid rgba(148, 179, 214, 0.22);
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.asset-chip:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.asset-chip.is-selected {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.asset-focus-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(14, 24, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 4px;
+}
+
+.asset-focus-strip > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.asset-focus-strip strong {
+  font-size: 10px;
+  color: #f8fafc;
+}
+
+.asset-focus-strip span {
+  font-size: 8.5px;
+  color: #9fb3c8;
+}
+
+.inspector-rtu-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.inspector-rtu-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  background: rgba(12, 20, 34, 0.88);
+  border: 1px solid rgba(148, 179, 214, 0.18);
+  border-radius: 4px;
+}
+
+.inspector-rtu-row strong {
+  font-size: 11px;
+  color: #f8fafc;
+}
+
+/* Expanded Fullscreen 3D Modal */
+.facility-3d-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 7, 14, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.facility-3d-modal-card {
+  width: min(920px, 96vw);
+  background: rgba(10, 16, 28, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 8px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+  padding: 12px 14px 14px;
+  color: #e2e8f0;
+}
+
+.facility-3d-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+
 
 
 

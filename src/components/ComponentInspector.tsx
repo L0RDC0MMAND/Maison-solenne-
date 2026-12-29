@@ -6,6 +6,7 @@ import {
   getAlertLevel,
   type GridTelemetrySnapshot,
 } from '../data/telemetryEngine';
+import { Facility3DViewer } from './Facility3DViewer';
 
 export interface ComponentInspectorProps {
   isOpen: boolean;
@@ -186,6 +187,29 @@ export function ComponentInspector({
                   <span className="mono">{selectedStation.code}</span> · {selectedStation.state} ·{' '}
                   {selectedStation.operator}
                 </p>
+              </div>
+
+              {/* Interactive 3D Miniature Asset Viewer */}
+              <Facility3DViewer
+                key={selectedStation.id}
+                station={selectedStation}
+                live={stationLive}
+              />
+
+              {/* Compact SCADA RTU & Peak Oil Temp readouts */}
+              <div className="inspector-rtu-row">
+                <div>
+                  <span className="kpi-label">Est. Oil Temp</span>
+                  <strong className="mono">
+                    {(42 + stationLive.loadPct * 0.37).toFixed(1)} °C
+                  </strong>
+                </div>
+                <div>
+                  <span className="kpi-label">SCADA RTU</span>
+                  <strong className="mono">
+                    {selectedStation.asdu || `RTU-${selectedStation.code.split('-')[0]}-${selectedStation.voltageKv}`}
+                  </strong>
+                </div>
               </div>
 
               {/* Live Load Capacity Gauge */}
