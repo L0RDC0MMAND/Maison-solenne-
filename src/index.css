@@ -2832,3 +2832,122 @@ input[type='range']::-moz-range-thumb {
     display: none;
   }
 }
+
+/* =========================================================
+   Portaled Hover Tooltip & Node Pop-Up (mounted on body)
+   ========================================================= */
+
+.hover-tooltip.is-portaled,
+.node-popup.is-portaled {
+  --paper-base: #070b12;
+  --paper-warm: #0b111c;
+  --paper-edge: #111b2a;
+  --ink: #e2e8f0;
+  --ink-muted: #8fa6c1;
+  --ink-hairline: rgba(148, 179, 214, 0.16);
+  --panel-bg: rgba(11, 17, 28, 0.86);
+  background: rgba(10, 16, 28, 0.96);
+  border: 1px solid rgba(148, 179, 214, 0.32);
+  color: #e2e8f0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+  box-sizing: border-box;
+}
+
+.hover-tooltip.is-portaled {
+  max-width: min(240px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.node-popup.is-portaled {
+  max-width: calc(100vw - 24px);
+  pointer-events: auto;
+  animation: mapPopupIn 0.14s ease-out;
+}
+
+.hover-tooltip.is-portaled.kv-330 {
+  border-left: 3px solid #f59e0b;
+}
+
+.hover-tooltip.is-portaled.kv-132 {
+  border-left: 3px solid #38bdf8;
+}
+
+.hover-tooltip.is-portaled.kv-33 {
+  border-left: 3px solid #94a3b8;
+}
+
+.node-popup.is-portaled.kv-330 {
+  border-top: 3px solid #f59e0b;
+}
+
+.node-popup.is-portaled.kv-132 {
+  border-top: 3px solid #38bdf8;
+}
+
+.node-popup.is-portaled.kv-33 {
+  border-top: 3px solid #94a3b8;
+}
+
+.hover-tooltip.is-portaled.is-warning,
+.node-popup.is-portaled.is-warning {
+  border-color: #ef4444;
+}
+
+.hover-tooltip.is-portaled.is-elevated,
+.node-popup.is-portaled.is-elevated {
+  border-color: #fbbf24;
+}
+
+.hover-tooltip.is-portaled .hover-tooltip-name,
+.node-popup.is-portaled .node-popup-title {
+  color: #f8fafc;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.node-popup.is-portaled .node-popup-stem {
+  background: rgba(148, 179, 214, 0.55);
+}
+
+.node-popup.is-portaled .meter-track {
+  background: rgba(148, 179, 214, 0.18);
+}
+
+.node-popup.is-portaled .status-online {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.node-popup.is-portaled .status-warning {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.42);
+}
+
+.node-popup.is-portaled .icon-close-btn {
+  color: #94a3b8;
+  border-color: rgba(148, 179, 214, 0.25);
+}
+
+.node-popup.is-portaled .icon-close-btn:hover {
+  color: #f8fafc;
+  border-color: #38bdf8;
+}
+
+.node-popup.is-portaled .chip-btn {
+  border-color: rgba(148, 179, 214, 0.22);
+  color: #9fb3c8;
+}
+
+.node-popup.is-portaled .chip-btn:hover {
+  color: #f8fafc;
+  border-color: #38bdf8;
+}
+
+.node-popup.is-portaled .chip-btn.is-active {
+  background: #0ea5e9;
+  color: #06101b;
+  border-color: #38bdf8;
+  font-weight: 600;
+}
+

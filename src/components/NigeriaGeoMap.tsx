@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type * as GeoJSON from 'geojson';
@@ -134,7 +135,12 @@ export function NigeriaGeoMap({
   const [hoveredStation, setHoveredStation] = useState<SubstationNode | null>(null);
   const [hoverScreenPos, setHoverScreenPos] = useState<{ x: number; y: number } | null>(null);
   const [selectedScreenPos, setSelectedScreenPos] = useState<{ x: number; y: number } | null>(null);
-  const [mapSize, setMapSize] = useState<{ w: number; h: number }>({ w: 900, h: 600 });
+  const [mapRect, setMapRect] = useState<{ left: number; top: number; w: number; h: number }>({
+    left: 0,
+    top: 82,
+    w: 900,
+    h: 600,
+  });
 
   // Refs for smooth 60fps animation loop without recreating listeners
   const telemetryRef = useRef(telemetry);
@@ -847,18 +853,28 @@ export function NigeriaGeoMap({
     }
   }, [mapReady, showDiscos, showTopo, showStateLabels]);
 
-  // Track map container size for pop-up clamping & crisp canvas resizing
+  // Track map container viewport rect for portaled pop-up positioning & crisp canvas resizing
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const syncSize = () => {
-      setMapSize({ w: el.clientWidth || 900, h: el.clientHeight || 600 });
+      const r = el.getBoundingClientRect();
+      setMapRect({
+        left: r.left,
+        top: r.top,
+        w: r.width || 900,
+        h: r.height || 600,
+      });
       mapRef.current?.resize();
     };
     syncSize();
     const ro = new ResizeObserver(syncSize);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener('resize', syncSize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', syncSize);
+    };
   }, []);
 
   // Keep selected node pop-up screen coordinates synced with map pan/zoom/pitch
@@ -1007,22 +1023,38 @@ export function NigeriaGeoMap({
   const selectedLive = selectedStation ? telemetry.stations[selectedStation.id] : null;
   const selectedLevel = selectedLive ? getAlertLevel(selectedLive.loadPct) : 'normal';
 
-  const mapW = mapSize.w;
-  const mapH = mapSize.h;
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-  const clampHover = hoverScreenPos
-    ? {
-        x: Math.max(125, Math.min(Math.max(125, mapW - 125), hoverScreenPos.x)),
-        y: Math.max(96, Math.min(Math.max(96, mapH - 16), hoverScreenPos.y - 14)),
-      }
-    : null;
+  const isHoverInMap =
+    hoverScreenPos &&
+    hoverScreenPos.x >= -24 &&
+    hoverScreenPos.x <= mapRect.w + 24 &&
+    hoverScreenPos.y >= -24 &&
+    hoverScreenPos.y <= mapRect.h + 24;
 
-  const clampSelected = selectedScreenPos
-    ? {
-        x: Math.max(146, Math.min(Math.max(146, mapW - 146), selectedScreenPos.x)),
-        y: Math.max(230, Math.min(Math.max(230, mapH - 16), selectedScreenPos.y - 24)),
-      }
-    : null;
+  const clampHover =
+    hoverScreenPos && isHoverInMap
+      ? {
+          x: Math.max(130, Math.min(Math.max(130, vw - 130), mapRect.left + hoverScreenPos.x)),
+          y: Math.max(96, Math.min(Math.max(96, vh - 16), mapRect.top + hoverScreenPos.y - 14)),
+        }
+      : null;
+
+  const isSelectedInMap =
+    selectedScreenPos &&
+    selectedScreenPos.x >= -60 &&
+    selectedScreenPos.x <= mapRect.w + 60 &&
+    selectedScreenPos.y >= -60 &&
+    selectedScreenPos.y <= mapRect.h + 60;
+
+  const clampSelected =
+    selectedScreenPos && isSelectedInMap
+      ? {
+          x: Math.max(148, Math.min(Math.max(148, vw - 148), mapRect.left + selectedScreenPos.x)),
+          y: Math.max(250, Math.min(Math.max(250, vh - 16), mapRect.top + selectedScreenPos.y - 24)),
+        }
+      : null;
 
   const allVisible = visibleVoltages[330] && visibleVoltages[132] && visibleVoltages[33];
   const only330 = visibleVoltages[330] && !visibleVoltages[132] && !visibleVoltages[33];
@@ -1100,138 +1132,149 @@ export function NigeriaGeoMap({
         </button>
       </div>
 
-      {/* Subtle Hover Tooltip synced & clamped inside map bounds */}
-      {hoveredStation && clampHover && !selectedStation && (
-        <div
-          className={`hover-tooltip kv-${hoveredStation.voltageKv} ${hoveredLevel === 'alert' ? 'is-warning' : hoveredLevel === 'elevated' ? 'is-elevated' : ''}`}
-          style={{
-            position: 'absolute',
-            left: clampHover.x,
-            top: clampHover.y,
-            transform: 'translate(-50%, -100%)',
-            zIndex: 30,
-          }}
-        >
-          <div className="hover-tooltip-head">
-            <span className="mono">{hoveredStation.code}</span>
-            <span className="hover-tooltip-kv">{hoveredStation.voltageKv} kV</span>
-          </div>
-          <div className="hover-tooltip-name">{hoveredStation.name}</div>
-          <div className="hover-tooltip-meta mono">
-            Load {hoveredLive?.loadPct ?? 0}% · {(hoveredLive?.busVoltageKv ?? hoveredStation.voltageKv).toFixed(1)} kV · Click to inspect
-          </div>
-        </div>
-      )}
+      {/* Portaled Hover Tooltip — floats freely above side panels & never clips */}
+      {typeof document !== 'undefined' &&
+        hoveredStation &&
+        clampHover &&
+        !selectedStation &&
+        createPortal(
+          <div
+            className={`hover-tooltip is-portaled kv-${hoveredStation.voltageKv} ${hoveredLevel === 'alert' ? 'is-warning' : hoveredLevel === 'elevated' ? 'is-elevated' : ''}`}
+            style={{
+              position: 'fixed',
+              left: clampHover.x,
+              top: clampHover.y,
+              transform: 'translate(-50%, -100%)',
+              zIndex: 1200,
+            }}
+          >
+            <div className="hover-tooltip-head">
+              <span className="mono">{hoveredStation.code}</span>
+              <span className="hover-tooltip-kv">{hoveredStation.voltageKv} kV</span>
+            </div>
+            <div className="hover-tooltip-name">{hoveredStation.name}</div>
+            <div className="hover-tooltip-meta mono">
+              Load {hoveredLive?.loadPct ?? 0}% · {(hoveredLive?.busVoltageKv ?? hoveredStation.voltageKv).toFixed(1)} kV · Click to inspect
+            </div>
+          </div>,
+          document.body
+        )}
 
-      {/* Anchored Click-to-Inspect Technical Pop-Up clamped inside map bounds */}
-      {selectedStation && clampSelected && (
-        <div
-          className={`node-popup is-map-popup kv-${selectedStation.voltageKv} ${selectedLevel === 'alert' ? 'is-warning' : selectedLevel === 'elevated' ? 'is-elevated' : ''}`}
-          role="dialog"
-          aria-label={`${selectedStation.name} technical specifications`}
-          style={{
-            position: 'absolute',
-            left: clampSelected.x,
-            top: clampSelected.y,
-            transform: 'translate(-50%, -100%)',
-            zIndex: 40,
-          }}
-        >
-          <div className="node-popup-head">
-            <div>
-              <div className="node-popup-eyebrow">
-                <span className="mono">{selectedStation.code}</span>
-                <span>· {selectedStation.voltageKv} kV</span>
-                <span className={`status-tag status-${selectedLive?.status ?? selectedStation.status}`}>
-                  {(selectedLive?.status ?? selectedStation.status).toUpperCase()}
+      {/* Portaled Click-to-Inspect Technical Pop-Up — floats freely above side panels & never clips */}
+      {typeof document !== 'undefined' &&
+        selectedStation &&
+        clampSelected &&
+        createPortal(
+          <div
+            className={`node-popup is-map-popup is-portaled kv-${selectedStation.voltageKv} ${selectedLevel === 'alert' ? 'is-warning' : selectedLevel === 'elevated' ? 'is-elevated' : ''}`}
+            role="dialog"
+            aria-label={`${selectedStation.name} technical specifications`}
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              left: clampSelected.x,
+              top: clampSelected.y,
+              transform: 'translate(-50%, -100%)',
+              zIndex: 1300,
+            }}
+          >
+            <div className="node-popup-head">
+              <div>
+                <div className="node-popup-eyebrow">
+                  <span className="mono">{selectedStation.code}</span>
+                  <span>· {selectedStation.voltageKv} kV</span>
+                  <span className={`status-tag status-${selectedLive?.status ?? selectedStation.status}`}>
+                    {(selectedLive?.status ?? selectedStation.status).toUpperCase()}
+                  </span>
+                </div>
+                <h3 className="node-popup-title">{selectedStation.name}</h3>
+                <p className="node-popup-sub">
+                  {selectedStation.state} · {selectedStation.operator}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-close-btn"
+                aria-label="Close pop-up"
+                onClick={() => onSelectStation(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="node-popup-meter">
+              <div className="meter-label-row">
+                <span>Live Load</span>
+                <span className="mono">
+                  {(selectedLive?.loadMw ?? 0).toFixed(1)} MW ({selectedLive?.loadPct ?? 0}%)
                 </span>
               </div>
-              <h3 className="node-popup-title">{selectedStation.name}</h3>
-              <p className="node-popup-sub">
-                {selectedStation.state} · {selectedStation.operator}
-              </p>
+              <div className="meter-track">
+                <div
+                  className={`meter-fill ${selectedLevel === 'alert' ? 'is-warning' : selectedLevel === 'elevated' ? 'is-elevated' : ''}`}
+                  style={{
+                    width: `${Math.min(100, Math.max(4, selectedLive?.loadPct ?? 0))}%`,
+                    backgroundColor: colorForLevel(selectedStation.voltageKv, selectedLevel),
+                  }}
+                />
+              </div>
             </div>
-            <button
-              type="button"
-              className="icon-close-btn"
-              aria-label="Close pop-up"
-              onClick={() => onSelectStation(null)}
-            >
-              ×
-            </button>
-          </div>
 
-          <div className="node-popup-meter">
-            <div className="meter-label-row">
-              <span>Live Load</span>
-              <span className="mono">
-                {(selectedLive?.loadMw ?? 0).toFixed(1)} MW ({selectedLive?.loadPct ?? 0}%)
-              </span>
-            </div>
-            <div className="meter-track">
-              <div
-                className={`meter-fill ${selectedLevel === 'alert' ? 'is-warning' : selectedLevel === 'elevated' ? 'is-elevated' : ''}`}
-                style={{
-                  width: `${Math.min(100, Math.max(4, selectedLive?.loadPct ?? 0))}%`,
-                  backgroundColor: colorForLevel(selectedStation.voltageKv, selectedLevel),
-                }}
-              />
-            </div>
-          </div>
+            <dl className="node-popup-grid">
+              <div>
+                <dt>Bus Voltage</dt>
+                <dd className="mono">
+                  {(selectedLive?.busVoltageKv ?? selectedStation.voltageKv).toFixed(1)} kV
+                </dd>
+              </div>
+              <div>
+                <dt>Frequency</dt>
+                <dd className="mono">
+                  {(selectedLive?.frequencyHz ?? 50).toFixed(2)} Hz
+                </dd>
+              </div>
+              <div>
+                <dt>Installed Cap.</dt>
+                <dd className="mono">
+                  {selectedStation.installedCapacityMw != null
+                    ? `${selectedStation.installedCapacityMw} MW`
+                    : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>Equipment</dt>
+                <dd className="mono">
+                  {selectedStation.transformerCount > 0 ? `${selectedStation.transformerCount} Tx` : '—'}
+                  {selectedStation.generatorCount > 0 ? ` · ${selectedStation.generatorCount} Gen` : ''}
+                </dd>
+              </div>
+              <div className="span-2">
+                <dt>WGS84 Coordinates</dt>
+                <dd className="mono">{formatCoordPair(selectedStation.coordinates)}</dd>
+              </div>
+            </dl>
 
-          <dl className="node-popup-grid">
-            <div>
-              <dt>Bus Voltage</dt>
-              <dd className="mono">
-                {(selectedLive?.busVoltageKv ?? selectedStation.voltageKv).toFixed(1)} kV
-              </dd>
+            <div className="node-popup-actions">
+              <button
+                type="button"
+                className="chip-btn is-active"
+                onClick={() => onZoomStation(selectedStation)}
+              >
+                Fly To Facility
+              </button>
+              <button
+                type="button"
+                className="chip-btn"
+                onClick={() => onTraceStation(selectedStation)}
+              >
+                Trace Path
+              </button>
             </div>
-            <div>
-              <dt>Frequency</dt>
-              <dd className="mono">
-                {(selectedLive?.frequencyHz ?? 50).toFixed(2)} Hz
-              </dd>
-            </div>
-            <div>
-              <dt>Installed Cap.</dt>
-              <dd className="mono">
-                {selectedStation.installedCapacityMw != null
-                  ? `${selectedStation.installedCapacityMw} MW`
-                  : '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>Equipment</dt>
-              <dd className="mono">
-                {selectedStation.transformerCount > 0 ? `${selectedStation.transformerCount} Tx` : '—'}
-                {selectedStation.generatorCount > 0 ? ` · ${selectedStation.generatorCount} Gen` : ''}
-              </dd>
-            </div>
-            <div className="span-2">
-              <dt>WGS84 Coordinates</dt>
-              <dd className="mono">{formatCoordPair(selectedStation.coordinates)}</dd>
-            </div>
-          </dl>
-
-          <div className="node-popup-actions">
-            <button
-              type="button"
-              className="chip-btn is-active"
-              onClick={() => onZoomStation(selectedStation)}
-            >
-              Fly To Facility
-            </button>
-            <button
-              type="button"
-              className="chip-btn"
-              onClick={() => onTraceStation(selectedStation)}
-            >
-              Trace Path
-            </button>
-          </div>
-          <span className="node-popup-stem" aria-hidden="true" />
-        </div>
-      )}
+            <span className="node-popup-stem" aria-hidden="true" />
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
