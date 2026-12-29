@@ -3,7 +3,7 @@ import { NigeriaGeoMap } from './components/NigeriaGeoMap';
 import { EducationDrawer, type DrawerTab } from './components/EducationDrawer';
 import { ComponentInspector } from './components/ComponentInspector';
 import { LessonStepper } from './components/LessonStepper';
-import { MapMetricsOverlay } from './components/MapMetricsOverlay';
+import { BottomMetricCards } from './components/BottomMetricCards';
 import {
   NIGERIA_GRID,
   type PowerLine,
@@ -205,7 +205,6 @@ export function App() {
           </header>
 
           <div className="top-bar-right">
-            <MapMetricsOverlay telemetry={telemetry} isPlaying={isPlaying} />
             <button
               id="toggle-inspector-btn"
               type="button"
@@ -251,16 +250,19 @@ export function App() {
           />
         </div>
 
-        {/* Docked bottom navigation bar (never overlaps map controls) */}
+        {/* Docked bottom panel: dedicated summary metric cards + navigation stepper */}
         <div className="bottom-dock">
-          <p className="viewport-hint" aria-hidden="true">
-            Drag to pan · Scroll to zoom · Click any substation or corridor
-          </p>
-          <LessonStepper
-            activeLessonId={activeLesson.id}
-            completedIds={completedLessonIds}
-            onSelectLesson={handleSelectLesson}
-          />
+          <BottomMetricCards telemetry={telemetry} isPlaying={isPlaying} />
+          <div className="bottom-nav-wrap">
+            <p className="viewport-hint" aria-hidden="true">
+              Drag to pan · Scroll to zoom · Click any substation or corridor
+            </p>
+            <LessonStepper
+              activeLessonId={activeLesson.id}
+              completedIds={completedLessonIds}
+              onSelectLesson={handleSelectLesson}
+            />
+          </div>
         </div>
       </div>
 
