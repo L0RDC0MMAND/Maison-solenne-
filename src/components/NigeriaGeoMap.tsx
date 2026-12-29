@@ -266,11 +266,28 @@ export function NigeriaGeoMap({
       33: [],
     };
 
+    const activeTiers = ([330, 132, 33] as VoltageKv[]).filter((kv) => visibleVoltages[kv]);
+    const isolatedKv = activeTiers.length === 1 ? activeTiers[0] : null;
+
     for (const line of NIGERIA_GRID.powerLines) {
       const live = telemetry.lines[line.id];
       const loadingPct = live?.loadingPct ?? 50;
       const level = getAlertLevel(loadingPct);
       const isSelected = selectedLine?.id === line.id;
+      const isIsolated = isolatedKv === line.voltageKv;
+      const baseWidth =
+        line.voltageKv >= 330
+          ? isIsolated
+            ? 4.2
+            : 3.4
+          : line.voltageKv >= 132
+            ? isIsolated
+              ? 3.0
+              : 2.2
+            : isIsolated
+              ? 2.0
+              : 1.2;
+
       buckets[line.voltageKv].push({
         type: 'Feature',
         properties: {
@@ -282,13 +299,8 @@ export function NigeriaGeoMap({
           level,
           isSelected: isSelected ? 1 : 0,
           color: isSelected ? '#f8fafc' : colorForLevel(line.voltageKv, level),
-          width: isSelected
-            ? 4.6
-            : line.voltageKv >= 330
-              ? 3.0
-              : line.voltageKv >= 132
-                ? 2.0
-                : 1.2,
+          width: isSelected ? 5.0 : baseWidth,
+          casingWidth: isSelected ? 8.2 : baseWidth + (line.voltageKv >= 330 ? 3.0 : 2.0),
         },
         geometry: {
           type: 'LineString',
@@ -302,7 +314,7 @@ export function NigeriaGeoMap({
       132: { type: 'FeatureCollection', features: buckets[132] },
       33: { type: 'FeatureCollection', features: buckets[33] },
     };
-  }, [telemetry, selectedLine, geoPathsById]);
+  }, [telemetry, selectedLine, geoPathsById, visibleVoltages]);
 
   // Build 3D extruded facility marker footprints + live voltage overlay points
   const { facilities3DGeo, voltageOverlayGeo } = useMemo(() => {
@@ -609,6 +621,7 @@ export function NigeriaGeoMap({
       for (const kv of voltageOrder) {
         const sourceId = `ng-lines-${kv}`;
         const glowId = `ng-lines-${kv}-glow`;
+        const casingId = `ng-lines-${kv}-casing`;
         const coreId = `ng-lines-${kv}-core`;
         const doubleId = `ng-lines-${kv}-double`;
         coreLayerIds.push(coreId);
@@ -620,38 +633,69 @@ export function NigeriaGeoMap({
           layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': ['*', ['get', 'width'], kv === 330 ? 3.2 : 2.6],
-            'line-blur': kv === 330 ? 3 : 2.2,
-            'line-opacity': kv === 330 ? 0.3 : 0.24,
+            'line-width': ['*', ['get', 'width'], kv === 330 ? 3.8 : kv === 132 ? 2.6 : 1.8],
+            'line-blur': kv === 330 ? 3.4 : kv === 132 ? 2.0 : 1.2,
+            'line-opacity': kv === 330 ? 0.3 : kv === 132 ? 0.24 : 0.14,
           },
         });
+
+        // High-contrast dark right-of-way casing so 330 kV & 132 kV corridors pop cleanly over terrain
+        if (kv >= 132) {
+          map.addLayer({
+            id: casingId,
+            type: 'line',
+            source: sourceId,
+            layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
+            paint: {
+              'line-color': '#040810',
+              'line-width': ['get', 'casingWidth'],
+              'line-opacity': kv === 330 ? 0.88 : 0.72,
+            },
+          });
+        }
+
+        const corePaint: maplibregl.LineLayerSpecification['paint'] = {
+          'line-color': ['get', 'color'],
+          'line-width': ['get', 'width'],
+          'line-opacity': kv === 33 ? 0.78 : 0.98,
+        };
+        if (kv === 132) {
+          // Segmented long-dash pattern clearly separates 132 kV sub-transmission from solid 330 kV backbone
+          corePaint['line-dasharray'] = [5, 2.2];
+        } else if (kv === 33) {
+          // Fine dotted feeder pattern separates 33 kV distribution lines
+          corePaint['line-dasharray'] = [1.4, 2.0];
+        }
 
         map.addLayer({
           id: coreId,
           type: 'line',
           source: sourceId,
-          layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
-          paint: {
-            'line-color': ['get', 'color'],
-            'line-width': ['get', 'width'],
-            'line-opacity': kv === 33 ? 0.8 : 0.96,
+          layout: {
+            'line-cap': kv === 330 ? 'round' : 'butt',
+            'line-join': 'round',
+            visibility: 'visible',
           },
+          paint: corePaint,
         });
 
         if (kv >= 132) {
+          const doublePaint: maplibregl.LineLayerSpecification['paint'] = {
+            'line-color': ['get', 'color'],
+            'line-width': kv === 330 ? 1.15 : 0.9,
+            'line-offset': kv === 330 ? 3.8 : 2.8,
+            'line-opacity': kv === 330 ? 0.62 : 0.48,
+          };
+          if (kv === 132) {
+            doublePaint['line-dasharray'] = [2.2, 2.0];
+          }
           map.addLayer({
             id: doubleId,
             type: 'line',
             source: sourceId,
             filter: ['>=', ['get', 'circuits'], 2],
             layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
-            paint: {
-              'line-color': ['get', 'color'],
-              'line-width': 0.9,
-              'line-offset': kv === 330 ? 3.2 : 2.5,
-              'line-opacity': 0.45,
-              'line-dasharray': [2, 1.5],
-            },
+            paint: doublePaint,
           });
         }
       }
@@ -822,17 +866,40 @@ export function NigeriaGeoMap({
     lblSrc?.setData(voltageOverlayGeo);
   }, [mapReady, facilities3DGeo, voltageOverlayGeo]);
 
-  // Toggle visibility of each voltage layer stack independently on GPU
+  // Toggle visibility of each voltage layer stack independently on GPU & boost isolated tier emphasis
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
+    const activeTiers = ([33, 132, 330] as VoltageKv[]).filter((kv) => visibleVoltages[kv]);
+    const isolatedKv = activeTiers.length === 1 ? activeTiers[0] : null;
     ([33, 132, 330] as VoltageKv[]).forEach((kv) => {
       const vis = visibleVoltages[kv] ? 'visible' : 'none';
-      const ids = [`ng-lines-${kv}-glow`, `ng-lines-${kv}-core`, `ng-lines-${kv}-double`];
+      const ids = [
+        `ng-lines-${kv}-glow`,
+        `ng-lines-${kv}-casing`,
+        `ng-lines-${kv}-core`,
+        `ng-lines-${kv}-double`,
+      ];
       for (const id of ids) {
         if (map.getLayer(id)) {
           map.setLayoutProperty(id, 'visibility', vis);
         }
+      }
+      if (map.getLayer(`ng-lines-${kv}-glow`)) {
+        const baseGlow = kv === 330 ? 0.3 : kv === 132 ? 0.24 : 0.14;
+        map.setPaintProperty(
+          `ng-lines-${kv}-glow`,
+          'line-opacity',
+          isolatedKv === kv ? Math.min(0.55, baseGlow * 1.7) : baseGlow
+        );
+      }
+      if (map.getLayer(`ng-lines-${kv}-casing`)) {
+        const baseCasing = kv === 330 ? 0.88 : 0.72;
+        map.setPaintProperty(
+          `ng-lines-${kv}-casing`,
+          'line-opacity',
+          isolatedKv === kv ? 0.95 : baseCasing
+        );
       }
     });
   }, [mapReady, visibleVoltages]);
@@ -1075,9 +1142,15 @@ export function NigeriaGeoMap({
             className={`mvb-btn kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''}`}
             aria-pressed={visibleVoltages[kv]}
             onClick={() => onToggleVoltage?.(kv)}
-            title={`Toggle ${kv} kV transmission layer`}
+            title={
+              kv === 330
+                ? 'Toggle 330 kV backbone (solid amber cased lines)'
+                : kv === 132
+                  ? 'Toggle 132 kV sub-transmission (dashed cyan lines)'
+                  : 'Toggle 33 kV feeders (dotted slate lines)'
+            }
           >
-            <i className="mvb-dot" />
+            <i className={`mvb-swatch swatch-kv-${kv}`} aria-hidden="true" />
             <span>{kv} kV</span>
             <span className="mvb-count mono">{lineCounts[kv]}</span>
           </button>
@@ -1096,16 +1169,18 @@ export function NigeriaGeoMap({
             <button
               id="map-isolate-330-btn"
               type="button"
-              className={`mvb-iso ${only330 ? 'is-active' : ''}`}
+              className={`mvb-iso iso-330 ${only330 ? 'is-active' : ''}`}
               onClick={() => onSetVoltages({ 330: true, 132: false, 33: false })}
+              title="Isolate 330 kV supergrid backbone"
             >
               330 Only
             </button>
             <button
               id="map-isolate-132-btn"
               type="button"
-              className={`mvb-iso ${only132 ? 'is-active' : ''}`}
+              className={`mvb-iso iso-132 ${only132 ? 'is-active' : ''}`}
               onClick={() => onSetVoltages({ 330: false, 132: true, 33: false })}
+              title="Isolate 132 kV sub-transmission network"
             >
               132 Only
             </button>
