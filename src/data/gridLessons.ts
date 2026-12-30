@@ -57,6 +57,10 @@ export interface GridLesson {
   showTowers: boolean;
   showPulses: boolean;
   annotationMode: AnnotationMode;
+  /**
+   * Optional telemetry operating scenario preset.
+   * Live/simulated telemetry is optional — all modules work with static GIS specs when omitted or paused.
+   */
   scenario?: TelemetryScenario;
   preferredTab?: DrawerTab;
   focusStationId?: string;

@@ -1,5 +1,13 @@
 import { NIGERIA_GRID, type PowerLine, type SubstationNode } from './nigeriaGrid';
 
+/**
+ * Optional simulated SCADA telemetry engine.
+ *
+ * The educational GIS interface and all 13 learning modules do NOT require a
+ * live telemetry stream to run. They can operate entirely against static WGS84
+ * specifications from `nigeriaGridDataset.json` with the feed paused or omitted.
+ */
+
 export type TelemetryScenario = 'normal' | 'peak' | 'stress';
 
 export type AlertLevel = 'normal' | 'elevated' | 'alert';
