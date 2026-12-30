@@ -9,7 +9,8 @@ import { getAlertLevel, type StationTelemetry } from '../data/telemetryEngine';
 
 export interface Facility3DViewerProps {
   station: SubstationNode;
-  live: StationTelemetry;
+  /** Optional live/simulated telemetry — falls back to static dataset specifications when omitted */
+  live?: StationTelemetry | null;
 }
 
 type ViewPreset = 'iso' | 'bay' | 'switchgear' | 'plan';
@@ -34,9 +35,13 @@ function statusHex(level: 'normal' | 'elevated' | 'alert'): string {
 
 function buildFacilityAssets(
   station: SubstationNode,
-  live: StationTelemetry
+  live?: StationTelemetry | null
 ): FacilityAsset[] {
-  const lvl = getAlertLevel(live.loadPct);
+  const hasLiveLoad = live != null && Number.isFinite(live.loadPct);
+  const loadPct = hasLiveLoad ? live.loadPct : 0;
+  const busVoltageKv = live?.busVoltageKv ?? station.busVoltageKv ?? station.voltageKv;
+  const frequencyHz = live?.frequencyHz ?? station.frequencyHz ?? 50;
+  const lvl: 'normal' | 'elevated' | 'alert' = hasLiveLoad ? getAlertLevel(loadPct) : 'normal';
   const assets: FacilityAsset[] = [];
   const prefix = station.code.split('-')[0] || 'ST';
   const isGen = station.category === 'generation';
@@ -106,7 +111,9 @@ function buildFacilityAssets(
       id: `tx-${i + 1}`,
       shortTag: `${prefix}-T${i + 1}`,
       label: `${prefix}-T${i + 1} · ${mva} MVA`,
-      detail: `${txRatio} auto-transformer · ${Math.min(100, live.loadPct + (i % 2 === 0 ? 1 : -2))}% load`,
+      detail: hasLiveLoad
+        ? `${txRatio} auto-transformer · ${Math.min(100, loadPct + (i % 2 === 0 ? 1 : -2))}% load`
+        : `${txRatio} transformer · rated static spec`,
       status: i === 0 && lvl !== 'normal' ? lvl : 'normal',
       focusPos: [x, 0.55, z],
       camOffset: [2.4, 1.6, 2.6],
@@ -119,8 +126,8 @@ function buildFacilityAssets(
   assets.push({
     id: 'bus-ab',
     shortTag: 'Bus A/B',
-    label: `${station.voltageKv}kV BUS A/B · ${live.busVoltageKv.toFixed(1)}kV`,
-    detail: `Main & reserve tubular aluminium busbars · ${live.frequencyHz.toFixed(2)} Hz`,
+    label: `${station.voltageKv}kV BUS A/B · ${busVoltageKv.toFixed(1)}kV`,
+    detail: `Main & reserve tubular aluminium busbars · ${frequencyHz.toFixed(2)} Hz`,
     status: lvl,
     focusPos: [0, 1.4, -1.35],
     camOffset: [3.2, 1.9, 4.2],

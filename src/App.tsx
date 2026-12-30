@@ -474,6 +474,7 @@ export function App() {
         selectedStation={selectedStation}
         selectedLine={selectedLine}
         telemetry={telemetry}
+        hasLiveTelemetry={isPlaying}
         onClose={() => setInspectorOpen(false)}
         onClearSelection={() => {
           setSelectedStation(null);

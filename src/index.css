@@ -3738,6 +3738,32 @@ input[type='range']::-moz-range-thumb {
   color: #7dd3fc;
 }
 
+.inspector-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  line-height: 1.4;
+}
+
+.inspector-mode-pill.is-live {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.inspector-mode-pill.is-static {
+  background: rgba(56, 189, 248, 0.12);
+  color: #94a3b8;
+  border-color: rgba(148, 179, 214, 0.3);
+}
+
 .component-inspector .icon-close-btn {
   color: #94a3b8;
   border-color: rgba(148, 179, 214, 0.25);

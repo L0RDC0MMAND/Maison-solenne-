@@ -12,7 +12,10 @@ export interface ComponentInspectorProps {
   isOpen: boolean;
   selectedStation: SubstationNode | null;
   selectedLine: PowerLine | null;
-  telemetry: GridTelemetrySnapshot;
+  /** Optional telemetry snapshot — inspector operates fully from static GIS specs when omitted or null */
+  telemetry?: GridTelemetrySnapshot | null;
+  /** Explicit flag showing whether streaming telemetry is active */
+  hasLiveTelemetry?: boolean;
   onClose: () => void;
   onClearSelection: () => void;
   onSelectStationById: (id: string, focus?: boolean) => void;
@@ -27,7 +30,7 @@ const FEATURED_STATIONS = [
   'gen-egbin',
   'ts-ikeja-west',
   'ts-osogbo',
-  'ts-maiduguri',
+  'dist-vi-ekedc',
 ].filter((id) => Boolean(NIGERIA_GRID_SCHEMA.nodesById[id]));
 
 const FEATURED_LINES = ['ln-egb-ikw', 'ln-knj-jba', 'ln-osg-ikw'].filter((id) =>
@@ -43,21 +46,160 @@ function statusColor(pct: number): string {
 
 function tierBadgeLabel(station: SubstationNode): string {
   if (station.isScadaMaster) return 'NCC · SCADA MASTER';
-  if (station.category === 'generation') return 'GENCO · POWER PLANT';
+  if (station.category === 'generation') {
+    return station.isHydro ? 'GENCO · HYDRO PLANT' : 'GENCO · THERMAL PLANT';
+  }
   if (station.voltageKv >= 330) return 'TCN · 330 kV HUB';
   if (station.voltageKv >= 132) return 'TCN · 132 kV SUB';
-  return 'DISCO · 33 kV INJECTION';
+  return 'DISCO · 33/11 kV INJECTION';
 }
 
 /**
- * Dedicated right-hand inspector rail displaying live telemetry,
- * specifications, geolocation, and topology for the selected grid component.
+ * Computes facility-specific static & optional-live metric cards tailored
+ * to GenCos, TCN transmission substations, and DisCo injection substations.
+ */
+function buildStationMetricCards(
+  station: SubstationNode,
+  busVoltageKv: number,
+  frequencyHz: number,
+  connectedCount: number,
+  hasLive: boolean,
+  loadPct: number | null
+): Array<{ label: string; value: string; sub: string }> {
+  const isGen = station.category === 'generation';
+  const isInjection = station.category === 'distribution-33';
+  const installedMw = station.installedCapacityMw;
+  const availMw = station.availableCapacityMw;
+
+  if (isGen) {
+    const genCount = Math.max(1, station.generatorCount || 1);
+    const stepUpRatio =
+      station.voltageKv >= 330
+        ? '16 → 330 kV (20.6×)'
+        : station.voltageKv >= 132
+          ? '11 → 132 kV (12.0×)'
+          : '11 → 33 kV (3.0×)';
+    const availPct =
+      installedMw && availMw != null ? `${Math.round((availMw / installedMw) * 100)}% avail.` : 'Nameplate rating';
+    return [
+      {
+        label: 'Installed Cap.',
+        value: installedMw != null ? `${installedMw.toLocaleString()} MW` : '—',
+        sub: `${genCount} turbine unit${genCount > 1 ? 's' : ''}`,
+      },
+      {
+        label: 'Available Cap.',
+        value: availMw != null ? `${availMw.toLocaleString()} MW` : '—',
+        sub: availPct,
+      },
+      {
+        label: 'Plant Type',
+        value: station.isHydro ? 'Hydroelectric' : 'Gas / Thermal',
+        sub: station.isHydro ? 'Black-start capable' : 'Baseload supply',
+      },
+      {
+        label: 'Step-Up Ratio',
+        value: stepUpRatio,
+        sub: `${busVoltageKv.toFixed(1)} kV bus`,
+      },
+      {
+        label: 'Grid Frequency',
+        value: `${frequencyHz.toFixed(2)} Hz`,
+        sub: hasLive ? 'Live sync' : 'Nominal 50 Hz',
+      },
+      {
+        label: 'Evacuation Lines',
+        value: `${connectedCount} corridor${connectedCount === 1 ? '' : 's'}`,
+        sub: `${station.transformerCount > 0 ? station.transformerCount : genCount} GSU Tx`,
+      },
+    ];
+  }
+
+  if (isInjection) {
+    const txCount = Math.max(1, station.transformerCount || 1);
+    const estMva = txCount * 15;
+    return [
+      {
+        label: 'Step-Down Ratio',
+        value: '33 → 11 kV',
+        sub: 'Street drop: 415/230 V',
+      },
+      {
+        label: 'Transformer Bank',
+        value: `${txCount} × 15 MVA`,
+        sub: `~${estMva} MVA est. rating`,
+      },
+      {
+        label: 'Bus Voltage',
+        value: `${busVoltageKv.toFixed(1)} kV`,
+        sub: hasLive ? 'Live reading' : 'Nominal 33.0 kV',
+      },
+      {
+        label: 'DisCo Operator',
+        value: station.operator.split(' ')[0] || station.operator,
+        sub: 'Local distribution',
+      },
+      {
+        label: 'Feeder Links',
+        value: `${connectedCount} feeder${connectedCount === 1 ? '' : 's'}`,
+        sub: 'Upstream 132/33 kV',
+      },
+      {
+        label: 'Service Tier',
+        value: 'Urban Pad',
+        sub: loadPct != null ? `${loadPct}% load` : 'Static spec',
+      },
+    ];
+  }
+
+  // TCN Transmission Substation (330 kV / 132 kV)
+  const is330 = station.voltageKv >= 330;
+  const txCount = Math.max(1, station.transformerCount || (is330 ? 3 : 2));
+  const unitMva = is330 ? 150 : 60;
+  return [
+    {
+      label: 'Tx Ratio',
+      value: is330 ? '330 / 132 kV' : '132 / 33 kV',
+      sub: station.isScadaMaster ? 'NCC Control Master' : 'TCN switchyard',
+    },
+    {
+      label: 'Transformer Bays',
+      value: `${txCount} × ${unitMva} MVA`,
+      sub: `~${(txCount * unitMva).toLocaleString()} MVA bank`,
+    },
+    {
+      label: 'Bus Voltage',
+      value: `${busVoltageKv.toFixed(1)} kV`,
+      sub: hasLive ? 'Live reading' : `Nom. ${station.voltageKv} kV`,
+    },
+    {
+      label: 'Frequency',
+      value: `${frequencyHz.toFixed(2)} Hz`,
+      sub: hasLive ? 'Live sync' : 'Nominal 50 Hz',
+    },
+    {
+      label: 'Connected Lines',
+      value: `${connectedCount} corridor${connectedCount === 1 ? '' : 's'}`,
+      sub: station.operator,
+    },
+    {
+      label: 'Est. Oil Temp',
+      value: hasLive && loadPct != null ? `${(42 + loadPct * 0.37).toFixed(1)} °C` : 'Rated ≤85 °C',
+      sub: hasLive ? 'Load-estimated' : 'Thermal ceiling',
+    },
+  ];
+}
+
+/**
+ * Dedicated right-hand inspector rail displaying detailed GenCo, substation,
+ * injection pad, and corridor metrics — functioning independently of live telemetry.
  */
 export function ComponentInspector({
   isOpen,
   selectedStation,
   selectedLine,
   telemetry,
+  hasLiveTelemetry = false,
   onClose,
   onClearSelection,
   onSelectStationById,
@@ -68,8 +210,9 @@ export function ComponentInspector({
 }: ComponentInspectorProps) {
   if (!isOpen) return null;
 
-  const stationLive = selectedStation ? telemetry.stations[selectedStation.id] : null;
-  const lineLive = selectedLine ? telemetry.lines[selectedLine.id] : null;
+  const stationLive = selectedStation && telemetry ? telemetry.stations[selectedStation.id] : null;
+  const lineLive = selectedLine && telemetry ? telemetry.lines[selectedLine.id] : null;
+  const showLiveBadge = Boolean(hasLiveTelemetry && (stationLive || lineLive));
   const traced = selectedStation ? traceConnectedPowerFlow(selectedStation.id, 1) : null;
   const stationNode = selectedStation
     ? NIGERIA_GRID_SCHEMA.nodesById[selectedStation.id]
@@ -87,8 +230,20 @@ export function ComponentInspector({
     >
       <header className="inspector-header">
         <div className="inspector-header-title">
-          <span className="inspector-dot" aria-hidden="true" />
+          <span
+            className="inspector-dot"
+            style={{
+              backgroundColor: showLiveBadge ? '#10b981' : '#38bdf8',
+              boxShadow: showLiveBadge
+                ? '0 0 8px rgba(16, 185, 129, 0.7)'
+                : '0 0 8px rgba(56, 189, 248, 0.75)',
+            }}
+            aria-hidden="true"
+          />
           <span>Component Inspector</span>
+          <span className={`inspector-mode-pill mono ${showLiveBadge ? 'is-live' : 'is-static'}`}>
+            {showLiveBadge ? 'LIVE' : 'STATIC'}
+          </span>
         </div>
         <button
           id="close-inspector-btn"
@@ -107,12 +262,13 @@ export function ComponentInspector({
           <div className="inspector-empty">
             <p className="inspector-empty-title">No component selected</p>
             <p className="inspector-empty-sub">
-              Click any 3D substation marker or transmission corridor on the map to inspect its
-              live telemetry, equipment, and connected paths.
+              Click any substation, GenCo, injection pad, or transmission corridor on the map to
+              inspect its detailed asset specs, 3D equipment, and topology — works with or without
+              live telemetry.
             </p>
 
             <div className="inspector-section">
-              <div className="section-label">Quick inspect · Substations</div>
+              <div className="section-label">Quick inspect · Facilities</div>
               <div className="inspector-chip-list">
                 {FEATURED_STATIONS.map((id) => {
                   const st = NIGERIA_GRID.substations.find((s) => s.id === id);
@@ -164,10 +320,31 @@ export function ComponentInspector({
           </div>
         )}
 
-        {/* === SELECTED SUBSTATION / GENERATOR === */}
-        {selectedStation && stationLive && (() => {
-          const lvl = getAlertLevel(stationLive.loadPct);
-          const color = statusColor(stationLive.loadPct);
+        {/* === SELECTED SUBSTATION / GENCO / INJECTION PAD === */}
+        {selectedStation && (() => {
+          const hasStationData = Boolean(stationLive);
+          const loadPct = stationLive ? stationLive.loadPct : null;
+          const busVoltageKv =
+            stationLive?.busVoltageKv ?? selectedStation.busVoltageKv ?? selectedStation.voltageKv;
+          const frequencyHz = stationLive?.frequencyHz ?? selectedStation.frequencyHz ?? 50;
+          const lvl = loadPct != null ? getAlertLevel(loadPct) : 'normal';
+          const color = loadPct != null ? statusColor(loadPct) : '#38bdf8';
+          const metricCards = buildStationMetricCards(
+            selectedStation,
+            busVoltageKv,
+            frequencyHz,
+            connectedLineIds.length,
+            hasStationData,
+            loadPct
+          );
+          const statusText = hasStationData
+            ? lvl === 'alert'
+              ? 'ALERT ≥85%'
+              : lvl === 'elevated'
+                ? 'ELEVATED'
+                : 'NORMAL'
+            : selectedStation.status.toUpperCase();
+
           return (
             <div className="inspector-content">
               <div className="inspector-hero">
@@ -178,8 +355,8 @@ export function ComponentInspector({
                   <span className="inspector-tier-badge">
                     {tierBadgeLabel(selectedStation)}
                   </span>
-                  <span className={`status-tag status-${stationLive.status}`}>
-                    {lvl === 'alert' ? 'ALERT ≥85%' : lvl === 'elevated' ? 'ELEVATED' : 'NORMAL'}
+                  <span className={`status-tag status-${stationLive?.status ?? selectedStation.status}`}>
+                    {statusText}
                   </span>
                 </div>
                 <h2 className="inspector-name">{selectedStation.name}</h2>
@@ -189,105 +366,79 @@ export function ComponentInspector({
                 </p>
               </div>
 
-              {/* Interactive 3D Miniature Asset Viewer */}
+              {/* Interactive 3D Miniature Asset Viewer (works with or without live telemetry) */}
               <Facility3DViewer
                 key={selectedStation.id}
                 station={selectedStation}
                 live={stationLive}
               />
 
-              {/* Compact SCADA RTU & Peak Oil Temp readouts */}
+              {/* Compact SCADA RTU & Telemetry Source Row */}
               <div className="inspector-rtu-row">
                 <div>
-                  <span className="kpi-label">Est. Oil Temp</span>
-                  <strong className="mono">
-                    {(42 + stationLive.loadPct * 0.37).toFixed(1)} °C
+                  <span className="kpi-label">Data Source</span>
+                  <strong className="mono" style={{ color: hasStationData ? '#6ee7b7' : '#7dd3fc' }}>
+                    {showLiveBadge ? 'Live Feed' : hasStationData ? 'Baseline Snapshot' : 'Static GIS Specs'}
                   </strong>
                 </div>
                 <div>
                   <span className="kpi-label">SCADA RTU</span>
                   <strong className="mono">
-                    {selectedStation.asdu || `RTU-${selectedStation.code.split('-')[0]}-${selectedStation.voltageKv}`}
+                    {selectedStation.asdu ||
+                      `RTU-${selectedStation.code.split('-')[0]}-${selectedStation.voltageKv}`}
                   </strong>
                 </div>
               </div>
 
-              {/* Live Load Capacity Gauge */}
-              <div className="load-gauge-card">
-                <div className="load-gauge-head">
-                  <span>Live Load Capacity</span>
-                  <span className="mono" style={{ color, fontWeight: 700 }}>
-                    {stationLive.loadMw.toFixed(1)} MW ({stationLive.loadPct}%)
-                  </span>
+              {/* Load Capacity Gauge (only shows active load bar when telemetry exists) */}
+              {stationLive && loadPct != null && (
+                <div className="load-gauge-card">
+                  <div className="load-gauge-head">
+                    <span>Load Capacity</span>
+                    <span className="mono" style={{ color, fontWeight: 700 }}>
+                      {stationLive.loadMw.toFixed(1)} MW ({loadPct}%)
+                    </span>
+                  </div>
+                  <div className="threshold-bar-track">
+                    <div
+                      className="threshold-bar-fill"
+                      style={{
+                        width: `${Math.min(100, Math.max(3, loadPct))}%`,
+                        backgroundColor: color,
+                      }}
+                    />
+                    <span
+                      className="threshold-tick is-elevated"
+                      style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
+                    />
+                    <span
+                      className="threshold-tick is-alert"
+                      style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
+                    />
+                  </div>
+                  <div className="threshold-scale-labels mono">
+                    <span>0%</span>
+                    <span className="lbl-elev">75% Warn</span>
+                    <span className="lbl-alert">85% Alert</span>
+                    <span>100%</span>
+                  </div>
                 </div>
-                <div className="threshold-bar-track">
-                  <div
-                    className="threshold-bar-fill"
-                    style={{
-                      width: `${Math.min(100, Math.max(3, stationLive.loadPct))}%`,
-                      backgroundColor: color,
-                    }}
-                  />
-                  <span
-                    className="threshold-tick is-elevated"
-                    style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
-                  />
-                  <span
-                    className="threshold-tick is-alert"
-                    style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
-                  />
-                </div>
-                <div className="threshold-scale-labels mono">
-                  <span>0%</span>
-                  <span className="lbl-elev">75% Warn</span>
-                  <span className="lbl-alert">85% Alert</span>
-                  <span>100%</span>
-                </div>
-              </div>
+              )}
 
-              {/* Key Electrical & Asset Specifications */}
+              {/* Tailored Facility Metrics Grid (GenCo / Transmission / Injection) */}
               <div className="inspector-spec-grid">
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Bus Voltage</span>
-                  <span className="kpi-value mono">
-                    {stationLive.busVoltageKv.toFixed(1)} kV
-                  </span>
-                  <span className="kpi-sub">Nom. {selectedStation.voltageKv} kV</span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Frequency</span>
-                  <span className="kpi-value mono">
-                    {stationLive.frequencyHz.toFixed(2)} Hz
-                  </span>
-                  <span className="kpi-sub">Sync 50.00 Hz</span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Installed Cap.</span>
-                  <span className="kpi-value mono">
-                    {selectedStation.installedCapacityMw != null
-                      ? `${selectedStation.installedCapacityMw} MW`
-                      : '—'}
-                  </span>
-                  <span className="kpi-sub">Rated nameplate</span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Equipment</span>
-                  <span className="kpi-value mono">
-                    {selectedStation.transformerCount > 0
-                      ? `${selectedStation.transformerCount} Tx`
-                      : '—'}
-                  </span>
-                  <span className="kpi-sub">
-                    {selectedStation.generatorCount > 0
-                      ? `${selectedStation.generatorCount} generators`
-                      : 'Switchyard'}
-                  </span>
-                </div>
+                {metricCards.map((card) => (
+                  <div key={card.label} className="panel-kpi-card">
+                    <span className="kpi-label">{card.label}</span>
+                    <span className="kpi-value mono">{card.value}</span>
+                    <span className="kpi-sub">{card.sub}</span>
+                  </div>
+                ))}
               </div>
 
               {/* Geolocation Details */}
               <div className="inspector-section">
-                <div className="section-label">Location &amp; Operator</div>
+                <div className="section-label">Location &amp; Classification</div>
                 <dl className="inspector-dl">
                   <div>
                     <dt>WGS84 Coords</dt>
@@ -302,8 +453,8 @@ export function ComponentInspector({
                     <dd>{selectedStation.operator}</dd>
                   </div>
                   <div>
-                    <dt>Category</dt>
-                    <dd className="mono">{selectedStation.category}</dd>
+                    <dt>Sub-Type</dt>
+                    <dd className="mono">{selectedStation.subType || selectedStation.category}</dd>
                   </div>
                 </dl>
               </div>
@@ -359,9 +510,9 @@ export function ComponentInspector({
                     <div className="inspector-line-list">
                       {connectedLineIds.slice(0, 6).map((lid) => {
                         const ln = NIGERIA_GRID.powerLines.find((l) => l.id === lid);
-                        const lLive = telemetry.lines[lid];
+                        const lLive = telemetry?.lines[lid];
                         if (!ln) return null;
-                        const lp = lLive?.loadingPct ?? 0;
+                        const lp = lLive?.loadingPct ?? ln.loadingPct;
                         return (
                           <button
                             key={lid}
@@ -374,9 +525,9 @@ export function ComponentInspector({
                             </span>
                             <span
                               className="mono line-row-load"
-                              style={{ color: statusColor(lp) }}
+                              style={{ color: lp != null ? statusColor(lp) : '#7dd3fc' }}
                             >
-                              {ln.voltageKv}kV · {lp}%
+                              {ln.voltageKv}kV{lp != null ? ` · ${lp}%` : ''}
                             </span>
                           </button>
                         );
@@ -413,16 +564,23 @@ export function ComponentInspector({
           );
         })()}
 
-        {/* === SELECTED TRANSMISSION LINE === */}
-        {!selectedStation && selectedLine && lineLive && (() => {
-          const lvl = getAlertLevel(lineLive.loadingPct);
-          const color = statusColor(lineLive.loadingPct);
+        {/* === SELECTED TRANSMISSION LINE (works with or without live telemetry) === */}
+        {!selectedStation && selectedLine && (() => {
+          const flowMw = lineLive?.flowMw ?? selectedLine.flowMw;
+          const currentA = lineLive?.currentA ?? selectedLine.currentA;
+          const loadingPct = lineLive?.loadingPct ?? selectedLine.loadingPct;
+          const lossesMw = lineLive?.lossesMw ?? selectedLine.lossesMw;
+          const status = lineLive?.status ?? selectedLine.status;
+          const lvl = loadingPct != null ? getAlertLevel(loadingPct) : 'normal';
+          const color = loadingPct != null ? statusColor(loadingPct) : '#38bdf8';
           const ratingMw =
             selectedLine.thermalRatingMw ??
             Math.round(selectedLine.voltageKv * 3.4 * Math.max(1, selectedLine.circuits));
-          const deliveredMw = Math.max(0, lineLive.flowMw - lineLive.lossesMw);
-          const effPct = lineLive.flowMw > 0 ? (deliveredMw / lineLive.flowMw) * 100 : 100;
-          const lossShare = Math.max(0, 100 - effPct);
+          const hasFlowPair = flowMw != null && lossesMw != null && flowMw > 0;
+          const deliveredMw = hasFlowPair ? Math.max(0, flowMw - lossesMw) : null;
+          const effPct =
+            hasFlowPair && deliveredMw != null ? (deliveredMw / flowMw) * 100 : null;
+          const lossShare = effPct != null ? Math.max(0, 100 - effPct) : 0;
           const edge = NIGERIA_GRID_SCHEMA.edgesById[selectedLine.id];
 
           return (
@@ -435,8 +593,14 @@ export function ComponentInspector({
                   <span className="inspector-tier-badge">
                     {selectedLine.circuits > 1 ? 'DOUBLE CIRCUIT' : 'SINGLE CIRCUIT'}
                   </span>
-                  <span className={`status-tag status-${lineLive.status}`}>
-                    {lvl === 'alert' ? 'ALERT ≥85%' : lvl === 'elevated' ? 'ELEVATED' : 'NORMAL'}
+                  <span className={`status-tag status-${status}`}>
+                    {loadingPct != null
+                      ? lvl === 'alert'
+                        ? 'ALERT ≥85%'
+                        : lvl === 'elevated'
+                          ? 'ELEVATED'
+                          : 'NORMAL'
+                      : status.toUpperCase()}
                   </span>
                 </div>
                 <h2 className="inspector-name">{selectedLine.name}</h2>
@@ -446,77 +610,87 @@ export function ComponentInspector({
                 </p>
               </div>
 
-              {/* Thermal Loading Gauge */}
-              <div className="load-gauge-card">
-                <div className="load-gauge-head">
-                  <span>Thermal Loading</span>
-                  <span className="mono" style={{ color, fontWeight: 700 }}>
-                    {lineLive.loadingPct}% ({lineLive.flowMw.toFixed(1)} MW)
-                  </span>
+              {/* Thermal Loading Gauge (when loading data exists) */}
+              {loadingPct != null && (
+                <div className="load-gauge-card">
+                  <div className="load-gauge-head">
+                    <span>Thermal Loading</span>
+                    <span className="mono" style={{ color, fontWeight: 700 }}>
+                      {loadingPct}%{flowMw != null ? ` (${flowMw.toFixed(1)} MW)` : ''}
+                    </span>
+                  </div>
+                  <div className="threshold-bar-track">
+                    <div
+                      className="threshold-bar-fill"
+                      style={{
+                        width: `${Math.min(100, Math.max(3, loadingPct))}%`,
+                        backgroundColor: color,
+                      }}
+                    />
+                    <span
+                      className="threshold-tick is-elevated"
+                      style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
+                    />
+                    <span
+                      className="threshold-tick is-alert"
+                      style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
+                    />
+                  </div>
+                  <div className="threshold-scale-labels mono">
+                    <span>0%</span>
+                    <span className="lbl-elev">75% Warn</span>
+                    <span className="lbl-alert">85% Alert</span>
+                    <span>100%</span>
+                  </div>
                 </div>
-                <div className="threshold-bar-track">
-                  <div
-                    className="threshold-bar-fill"
-                    style={{
-                      width: `${Math.min(100, Math.max(3, lineLive.loadingPct))}%`,
-                      backgroundColor: color,
-                    }}
-                  />
-                  <span
-                    className="threshold-tick is-elevated"
-                    style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
-                  />
-                  <span
-                    className="threshold-tick is-alert"
-                    style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
-                  />
-                </div>
-                <div className="threshold-scale-labels mono">
-                  <span>0%</span>
-                  <span className="lbl-elev">75% Warn</span>
-                  <span className="lbl-alert">85% Alert</span>
-                  <span>100%</span>
-                </div>
-              </div>
+              )}
 
-              {/* Delivery vs. Loss Split Bar */}
-              <div className="efficiency-block" style={{ marginTop: 0 }}>
-                <div className="load-gauge-head">
-                  <span>Delivery vs. I²R Loss</span>
-                  <span className="mono" style={{ color: '#6ee7b7', fontWeight: 600 }}>
-                    {effPct.toFixed(1)}% eff.
-                  </span>
+              {/* Delivery vs. Loss Split Bar (when flow & loss exist) */}
+              {effPct != null && deliveredMw != null && lossesMw != null && (
+                <div className="efficiency-block" style={{ marginTop: 0 }}>
+                  <div className="load-gauge-head">
+                    <span>Delivery vs. I²R Loss</span>
+                    <span className="mono" style={{ color: '#6ee7b7', fontWeight: 600 }}>
+                      {effPct.toFixed(1)}% eff.
+                    </span>
+                  </div>
+                  <div className="split-bar-track">
+                    <div className="split-bar-delivered" style={{ width: `${effPct}%` }} />
+                    <div
+                      className="split-bar-loss"
+                      style={{ width: `${Math.max(lossShare > 0 ? 2 : 0, lossShare)}%` }}
+                    />
+                  </div>
+                  <div className="split-bar-legend mono">
+                    <span>
+                      <i className="legend-dot is-del" /> {deliveredMw.toFixed(1)} MW delivered
+                    </span>
+                    <span>
+                      <i className="legend-dot is-loss" /> {lossesMw.toFixed(2)} MW loss
+                    </span>
+                  </div>
                 </div>
-                <div className="split-bar-track">
-                  <div className="split-bar-delivered" style={{ width: `${effPct}%` }} />
-                  <div
-                    className="split-bar-loss"
-                    style={{ width: `${Math.max(lossShare > 0 ? 2 : 0, lossShare)}%` }}
-                  />
-                </div>
-                <div className="split-bar-legend mono">
-                  <span>
-                    <i className="legend-dot is-del" /> {deliveredMw.toFixed(1)} MW delivered
-                  </span>
-                  <span>
-                    <i className="legend-dot is-loss" /> {lineLive.lossesMw.toFixed(2)} MW loss
-                  </span>
-                </div>
-              </div>
+              )}
 
-              {/* Corridor Electrical Specs */}
+              {/* Corridor Electrical & Physical Specs */}
               <div className="inspector-spec-grid">
                 <div className="panel-kpi-card">
-                  <span className="kpi-label">Live Flow</span>
-                  <span className="kpi-value mono">{lineLive.flowMw.toFixed(1)} MW</span>
+                  <span className="kpi-label">Power Flow</span>
+                  <span className="kpi-value mono">
+                    {flowMw != null ? `${flowMw.toFixed(1)} MW` : '—'}
+                  </span>
                   <span className="kpi-sub">
-                    {lineLive.direction > 0 ? 'Forward →' : 'Reverse ←'}
+                    {lineLive
+                      ? lineLive.direction > 0
+                        ? 'Forward →'
+                        : 'Reverse ←'
+                      : 'Static corridor spec'}
                   </span>
                 </div>
                 <div className="panel-kpi-card">
                   <span className="kpi-label">Line Current</span>
                   <span className="kpi-value mono">
-                    {lineLive.currentA.toLocaleString()} A
+                    {currentA != null ? `${currentA.toLocaleString()} A` : '—'}
                   </span>
                   <span className="kpi-sub">Estimated RMS</span>
                 </div>
@@ -528,13 +702,21 @@ export function ComponentInspector({
                 <div className="panel-kpi-card">
                   <span className="kpi-label">Corridor Length</span>
                   <span className="kpi-value mono">
-                    {selectedLine.lengthKm != null
-                      ? `${selectedLine.lengthKm} km`
-                      : '—'}
+                    {selectedLine.lengthKm != null ? `${selectedLine.lengthKm} km` : '—'}
                   </span>
                   <span className="kpi-sub">
                     {selectedLine.circuits} circuit{selectedLine.circuits > 1 ? 's' : ''}
                   </span>
+                </div>
+                <div className="panel-kpi-card">
+                  <span className="kpi-label">Conductor</span>
+                  <span className="kpi-value mono">{selectedLine.conductor || 'ACSR'}</span>
+                  <span className="kpi-sub">Overhead span</span>
+                </div>
+                <div className="panel-kpi-card">
+                  <span className="kpi-label">Operator</span>
+                  <span className="kpi-value mono">{selectedLine.operator || 'TCN'}</span>
+                  <span className="kpi-sub">Corridor owner</span>
                 </div>
               </div>
 
@@ -553,9 +735,7 @@ export function ComponentInspector({
                           className="inspector-quick-btn"
                           onClick={() => onSelectStationById(nid, true)}
                         >
-                          <span className="mono quick-dir">
-                            {idx === 0 ? 'FROM' : 'TO'}
-                          </span>
+                          <span className="mono quick-dir">{idx === 0 ? 'FROM' : 'TO'}</span>
                           <span className="quick-name">{st.name}</span>
                           <span className="mono quick-code">{st.code}</span>
                         </button>
