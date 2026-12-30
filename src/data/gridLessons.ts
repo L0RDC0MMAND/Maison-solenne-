@@ -12,6 +12,12 @@ export interface GridLesson {
   title: string;
   shortTitle: string;
   summary: string;
+  /** Exact visible map markers, lines, labels, and 3D assets shown in this module */
+  onMap: string;
+  /** Real electrical, hydraulic, or thermal physical dynamic driving what is shown */
+  physicalDynamic: string;
+  /** Direct impact on Nigeria's national power supply, reliability, or blackouts */
+  whyItMatters: string;
   tryPrompt: string;
   keyTakeaway: string;
   visibleVoltages: Record<VoltageKv, boolean>;
@@ -54,11 +60,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Overview of the grid',
     shortTitle: 'Full grid map',
     summary:
-      'Electricity reaches a Nigerian home through a single connected machine: generation stations push power up to 330 kV, transmission corridors move it across regions, and step-down substations deliver 132 kV and 33/11 kV to DisCos.',
+      'Every Nigerian light bulb runs off one synchronized national machine spanning 76 substations and 85 corridors.',
+    onMap:
+      'Over the OpenTopoMap terrain you see orange GenCo dots, solid red 330 kV trunk cables, dashed blue 132 kV regional lines, and dotted green 33 kV feeders. Moving pulses trace live power flow, and cable thickness grows with MW load.',
+    physicalDynamic:
+      'All connected generators spin in electrical lockstep at 50.00 Hz. The instant demand plus line losses exceed generation, rotating shafts slow slightly and frequency drops below 50 Hz.',
+    whyItMatters:
+      'Because there is little grid-scale storage, generation and load must balance every second. A big drop in one region pulls down frequency across the whole country — risking a nationwide blackout.',
     tryPrompt:
-      'Start by toggling the 330 kV, 132 kV, and 33 kV switches to see how the three voltage layers stack together across the country.',
+      'Use the on-map layer buttons (330 Only, 132 Only, All) and watch the 5 live metric cards along the bottom strip.',
     keyTakeaway:
-      '76 substations and 85 corridors stay synchronized at 50.00 Hz — generation must match demand plus losses every single instant.',
+      '76 substations and 85 corridors share one 50.00 Hz heartbeat — supply must equal demand plus losses every instant.',
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
@@ -69,7 +81,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'System Power Balance',
     mathFormula: 'Σ P_gen = Σ P_load + Σ P_loss',
     mathExplanation:
-      'When demand plus losses exceed generation, grid frequency dips below 50.00 Hz and spinning reserves or relays respond.',
+      'When demand plus line losses outpace generation, frequency dips below 50.00 Hz until governors add power or relays shed load.',
   },
   {
     id: 'four-tier-schema',
@@ -80,11 +92,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'The four-tier schema',
     shortTitle: '4-tier schema',
     summary:
-      'Every facility belongs to one of four ordered tiers: 13 Generation Stations (GenCos) feed 22 hubs at 330 kV, which step down to 26 regional 132 kV substations, and finally 15 DisCo 33/11 kV injection substations.',
+      'Power flows strictly downward through four connected tiers from remote fuel sources to city streets.',
+    onMap:
+      'Follow the color hierarchy from orange GenCo dots (13 plants) to red 330 kV hubs (22 nodes), blue 132 kV substations (26 nodes), and green 33/11 kV DisCo injection pads (15 nodes). The Circuit tab maps all 85 links with zero orphan edges.',
+    physicalDynamic:
+      'Transformers magnetically step voltage up at generators (16 kV → 330 kV) for low-loss cross-country travel, then step it back down (330 → 132 → 33 → 11 kV → 230 V) for safe local delivery.',
+    whyItMatters:
+      'A clean four-tier chain lets operators isolate faults without shutting down entire regions and ensures high-voltage transmission energy is safely stepped down before entering homes.',
     tryPrompt:
-      'Inspect the SVG architecture diagram on the Circuit tab to see how all 85 corridors connect with zero orphan edges.',
+      'Open the Circuit tab to inspect the 4-tier flow diagram and proportional corridor breakdown bars.',
     keyTakeaway:
-      'A clean four-tier hierarchy lets engineers isolate faults, meter losses, and step voltage down safely near cities.',
+      'Four ordered tiers move bulk megawatts safely from giant turbines to household sockets with traceable loss accounting.',
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: false,
@@ -95,7 +113,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Transformer Step Ratio',
     mathFormula: 'V_2 / V_1 = N_2 / N_1',
     mathExplanation:
-      'Power steps up from ~11–24 kV at generators to 330 kV, then steps down through 132 kV and 33/11 kV to street level.',
+      'More turns on the secondary coil step voltage up for transmission; fewer turns step it down near cities.',
   },
   {
     id: 'backbone-330',
@@ -106,11 +124,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'The 330 kV backbone',
     shortTitle: '330 kV spine',
     summary:
-      'The terracotta 330 kV super-grid links southern gas plants and northern hydro dams across hundreds of kilometres. Carrying bulk power at ultra-high voltage cuts current and dramatically lowers wasted heat.',
+      'The solid red 330 kV network is Nigeria’s high-voltage highway linking coastal gas plants and northern hydro dams.',
+    onMap:
+      'With 132 kV and 33 kV isolated off, only the 40 solid red 330 kV corridors remain, each showing live MW flow and % loading directly on the cable alongside red hub markers and orange GenCos.',
+    physicalDynamic:
+      'Sending bulk power at 330 kV slashes electric current (I = P / √3V). Because resistive heat loss grows with current squared (I²R), doubling voltage cuts wasted heat to one quarter.',
+    whyItMatters:
+      'Without the 330 kV spine, Lagos and Niger Delta gas power could never reach Kaduna, Kano, Jos, or Maiduguri — losses would swallow most of the electricity before it arrived.',
     tryPrompt:
-      'Watch the gold pulses travel along the 330 kV corridors with lower layers switched off to appreciate the national spine.',
+      'Compare cable thickness and pulse speed between heavily loaded southern lines and lighter northern spurs.',
     keyTakeaway:
-      'Doubling voltage halves current — which slashes resistive line losses (I²R) to a quarter.',
+      'Ultra-high 330 kV voltage keeps current low, making long-distance north–south energy transfer physically viable.',
     visibleVoltages: { 330: true, 132: false, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -121,7 +145,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Ohmic Line Losses',
     mathFormula: 'P_loss = 3 × I² × R_line',
     mathExplanation:
-      'Because losses scale with current squared (I²), transporting bulk megawatts at 330 kV saves huge amounts of energy.',
+      'Because losses scale with current squared, carrying bulk megawatts at 330 kV saves hundreds of MW of wasted heat.',
   },
 
   // ================= CHAPTER 2: REGIONS & POWER FLOW =================
@@ -134,11 +158,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: '132 kV & DisCo zones',
     shortTitle: 'DisCo reach',
     summary:
-      'Where the 330 kV backbone ends, TCN’s 132 kV sub-transmission grid distributes power across states and hands off at 33/11 kV injection substations inside Nigeria’s 11 regional Distribution Company (DisCo) franchises.',
+      'Where the 330 kV highway ends, 132 kV loops and 33/11 kV feeders deliver electricity into Nigeria’s 11 DisCo territories.',
+    onMap:
+      'Dashed blue 132 kV sub-transmission lines fan out from state capitals into dotted green 33 kV feeders. Translucent territory outlines mark the 11 DisCo franchise zones spanning the terrain map.',
+    physicalDynamic:
+      'At lower voltages, the exact same megawatt demand requires far higher current (a 33 kV line carries 10× the current of a 330 kV line at equal power), raising conductor heating and voltage sag.',
+    whyItMatters:
+      'TCN delivers bulk power on the 330/132 kV grid, but customer reliability depends on DisCo 33/11 kV feeders. Weak regional feeders cause brownouts even when national generation is healthy.',
     tryPrompt:
-      'Toggle DisCos on and off to compare franchise boundaries against the 132 kV (slate) and 33 kV (sepia) networks.',
+      'Zoom in past 6.5× to reveal live MW and % load labels directly on the dashed blue 132 kV cables.',
     keyTakeaway:
-      'TCN manages the high-voltage highway (330 kV & 132 kV); the 11 DisCos operate the local delivery streets.',
+      'High-voltage highways get power to states; regional 132 kV and 33 kV feeders decide whether neighborhoods stay lit.',
     visibleVoltages: { 330: false, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
@@ -149,7 +179,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Three-Phase Current',
     mathFormula: 'I = P / (√3 × V × cos φ)',
     mathExplanation:
-      'At the same MW flow and power factor (0.92), a 33 kV feeder carries 10× more current than a 330 kV corridor.',
+      'Dropping voltage from 330 kV to 33 kV multiplies line current by 10× for the same MW load.',
   },
   {
     id: 'peak-demand',
@@ -160,11 +190,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Evening peak demand',
     shortTitle: 'Peak demand',
     summary:
-      'As evening arrives, homes, markets, and cooling loads surge together. Simulated power flows climb ~18%, telemetry pulses speed up across all regions, and bus voltages droop slightly on distant feeders.',
+      'When homes, businesses, and cooling loads turn on together at dusk, power flow jumps roughly 18% nationwide.',
+    onMap:
+      'Cables visibly thicken and flow pulses accelerate across every region. On-cable load labels climb toward the 75% amber threshold while the bottom 330 kV Bus Avg card dips slightly below nominal.',
+    physicalDynamic:
+      'Higher evening current multiplies inductive and resistive voltage drop along long radial lines (ΔV ≈ I·Z), pulling receiving-end voltages down farthest from power plants.',
+    whyItMatters:
+      'Low evening voltage forces appliances and motors to draw even more current, increasing heat, dimming lights, and pushing northern and eastern feeders closer to under-voltage trips.',
     tryPrompt:
-      'Check the live readout in the drawer: compare total generation MW and frequency as demand switches into Peak.',
+      'Open Controls → Operating Scenario and toggle between Normal and Peak to watch bus voltage and cable thickness respond.',
     keyTakeaway:
-      'Higher regional current increases voltage drop along long radial lines, making voltage control vital during peak hours.',
+      'Evening peak drives higher current, thicker flows, and steeper voltage sag along long distance corridors.',
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
@@ -175,7 +211,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Line Voltage Drop',
     mathFormula: 'ΔV ≈ I × (R cos φ + X sin φ)',
     mathExplanation:
-      'Rising current during evening peak pulls receiving-end bus voltages below nominal values.',
+      'Rising current during peak hours drags down voltage at the far end of long transmission spans.',
   },
   {
     id: 'grid-stress',
@@ -186,11 +222,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Stress & thermal alerts',
     shortTitle: 'Grid stress',
     summary:
-      'Under heavy stress (+32% load), congested corridors pass 85% thermal loading and turn vermilion. Overloaded substations display red-terracotta hexagonal rings and tall vertical load gauges.',
+      'Under heavy stress (+32% load), bottleneck corridors cross 85% thermal capacity and trigger live alert warnings.',
+    onMap:
+      'Overloaded lines shift to dark crimson with larger, faster pulses and bold high-% cable labels. The bottom Grid Alerts card lights up red to count every node and corridor at or above 85% load.',
+    physicalDynamic:
+      'Excess current heats steel-cored aluminum conductors until they expand and sag dangerously toward trees or ground, while heat losses jump ~74% for a 32% rise in power flow.',
+    whyItMatters:
+      'Protection relays automatically trip severely overloaded lines to prevent permanent damage — which instantly dumps their load onto neighboring lines and can trigger a cascading grid collapse.',
     tryPrompt:
-      'Click any vermilion line or ringed substation to inspect its live current (A), losses (MW), and loading margin.',
+      'Click any alerted red line or station to inspect its thermal loading gauge, oil temperature, and current (A) in the Inspector.',
     keyTakeaway:
-      'Protective relays disconnect severely overloaded lines to stop conductors from sagging or annealing.',
+      'Thermal limits are hard physical ceilings; exceeding 85% leaves zero margin if a parallel line trips.',
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: true,
@@ -201,7 +243,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Losses Under Stress',
     mathFormula: 'P_loss ∝ (Flow MW / V)²',
     mathExplanation:
-      'A 32% rise in flow multiplies resistive heat losses by ~74% — shrinking usable capacity nationwide.',
+      'Pushing 32% more power through the same cable multiplies wasted resistive heat by roughly 74%.',
   },
 
   // ================= CHAPTER 3: TRANSMISSION CORRIDORS =================
@@ -214,11 +256,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Egbin → Ikeja West',
     shortTitle: 'Egbin → IKW',
     summary:
-      'Follow real megawatts leaving Egbin Thermal Power Station along the twin-circuit 330 kV ACSR Bison corridor straight into Ikeja West — Lagos’s primary transmission hub.',
+      'This twin-circuit 330 kV corridor carries bulk gas-fired generation from Lagos’s largest plant straight into Nigeria’s busiest substation.',
+    onMap:
+      'The map zooms to Lagos where thick parallel red double-circuit lines connect orange Egbin Power Station directly into red Ikeja West 330 kV Hub along their true WGS84 path, showing live MW flow right on the cable.',
+    physicalDynamic:
+      'Twin parallel circuits split total megawatts in half. Each circuit handles half the current, keeping resistive loss and conductor heating safely inside thermal limits during normal operation.',
+    whyItMatters:
+      'Ikeja West feeds millions of Lagos residents and heavy industry. Redundant double circuits enforce N−1 security: if one line faults, the second keeps power flowing without blacking out the city.',
     tryPrompt:
-      'Open the Circuit tab to walk upstream and downstream from Ikeja West hop-by-hop across connected lines.',
+      'Click Ikeja West to inspect its 3D transformer yard, busbars, and connected outgoing corridors in the Inspector.',
     keyTakeaway:
-      'Double-circuit 330 kV lines double transfer capacity and keep Lagos supplied even if one circuit trips for maintenance.',
+      'Parallel 330 kV circuits double capacity and give Lagos critical backup protection against single-line faults.',
     visibleVoltages: { 330: true, 132: true, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -231,7 +279,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Corridor Loading %',
     mathFormula: 'Loading % = (Flow MW / Rating MW) × 100',
     mathExplanation:
-      'Operators keep twin-circuit corridors below 80–85% so the remaining line can absorb load during an N−1 fault.',
+      'Operators target below 80–85% on twin circuits so one line can safely carry the load if its twin trips.',
   },
   {
     id: 'corridor-hydro-spine',
@@ -242,11 +290,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Kainji → Jebba hydro link',
     shortTitle: 'Hydro corridor',
     summary:
-      'Along the River Niger, Kainji and Jebba work in tandem — water released from Kainji’s turbines flows downstream to drive Jebba’s generators, linked electrically by high-capacity 330 kV lines.',
+      'Two hydroelectric dams share the same River Niger flow and feed bulk 330 kV power both north and south.',
+    onMap:
+      'Along the blue River Niger corridor on the terrain map, two orange hydro markers (Kainji and Jebba) link via thick solid red 330 kV lines running north toward Birnin Kebbi/Kano and south toward Osogbo.',
+    physicalDynamic:
+      'Water discharged from Kainji’s turbines flows directly downstream into Jebba’s reservoir. Electrical output rises directly with river flow rate (Q) and dam head height (H).',
+    whyItMatters:
+      'Seasonal rainfall changes hydro output sharply between wet and dry months. Strong 330 kV north–south ties let coastal gas plants cover dry-season shortfalls up north and let hydro stabilize the grid during gas disruptions.',
     tryPrompt:
-      'Use the Circuit tab tracer to see how northern hydro generation feeds south toward Osogbo and north toward Kaduna & Kano.',
+      'Click Jebba or Kainji to open the 3D dam, reservoir, and turbine hall inside the Component Inspector.',
     keyTakeaway:
-      'Cascade hydro corridors pair river hydrology with high-voltage transmission ties to stabilize north–south power transfers.',
+      'Paired hydro dams turn river flow into dispatchable 330 kV power that balances the entire north–south grid.',
     visibleVoltages: { 330: true, 132: false, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -258,7 +312,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Hydro Transfer Power',
     mathFormula: 'P_hydro = η × ρ × g × Q × H',
     mathExplanation:
-      'Power rises directly with flow rate (Q) and head height (H) behind the concrete dam wall.',
+      'Power grows linearly with turbine water flow (Q) and elevation drop (H) across the dam wall.',
   },
   {
     id: 'corridor-losses',
@@ -269,11 +323,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Conductor rating & losses',
     shortTitle: 'Ratings & losses',
     summary:
-      'Every transmission line has a physical thermal limit set by its conductor material, bundle count, and ambient temperature. Our model calculates live current (A) and ohmic loss (MW) from each corridor’s GIS spec.',
+      'Every cable on the map has a hard thermal ampacity limit set by its metal cross-section and ambient heat.',
+    onMap:
+      'Watch the live MW and % load labels directly on each cable while line width and pulse speed respond in real time. Clicking any line opens its Delivery vs. I²R Loss split bar in the Inspector.',
+    physicalDynamic:
+      'Every megawatt pushed through a corridor converts into amperes heating the steel-cored aluminium conductor. Higher ambient temperatures in northern Nigeria reduce how much extra heat a wire can safely shed.',
+    whyItMatters:
+      'Energy lost as heat in transmission lines never reaches paying customers — it wastes scarce gas fuel and forces operators to generate extra megawatts just to keep the grid balanced.',
     tryPrompt:
-      'Switch the scenario between Normal and Stress while viewing the Maths tab to watch current and loss climb live.',
+      'Click any 330 kV line and compare Normal vs. Stress mode on the Maths tab to watch efficiency fall as losses climb.',
     keyTakeaway:
-      'Choosing thicker bundled conductors (like 2×400 mm² ACSR) lowers resistance R and boosts safe ampacity.',
+      'Thicker bundled conductors reduce resistance R, cutting wasted heat and expanding safe national transfer capacity.',
     visibleVoltages: { 330: true, 132: true, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -285,7 +345,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Live Three-Phase Ampacity',
     mathFormula: 'I = (P × 1000) / (√3 × V_kV × 0.92)',
     mathExplanation:
-      'Every MW pushed through a corridor translates straight into amperes heating the steel-cored aluminum cable.',
+      'Every megawatt of flow converts directly into current (A) heating the overhead conductor.',
   },
 
   // ================= CHAPTER 4: INDIVIDUAL SUBSTATIONS =================
@@ -298,11 +358,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Kainji Hydro Plant',
     shortTitle: 'Kainji Dam',
     summary:
-      'We are now zoomed directly onto Kainji Hydroelectric Station. Notice the stepped concrete dam wall, slate-blue spillway channel, twin intake towers, and the adjacent step-up transformer yard.',
+      'Kainji converts River Niger headwater directly into 50 Hz electricity and steps it up to 330 kV.',
+    onMap:
+      'Clicking the orange Kainji marker opens the live 3D facility inside the Inspector: concrete dam wall and reservoir (DAM), turbine bays (HG-1..n), step-up transformers (T1..n), tubular 330 kV BUS A/B, and the control house.',
+    physicalDynamic:
+      'Opening wicket gates sends pressurized water spinning heavy turbine rotors within seconds. Step-up transformers then boost ~16 kV generator output 20.6× up to 330 kV.',
+    whyItMatters:
+      'Hydro stations respond far faster than steam boilers and provide black-start power — meaning Kainji can restart dead lines to rebuild the entire Nigerian grid after a system collapse.',
     tryPrompt:
-      'Rotate around the dam model with your mouse to inspect the crisp cel-shaded concrete faces and ink hatching.',
+      'In the Inspector’s 3D viewer, click DAM, HG-1, or Bus A/B chips — or toggle Night and Expand for a close-up.',
     keyTakeaway:
-      'Hydro stations provide fast frequency control and black-start capability to restore the grid after a collapse.',
+      'Fast-ramping hydro dams give Nigeria instant frequency stabilization and emergency grid restart capability.',
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: true,
@@ -314,7 +380,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Generator Step-Up',
     mathFormula: '16 kV → 330 kV (20.6×)',
     mathExplanation:
-      'Step-up transformers beside the spillway boost generator voltage so power can travel efficiently nationwide.',
+      'Step-up transformers beside the powerhouse boost voltage so hydro megawatts travel efficiently across regions.',
   },
   {
     id: 'sub-egbin',
@@ -325,11 +391,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Egbin Thermal Plant',
     shortTitle: 'Egbin Thermal',
     summary:
-      'Zoomed onto Egbin Thermal Power Station on the Lagos coast. Its modular model features a large turbine hall, twin cylindrical exhaust stacks with terracotta aviation bands, and a heavy 330 kV step-up bay.',
+      'Egbin is Nigeria’s flagship coastal gas/steam power station anchored directly beside gas pipelines and Lagos load.',
+    onMap:
+      'Clicking the orange Egbin marker opens its 3D yard in the Inspector: turbine hall, exhaust stacks (GT-1..n), generator step-up transformers, 330 kV steel gantries, CT/CVT metering bays, and SF6 breakers.',
+    physicalDynamic:
+      'Combusted natural gas boils water into high-pressure steam spinning turbine-generators continuously. Waste heat and cooling water losses cap how much fuel energy becomes electricity.',
+    whyItMatters:
+      'Thermal gas plants supply the bulk of Nigeria’s baseload megawatts. Any gas pipeline disruption or unit outage at Egbin immediately reduces national MW and puts southern lines under strain.',
     tryPrompt:
-      'Click the vertical load gauge beside Egbin or toggle Peak mode to see its output bar rise in real time.',
+      'Orbit the 3D thermal plant and click any exhaust stack or transformer bay to inspect live load and oil temperature.',
     keyTakeaway:
-      'Gas and steam thermal plants provide Nigeria’s largest installed generation capacity near coastal gas pipelines.',
+      'Coastal gas-fired generation anchors Nigeria’s baseload capacity, making fuel supply critical to grid stability.',
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: true,
@@ -341,7 +413,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Thermal Efficiency',
     mathFormula: 'η_th = P_elec / Q_fuel',
     mathExplanation:
-      'Combined-cycle gas turbines capture exhaust heat to raise efficiency well above simple open-cycle units.',
+      'Capturing exhaust heat in combined-cycle units converts far more gas energy into useful megawatts.',
   },
   {
     id: 'sub-osogbo',
@@ -352,11 +424,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: 'Osogbo NCC Substation',
     shortTitle: 'Osogbo NCC',
     summary:
-      'The brass octahedron beacon marks Osogbo 330/132 kV Substation — home of Nigeria’s National Control Centre (NCC). Inside the switchyard stand three auto-transformers, ceramic bushings, steel H-frame gantries, and the control house.',
+      'Osogbo 330/132 kV houses Nigeria’s National Control Centre (NCC) — the brain monitoring frequency and flow nationwide.',
+    onMap:
+      'Located at the geographic crossroads of southwest Nigeria, Osogbo connects multiple red 330 kV corridors. Its 3D Inspector model features auto-transformers, twin tubular BUS A/B, CT/CVT metering, and the RTU control building.',
+    physicalDynamic:
+      'Remote terminal units (RTUs) stream bus voltage, MW flow, and frequency readings back to Osogbo so turbine governors and operators can respond automatically to frequency drift around 50.00 Hz.',
+    whyItMatters:
+      'Real-time visibility turns 76 separate stations into one coordinated system. Fast operator action at Osogbo keeps regional faults from escalating into nationwide outages.',
     tryPrompt:
-      'Switch between Normal, Peak, and Stress to act like an NCC operator watching grid frequency and hub alerts.',
+      'Click CTL inside the 3D view and watch the live Frequency and Grid Alerts cards in the bottom strip as you switch scenarios.',
     keyTakeaway:
-      'Real-time SCADA telemetry at Osogbo ties every remote plant and substation into one coordinated control loop.',
+      'SCADA telemetry and frequency control at Osogbo keep Nigeria’s entire interconnected grid synchronized.',
     visibleVoltages: { 330: true, 132: true, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -368,7 +446,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Frequency Droop Control',
     mathFormula: 'Δf / f_0 ≈ −R × (ΔP / P_rated)',
     mathExplanation:
-      'Turbine governors respond automatically to tiny Hz deviations around 50.00 Hz to stabilize the grid.',
+      'Small frequency dips trigger automatic governor responses that inject extra mechanical torque into generators.',
   },
   {
     id: 'sub-disco-injection',
@@ -379,11 +457,17 @@ export const GRID_LESSONS: GridLesson[] = [
     title: '33/11 kV DisCo injection',
     shortTitle: 'DisCo Injection',
     summary:
-      'At the final step of the national grid sits the compact 33/11 kV injection substation: a concrete pad, a single distribution transformer block, and a switchgear cabinet feeding local streets.',
+      'The final national grid tier steps regional 33 kV feeders down to 11 kV lines supplying local neighborhoods.',
+    onMap:
+      'Teal circular markers along dotted green 33 kV feeders mark urban DisCo injection pads. Opening one in the Inspector displays its compact concrete pad, distribution transformer, MV switchgear cabinet, and perimeter fence.',
+    physicalDynamic:
+      'Inside the substation, voltage drops from 33 kV to 11 kV; pole-mounted street transformers then perform the final step down to 415 V / 230 V for homes, shops, and equipment.',
+    whyItMatters:
+      'This is where grid quality becomes real to everyday Nigerians. Overloaded injection transformers cause localized outages and low voltage even when the 330 kV backbone is running smoothly.',
     tryPrompt:
-      'Switch to the Circuit tab to trace how electricity stepped all the way down from a 330 kV generation station to reach this pad.',
+      'Click Open Schema in the Inspector to trace the unbroken 4-tier path back up to a 330 kV generation station.',
     keyTakeaway:
-      'From huge hydro dams to this tiny neighborhood pad, every tier in the schema works in unbroken sequence.',
+      'Every tier — from giant hydro dams to this compact neighborhood pad — must stay healthy to keep lights on.',
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
@@ -395,6 +479,6 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Final Step-Down',
     mathFormula: '33 kV → 11 kV → 415 V / 230 V',
     mathExplanation:
-      'Local pole-mounted transformers make the final drop from 11 kV feeders down to standard household voltage.',
+      'Street-level transformers complete the drop from 11 kV feeders down to safe household voltage.',
   },
 ];

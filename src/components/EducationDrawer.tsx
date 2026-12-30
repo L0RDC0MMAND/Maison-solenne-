@@ -436,6 +436,23 @@ export function EducationDrawer({
 
             <h2 className="lesson-title">{lesson.title}</h2>
             <p className="lesson-copy">{lesson.summary}</p>
+
+            {/* Direct 3-part storytelling: What's on the map → Physical dynamic → Why it matters */}
+            <div className="story-cards" role="region" aria-label="Module breakdown">
+              <div className="story-card is-map">
+                <span className="story-card-label">On the map</span>
+                <p>{lesson.onMap}</p>
+              </div>
+              <div className="story-card is-physics">
+                <span className="story-card-label">Physical dynamic</span>
+                <p>{lesson.physicalDynamic}</p>
+              </div>
+              <div className="story-card is-impact">
+                <span className="story-card-label">Why it matters</span>
+                <p>{lesson.whyItMatters}</p>
+              </div>
+            </div>
+
             <p className="lesson-prompt">{lesson.tryPrompt}</p>
 
             {/* Tidy Collapsible Control Accordions */}
