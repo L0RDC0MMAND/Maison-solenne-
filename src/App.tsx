@@ -287,44 +287,51 @@ export function App() {
         <div className="viewport-top-bar is-compact">
           <header className="editorial-header is-compact">
             <h1 className="editorial-title is-compact">Nigeria National Grid</h1>
-            <span className="header-meta-pill mono">
+            <span className="top-bar-divider" aria-hidden="true" />
+            <span className="header-meta-pill is-telemetry mono">
               <i className={`tele-dot ${isPlaying ? 'is-live' : ''}`} />
+              <span className="pill-domain-tag">SCADA</span>
               {activeStationCount} Nodes · {activeLineCount} Lines · 50 Hz
             </span>
           </header>
 
           <div className="top-bar-right">
-            <button
-              id="toggle-guide-btn"
-              type="button"
-              className={`inspector-toggle-btn ${guideOpen ? 'is-active' : ''}`}
-              aria-pressed={guideOpen}
-              onClick={() => setGuideOpen((v) => !v)}
-              title="Toggle interactive guided walkthrough banner"
-            >
-              <span>Guide</span>
-            </button>
-            <button
-              id="toggle-controls-btn"
-              type="button"
-              className={`inspector-toggle-btn ${drawerOpen ? 'is-active' : ''}`}
-              aria-pressed={drawerOpen}
-              onClick={() => setDrawerOpen((v) => !v)}
-              title="Toggle Controls, Charts & Learning Drawer"
-            >
-              <span>{drawerOpen ? 'Hide Controls' : 'Controls'}</span>
-            </button>
-            <button
-              id="toggle-inspector-btn"
-              type="button"
-              className={`inspector-toggle-btn ${inspectorOpen ? 'is-active' : ''}`}
-              aria-pressed={inspectorOpen}
-              onClick={() => setInspectorOpen((v) => !v)}
-              title="Toggle dedicated Component Inspector panel"
-            >
-              <span className="inspector-dot" aria-hidden="true" />
-              <span>Inspector</span>
-            </button>
+            <nav className="top-nav-cluster" aria-label="Workspace panels">
+              <span className="nav-cluster-label mono">Panels</span>
+              <button
+                id="toggle-guide-btn"
+                type="button"
+                className={`inspector-toggle-btn is-learning-btn ${guideOpen ? 'is-active' : ''}`}
+                aria-pressed={guideOpen}
+                onClick={() => setGuideOpen((v) => !v)}
+                title="Toggle interactive guided walkthrough banner"
+              >
+                <span className="btn-domain-dot is-learning" aria-hidden="true" />
+                <span>Guide</span>
+              </button>
+              <button
+                id="toggle-controls-btn"
+                type="button"
+                className={`inspector-toggle-btn is-nav-btn ${drawerOpen ? 'is-active' : ''}`}
+                aria-pressed={drawerOpen}
+                onClick={() => setDrawerOpen((v) => !v)}
+                title="Toggle Controls, Charts & Learning Drawer"
+              >
+                <span className="btn-domain-dot is-nav" aria-hidden="true" />
+                <span>{drawerOpen ? 'Hide Controls' : 'Controls'}</span>
+              </button>
+              <button
+                id="toggle-inspector-btn"
+                type="button"
+                className={`inspector-toggle-btn is-telemetry-btn ${inspectorOpen ? 'is-active' : ''}`}
+                aria-pressed={inspectorOpen}
+                onClick={() => setInspectorOpen((v) => !v)}
+                title="Toggle dedicated Component Inspector panel"
+              >
+                <span className="inspector-dot" aria-hidden="true" />
+                <span>Inspector</span>
+              </button>
+            </nav>
           </div>
         </div>
 
@@ -402,20 +409,30 @@ export function App() {
             </div>
           )}
           <div className="bottom-slim-row">
-            <BottomMetricCards telemetry={telemetry} isPlaying={isPlaying} />
-            <button
-              id="toggle-modules-btn"
-              type="button"
-              className={`modules-toggle-btn mono ${modulesOpen ? 'is-active' : ''}`}
-              aria-expanded={modulesOpen}
-              onClick={() => setModulesOpen((v) => !v)}
-              title="Show or hide chapter & lesson buttons"
-            >
-              <span>
-                Modules {activeLesson.chapter}.{activeLesson.indexInChapter}
-              </span>
-              <span aria-hidden="true">{modulesOpen ? '▾' : '▴'}</span>
-            </button>
+            <div className="bottom-telemetry-zone">
+              <span className="dock-domain-pill is-telemetry mono">SCADA</span>
+              <BottomMetricCards telemetry={telemetry} isPlaying={isPlaying} />
+            </div>
+            <span className="dock-zone-divider" aria-hidden="true" />
+            <div className="bottom-nav-zone">
+              <button
+                id="toggle-modules-btn"
+                type="button"
+                className={`modules-toggle-btn mono ${modulesOpen ? 'is-active' : ''}`}
+                aria-expanded={modulesOpen}
+                onClick={() => setModulesOpen((v) => !v)}
+                title="Show or hide chapter & lesson navigation"
+              >
+                <span className="modules-nav-tag">NAV</span>
+                <span>
+                  Module {activeLesson.chapter}.{activeLesson.indexInChapter}
+                </span>
+                <span className="modules-mastery-count">
+                  {masteredLessonIds.size}/{GRID_LESSONS.length}
+                </span>
+                <span aria-hidden="true">{modulesOpen ? '▾' : '▴'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

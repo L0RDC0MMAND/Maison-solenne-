@@ -78,142 +78,152 @@ export function GridLoadBreakdownChart({
     };
   });
 
+  const totalAlerts = telemetry.warningStations + telemetry.warningLines;
+
   return (
-    <div className="panel-section chart-block">
-      <div className="chart-header-row">
-        <span className="section-label" style={{ margin: 0 }}>
-          Live Grid Telemetry
-        </span>
+    <section
+      className="domain-section is-telemetry chart-block"
+      aria-label="Live Grid Telemetry"
+    >
+      <div className="domain-section-head">
+        <div className="domain-head-left">
+          <span className="domain-tag is-telemetry">Telemetry</span>
+          <span className="domain-section-title">Live Grid Readout</span>
+        </div>
         <span
           className="chart-legend-pill"
           style={{ color: loadColor, borderColor: `${loadColor}55` }}
         >
-          {telemetry.loadCapacityPct >= THRESHOLD_ALERT_PCT
-            ? 'HIGH LOAD ALERT'
-            : telemetry.loadCapacityPct >= THRESHOLD_ELEVATED_PCT
-              ? 'ELEVATED LOAD'
-              : 'NOMINAL'}
+          {totalAlerts > 0
+            ? `${totalAlerts} ALERT${totalAlerts > 1 ? 'S' : ''}`
+            : telemetry.loadCapacityPct >= THRESHOLD_ALERT_PCT
+              ? 'HIGH LOAD ALERT'
+              : telemetry.loadCapacityPct >= THRESHOLD_ELEVATED_PCT
+                ? 'ELEVATED LOAD'
+                : 'NOMINAL'}
         </span>
       </div>
 
-      {/* 3-KPI Tile Strip */}
-      <div className="panel-kpi-grid">
-        <div className="panel-kpi-card">
-          <span className="kpi-label">Grid Frequency</span>
-          <span className="kpi-value mono">{telemetry.frequencyHz.toFixed(2)} Hz</span>
-          <span className={`kpi-sub ${freqOk ? 'is-ok' : 'is-warn'}`}>
-            {freqDelta >= 0 ? '+' : ''}
-            {freqDelta.toFixed(2)} vs 50 Hz
-          </span>
+      <div className="domain-section-body">
+        {/* 3-KPI Tile Strip */}
+        <div className="panel-kpi-grid">
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Grid Frequency</span>
+            <span className="kpi-value mono">{telemetry.frequencyHz.toFixed(2)} Hz</span>
+            <span className={`kpi-sub ${freqOk ? 'is-ok' : 'is-warn'}`}>
+              {freqDelta >= 0 ? '+' : ''}
+              {freqDelta.toFixed(2)} vs 50 Hz
+            </span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Active Generation</span>
+            <span className="kpi-value mono">
+              {(telemetry.totalGenerationMw / 1000).toFixed(2)} GW
+            </span>
+            <span className="kpi-sub">
+              of {(telemetry.totalCapacityMw / 1000).toFixed(1)} GW rated
+            </span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Est. Line Losses</span>
+            <span className="kpi-value mono">{telemetry.totalLossesMw.toFixed(0)} MW</span>
+            <span className="kpi-sub">{lossPct.toFixed(1)}% of output</span>
+          </div>
         </div>
-        <div className="panel-kpi-card">
-          <span className="kpi-label">Active Generation</span>
-          <span className="kpi-value mono">
-            {(telemetry.totalGenerationMw / 1000).toFixed(2)} GW
-          </span>
-          <span className="kpi-sub">
-            of {(telemetry.totalCapacityMw / 1000).toFixed(1)} GW rated
-          </span>
-        </div>
-        <div className="panel-kpi-card">
-          <span className="kpi-label">Est. Line Losses</span>
-          <span className="kpi-value mono">{telemetry.totalLossesMw.toFixed(0)} MW</span>
-          <span className="kpi-sub">{lossPct.toFixed(1)}% of output</span>
-        </div>
-      </div>
 
-      {/* National Load Capacity Bar with 75% / 85% Threshold Ticks */}
-      <div className="load-gauge-card">
-        <div className="load-gauge-head">
-          <span>System Load Capacity</span>
-          <span className="mono" style={{ color: loadColor, fontWeight: 700 }}>
-            {telemetry.loadCapacityPct}%
-          </span>
+        {/* National Load Capacity Bar with 75% / 85% Threshold Ticks */}
+        <div className="load-gauge-card">
+          <div className="load-gauge-head">
+            <span>System Load Capacity</span>
+            <span className="mono" style={{ color: loadColor, fontWeight: 700 }}>
+              {telemetry.loadCapacityPct}%
+            </span>
+          </div>
+          <div className="threshold-bar-track" role="img" aria-label={`System load at ${telemetry.loadCapacityPct} percent`}>
+            <div
+              className="threshold-bar-fill"
+              style={{ width: `${fillPct}%`, backgroundColor: loadColor }}
+            />
+            <span
+              className="threshold-tick is-elevated"
+              style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
+              title={`Elevated threshold (${THRESHOLD_ELEVATED_PCT}%)`}
+            />
+            <span
+              className="threshold-tick is-alert"
+              style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
+              title={`Alert threshold (${THRESHOLD_ALERT_PCT}%)`}
+            />
+          </div>
+          <div className="threshold-scale-labels mono">
+            <span>0%</span>
+            <span className="lbl-elev">75% Warn</span>
+            <span className="lbl-alert">85% Alert</span>
+            <span>100%</span>
+          </div>
         </div>
-        <div className="threshold-bar-track" role="img" aria-label={`System load at ${telemetry.loadCapacityPct} percent`}>
-          <div
-            className="threshold-bar-fill"
-            style={{ width: `${fillPct}%`, backgroundColor: loadColor }}
-          />
-          <span
-            className="threshold-tick is-elevated"
-            style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
-            title={`Elevated threshold (${THRESHOLD_ELEVATED_PCT}%)`}
-          />
-          <span
-            className="threshold-tick is-alert"
-            style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
-            title={`Alert threshold (${THRESHOLD_ALERT_PCT}%)`}
-          />
-        </div>
-        <div className="threshold-scale-labels mono">
-          <span>0%</span>
-          <span className="lbl-elev">75% Warn</span>
-          <span className="lbl-alert">85% Alert</span>
-          <span>100%</span>
-        </div>
-      </div>
 
-      {/* Per-Voltage-Tier Corridor Breakdown */}
-      <div className="tier-breakdown-list">
-        <div className="breakdown-title-row">
-          <span>Avg. Corridor Loading by Tier</span>
-          <span className="mono">Flow / Load</span>
-        </div>
-        {tierStats.map((t) => {
-          const barColor = t.visible ? statusColor(t.avgLoad) : '#475569';
-          const badgeColor = tierColor(t.kv);
-          return (
-            <div key={t.kv} className={`tier-bar-row ${t.visible ? '' : 'is-dimmed'}`}>
-              <div className="tier-bar-top">
-                <span className="tier-bar-name">
-                  <i className="tier-bar-dot" style={{ backgroundColor: badgeColor }} />
-                  <strong>{t.label}</strong>
-                  <span className="tier-count-tag">{t.count} lines</span>
-                </span>
-                <span className="tier-bar-val mono">
-                  {Math.round(t.sumFlow).toLocaleString()} MW ·{' '}
-                  <strong style={{ color: barColor }}>{t.avgLoad}%</strong>
-                </span>
-              </div>
-              <div className="tier-bar-track">
-                <div
-                  className="tier-bar-fill"
-                  style={{
-                    width: `${Math.min(100, Math.max(3, t.avgLoad))}%`,
-                    backgroundColor: barColor,
-                  }}
-                />
-                <span
-                  className="threshold-tick-mini"
-                  style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
-                />
-              </div>
-              {(t.alerts > 0 || t.elevated > 0 || !t.visible) && (
-                <div className="tier-bar-meta">
-                  {!t.visible ? (
-                    <span className="mini-pill is-muted">Layer hidden on map</span>
-                  ) : (
-                    <>
-                      {t.alerts > 0 && (
-                        <span className="mini-pill is-alert">
-                          {t.alerts} alert (≥85%)
-                        </span>
-                      )}
-                      {t.elevated > 0 && (
-                        <span className="mini-pill is-elevated">
-                          {t.elevated} elevated (75–84%)
-                        </span>
-                      )}
-                    </>
-                  )}
+        {/* Per-Voltage-Tier Corridor Breakdown */}
+        <div className="tier-breakdown-list">
+          <div className="breakdown-title-row">
+            <span>Avg. Corridor Loading by Tier</span>
+            <span className="mono">Flow / Load</span>
+          </div>
+          {tierStats.map((t) => {
+            const barColor = t.visible ? statusColor(t.avgLoad) : '#475569';
+            const badgeColor = tierColor(t.kv);
+            return (
+              <div key={t.kv} className={`tier-bar-row ${t.visible ? '' : 'is-dimmed'}`}>
+                <div className="tier-bar-top">
+                  <span className="tier-bar-name">
+                    <i className="tier-bar-dot" style={{ backgroundColor: badgeColor }} />
+                    <strong>{t.label}</strong>
+                    <span className="tier-count-tag">{t.count} lines</span>
+                  </span>
+                  <span className="tier-bar-val mono">
+                    {Math.round(t.sumFlow).toLocaleString()} MW ·{' '}
+                    <strong style={{ color: barColor }}>{t.avgLoad}%</strong>
+                  </span>
                 </div>
-              )}
-            </div>
-          );
-        })}
+                <div className="tier-bar-track">
+                  <div
+                    className="tier-bar-fill"
+                    style={{
+                      width: `${Math.min(100, Math.max(3, t.avgLoad))}%`,
+                      backgroundColor: barColor,
+                    }}
+                  />
+                  <span
+                    className="threshold-tick-mini"
+                    style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
+                  />
+                </div>
+                {(t.alerts > 0 || t.elevated > 0 || !t.visible) && (
+                  <div className="tier-bar-meta">
+                    {!t.visible ? (
+                      <span className="mini-pill is-muted">Layer hidden on map</span>
+                    ) : (
+                      <>
+                        {t.alerts > 0 && (
+                          <span className="mini-pill is-alert">
+                            {t.alerts} alert (≥85%)
+                          </span>
+                        )}
+                        {t.elevated > 0 && (
+                          <span className="mini-pill is-elevated">
+                            {t.elevated} elevated (75–84%)
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -357,7 +367,7 @@ export function EdgeDistributionBars() {
   ];
 
   return (
-    <div className="panel-section">
+    <div className="subsection-divider">
       <div className="chart-header-row">
         <span className="section-label" style={{ margin: 0 }}>
           Corridor Breakdown ({NIGERIA_GRID_SCHEMA.stats.totalEdges})
@@ -433,7 +443,7 @@ export function LinePhysicsGaugeChart({
   const cleanName = line.name.split(' 330kV')[0].split(' 132kV')[0];
 
   return (
-    <div className="panel-section physics-card">
+    <div className="telemetry-subcard physics-card">
       <div className="chart-header-row">
         <span className="section-label" style={{ margin: 0 }}>
           Live Worked Example

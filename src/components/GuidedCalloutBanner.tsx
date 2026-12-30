@@ -51,6 +51,7 @@ export function GuidedCalloutBanner({
     >
       <div className="gb-top-row">
         <div className="gb-meta">
+          <span className="domain-tag is-learning">Guide</span>
           <span className="gb-module-pill mono">
             {lesson.chapter}.{lesson.indexInChapter}
           </span>

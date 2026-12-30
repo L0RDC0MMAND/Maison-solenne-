@@ -5315,6 +5315,560 @@ input[type='range']::-moz-range-thumb {
   color: #94a3b8;
 }
 
+/* =========================================================
+   Visual Hierarchy System — Navigation, Telemetry & Learning
+   Spacing scale: 4 / 8 / 12 / 16 / 20px
+   ========================================================= */
+
+.dark-control-room {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+
+  --domain-nav: #38bdf8;
+  --domain-nav-border: rgba(56, 189, 248, 0.34);
+  --domain-nav-surface: rgba(9, 17, 31, 0.95);
+
+  --domain-telemetry: #10b981;
+  --domain-telemetry-border: rgba(16, 185, 129, 0.34);
+  --domain-telemetry-surface: rgba(8, 19, 27, 0.95);
+
+  --domain-learning: #818cf8;
+  --domain-learning-border: rgba(129, 140, 248, 0.38);
+  --domain-learning-surface: rgba(13, 18, 35, 0.95);
+
+  --domain-controls: #64748b;
+  --domain-controls-border: rgba(148, 179, 214, 0.3);
+  --domain-controls-surface: rgba(11, 17, 28, 0.93);
+}
+
+/* --- Reusable Domain Section Containers --- */
+.domain-section {
+  display: flex;
+  flex-direction: column;
+  border-radius: 7px;
+  border: 1px solid var(--domain-controls-border);
+  border-left-width: 3px;
+  background: var(--domain-controls-surface);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+  overflow: hidden;
+}
+
+.domain-section.is-nav {
+  border-color: var(--domain-nav-border);
+  border-left-color: var(--domain-nav);
+  background: var(--domain-nav-surface);
+}
+
+.domain-section.is-telemetry {
+  border-color: var(--domain-telemetry-border);
+  border-left-color: var(--domain-telemetry);
+  background: var(--domain-telemetry-surface);
+}
+
+.domain-section.is-learning {
+  border-color: var(--domain-learning-border);
+  border-left-color: var(--domain-learning);
+  background: var(--domain-learning-surface);
+}
+
+.domain-section.is-learning.is-mastered {
+  border-color: rgba(16, 185, 129, 0.48);
+  border-left-color: #10b981;
+}
+
+.domain-section.is-controls {
+  border-color: var(--domain-controls-border);
+  border-left-color: var(--domain-controls);
+  background: var(--domain-controls-surface);
+}
+
+.domain-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 7px var(--space-3);
+  background: rgba(5, 9, 16, 0.58);
+  border-bottom: 1px solid rgba(148, 179, 214, 0.16);
+}
+
+.domain-section.is-nav > .domain-section-head {
+  border-bottom-color: rgba(56, 189, 248, 0.2);
+}
+
+.domain-section.is-telemetry > .domain-section-head {
+  border-bottom-color: rgba(16, 185, 129, 0.2);
+}
+
+.domain-section.is-learning > .domain-section-head {
+  border-bottom-color: rgba(129, 140, 248, 0.22);
+}
+
+.domain-section.is-learning.is-mastered > .domain-section-head {
+  border-bottom-color: rgba(16, 185, 129, 0.24);
+}
+
+.domain-head-left,
+.domain-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.domain-head-right {
+  flex: 0 0 auto;
+}
+
+.domain-section-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.domain-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  line-height: 1.35;
+}
+
+.domain-tag.is-nav {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.36);
+}
+
+.domain-tag.is-telemetry {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.36);
+}
+
+.domain-tag.is-learning {
+  background: rgba(129, 140, 248, 0.18);
+  color: #c7d2fe;
+  border-color: rgba(129, 140, 248, 0.42);
+}
+
+.domain-tag.is-controls {
+  background: rgba(148, 179, 214, 0.15);
+  color: #cbd5e1;
+  border-color: rgba(148, 179, 214, 0.3);
+}
+
+.domain-meta-pill {
+  font-size: 8.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(148, 179, 214, 0.1);
+  border: 1px solid rgba(148, 179, 214, 0.22);
+  color: #9fb3c8;
+  white-space: nowrap;
+}
+
+.domain-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px var(--space-3) var(--space-3);
+}
+
+.subsection-divider {
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 179, 214, 0.16);
+}
+
+.telemetry-subcard {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 5px;
+  background: rgba(6, 14, 21, 0.72);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+/* Override loose spacing when cards sit inside .domain-section-body */
+.domain-section-body .accordion-group {
+  margin: 0;
+  gap: var(--space-2);
+}
+
+.domain-section-body .story-cards {
+  margin: 2px 0;
+  gap: var(--space-2);
+}
+
+.domain-section-body .active-steps-card,
+.domain-section-body .quick-check-card {
+  margin-bottom: 0;
+}
+
+.domain-section-body .active-step-item + .active-step-item {
+  padding-top: var(--space-2);
+  border-top: 1px solid rgba(148, 179, 214, 0.12);
+}
+
+.domain-section-body .schema-flow-wrap {
+  margin: 2px 0;
+}
+
+.domain-section-body .takeaway-note {
+  margin: 0;
+  border-left: 3px solid var(--domain-learning);
+}
+
+.domain-section-body .inspector-hero {
+  border-bottom: 1px solid rgba(129, 140, 248, 0.2);
+}
+
+.domain-section-body .inspector-actions {
+  display: flex;
+  gap: 6px;
+  padding-top: 10px;
+}
+
+.selected-card.domain-section {
+  padding: 0;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+.selected-card.domain-section .selected-card-head {
+  margin-bottom: 0;
+}
+
+/* --- Structured Drawer & Inspector Outer Spacing --- */
+.dark-control-room .edu-body {
+  padding: 14px 14px var(--space-5);
+}
+
+.dark-control-room .tab-pane {
+  gap: 14px;
+}
+
+.dark-control-room .inspector-body {
+  padding: var(--space-3) 13px var(--space-5);
+}
+
+.dark-control-room .inspector-content,
+.dark-control-room .inspector-empty {
+  gap: 14px;
+}
+
+/* --- Navigation Framing on Drawer Tabs & Footer --- */
+.dark-control-room .edu-tabs {
+  border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+  background: rgba(6, 11, 20, 0.96);
+}
+
+.dark-control-room .edu-tab + .edu-tab {
+  border-left: 1px solid rgba(148, 179, 214, 0.1);
+}
+
+.dark-control-room .edu-tab.is-active {
+  color: #7dd3fc;
+  border-bottom-color: var(--domain-nav);
+  background: rgba(14, 26, 44, 0.96);
+}
+
+.dark-control-room .edu-footer {
+  padding: 10px 14px;
+  border-top: 2px solid rgba(56, 189, 248, 0.3);
+  background: rgba(6, 11, 20, 0.98);
+}
+
+.nav-progress-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.nav-footer-eyebrow {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #64748b;
+}
+
+.dark-control-room .edu-footer .nav-progress {
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* --- Compact Top Bar: Brand | SCADA Pill | Panel Nav Cluster --- */
+.dark-control-room .viewport-top-bar.is-compact {
+  border-bottom: 2px solid rgba(148, 179, 214, 0.22);
+  background: rgba(6, 11, 19, 0.98);
+}
+
+.top-bar-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(148, 179, 214, 0.24);
+  flex: 0 0 auto;
+}
+
+.header-meta-pill.is-telemetry {
+  border-color: rgba(16, 185, 129, 0.36);
+  background: rgba(8, 22, 24, 0.92);
+  color: #d1fae5;
+}
+
+.pill-domain-tag {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.38);
+}
+
+.top-nav-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 3px 2px 8px;
+  border-radius: 5px;
+  background: rgba(10, 18, 32, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.nav-cluster-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7c93b0;
+  margin-right: 2px;
+}
+
+.btn-domain-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.btn-domain-dot.is-learning {
+  background: var(--domain-learning);
+  box-shadow: 0 0 6px rgba(129, 140, 248, 0.7);
+}
+
+.btn-domain-dot.is-nav {
+  background: var(--domain-nav);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.7);
+}
+
+.dark-control-room .inspector-toggle-btn.is-learning-btn.is-active {
+  background: rgba(129, 140, 248, 0.22);
+  border-color: var(--domain-learning);
+  color: #e0e7ff;
+}
+
+.dark-control-room .inspector-toggle-btn.is-nav-btn.is-active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--domain-nav);
+  color: #e0f2fe;
+}
+
+.dark-control-room .inspector-toggle-btn.is-telemetry-btn .inspector-dot {
+  background: var(--domain-telemetry);
+  box-shadow: 0 0 7px rgba(16, 185, 129, 0.75);
+}
+
+.dark-control-room .inspector-toggle-btn.is-telemetry-btn.is-active {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: var(--domain-telemetry);
+  color: #d1fae5;
+}
+
+/* --- Bottom Dock: SCADA Telemetry Zone | Divider | Navigation Zone --- */
+.dark-control-room .bottom-dock.is-slim {
+  padding: 6px 10px;
+  gap: 8px;
+  border-top: 2px solid rgba(16, 185, 129, 0.3);
+  background: rgba(6, 11, 19, 0.98);
+}
+
+.bottom-telemetry-zone {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-domain-pill {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  white-space: nowrap;
+}
+
+.dock-zone-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(148, 179, 214, 0.28);
+  flex: 0 0 auto;
+}
+
+.bottom-nav-zone {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.modules-toggle-btn {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(10, 20, 36, 0.96);
+  color: #e0f2fe;
+  padding: 4px 9px;
+}
+
+.modules-nav-tag {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+}
+
+.modules-mastery-count {
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.34);
+}
+
+/* --- Expanded Modules Navigation Drawer & Labeled Rails --- */
+.bottom-modules-drawer {
+  width: 100%;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--domain-nav-border);
+  border-left: 3px solid var(--domain-nav);
+  border-radius: 6px;
+  background: var(--domain-nav-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+  box-sizing: border-box;
+}
+
+.stepper-rail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.stepper-rail.is-lessons {
+  padding-top: 9px;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.stepper-rail-label {
+  flex: 0 0 auto;
+  min-width: 82px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  text-align: right;
+  padding-right: 8px;
+  border-right: 1px solid rgba(56, 189, 248, 0.26);
+}
+
+.dark-control-room .stepper-rail .chapter-pills,
+.dark-control-room .stepper-rail .lesson-steps-row {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* --- Floating Guided Callout Banner (Learning Accent) --- */
+.guided-banner {
+  border-color: rgba(129, 140, 248, 0.48);
+  border-left: 4px solid var(--domain-learning);
+  background: rgba(10, 14, 28, 0.96);
+  padding: 9px 12px;
+  gap: var(--space-2);
+}
+
+.guided-banner .gb-top-row {
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(129, 140, 248, 0.22);
+}
+
+.guided-banner.is-mastered .gb-top-row {
+  border-bottom-color: rgba(16, 185, 129, 0.26);
+}
+
+@media (max-width: 900px) {
+  .top-bar-divider,
+  .nav-cluster-label,
+  .dock-domain-pill,
+  .dock-zone-divider {
+    display: none;
+  }
+
+  .stepper-rail {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .stepper-rail-label {
+    min-width: 0;
+    text-align: left;
+    padding-right: 0;
+    border-right: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .top-nav-cluster {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+}
+
 
 
 

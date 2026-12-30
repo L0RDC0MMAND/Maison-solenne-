@@ -260,62 +260,90 @@ export function ComponentInspector({
         {/* === EMPTY STATE === */}
         {!selectedStation && !selectedLine && (
           <div className="inspector-empty">
-            <p className="inspector-empty-title">No component selected</p>
-            <p className="inspector-empty-sub">
-              Click any substation, GenCo, injection pad, or transmission corridor on the map to
-              inspect its detailed asset specs, 3D equipment, and topology — works with or without
-              live telemetry.
-            </p>
-
-            <div className="inspector-section">
-              <div className="section-label">Quick inspect · Facilities</div>
-              <div className="inspector-chip-list">
-                {FEATURED_STATIONS.map((id) => {
-                  const st = NIGERIA_GRID.substations.find((s) => s.id === id);
-                  if (!st) return null;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className="inspector-quick-btn"
-                      onClick={() => onSelectStationById(id, true)}
-                    >
-                      <span className="mono kv-pill" data-kv={st.voltageKv}>
-                        {st.voltageKv}kV
-                      </span>
-                      <span className="quick-name">{st.name}</span>
-                      <span className="mono quick-code">{st.code}</span>
-                    </button>
-                  );
-                })}
+            <section className="domain-section is-learning" aria-label="Asset inspection guide">
+              <div className="domain-section-head">
+                <div className="domain-head-left">
+                  <span className="domain-tag is-learning">Guide</span>
+                  <span className="domain-section-title">Asset Inspection</span>
+                </div>
               </div>
-            </div>
+              <div className="domain-section-body">
+                <p className="inspector-empty-title" style={{ marginTop: 0 }}>
+                  No component selected
+                </p>
+                <p className="inspector-empty-sub">
+                  Click any substation, GenCo, injection pad, or transmission corridor on the map to
+                  inspect its detailed asset specs, 3D equipment, and topology — works with or without
+                  live telemetry.
+                </p>
+              </div>
+            </section>
 
-            {FEATURED_LINES.length > 0 && (
-              <div className="inspector-section">
-                <div className="section-label">Quick inspect · Corridors</div>
+            <section className="domain-section is-nav" aria-label="Quick inspect facilities">
+              <div className="domain-section-head">
+                <div className="domain-head-left">
+                  <span className="domain-tag is-nav">Navigation</span>
+                  <span className="domain-section-title">Quick Inspect · Facilities</span>
+                </div>
+                <span className="mono domain-meta-pill">{FEATURED_STATIONS.length}</span>
+              </div>
+              <div className="domain-section-body">
                 <div className="inspector-chip-list">
-                  {FEATURED_LINES.map((id) => {
-                    const line = NIGERIA_GRID.powerLines.find((l) => l.id === id);
-                    if (!line) return null;
+                  {FEATURED_STATIONS.map((id) => {
+                    const st = NIGERIA_GRID.substations.find((s) => s.id === id);
+                    if (!st) return null;
                     return (
                       <button
                         key={id}
                         type="button"
                         className="inspector-quick-btn"
-                        onClick={() => onSelectLineById(id)}
+                        onClick={() => onSelectStationById(id, true)}
                       >
-                        <span className="mono kv-pill" data-kv={line.voltageKv}>
-                          {line.voltageKv}kV
+                        <span className="mono kv-pill" data-kv={st.voltageKv}>
+                          {st.voltageKv}kV
                         </span>
-                        <span className="quick-name">
-                          {line.fromName} → {line.toName}
-                        </span>
+                        <span className="quick-name">{st.name}</span>
+                        <span className="mono quick-code">{st.code}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
+            </section>
+
+            {FEATURED_LINES.length > 0 && (
+              <section className="domain-section is-nav" aria-label="Quick inspect corridors">
+                <div className="domain-section-head">
+                  <div className="domain-head-left">
+                    <span className="domain-tag is-nav">Navigation</span>
+                    <span className="domain-section-title">Quick Inspect · Corridors</span>
+                  </div>
+                  <span className="mono domain-meta-pill">{FEATURED_LINES.length}</span>
+                </div>
+                <div className="domain-section-body">
+                  <div className="inspector-chip-list">
+                    {FEATURED_LINES.map((id) => {
+                      const line = NIGERIA_GRID.powerLines.find((l) => l.id === id);
+                      if (!line) return null;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className="inspector-quick-btn"
+                          onClick={() => onSelectLineById(id)}
+                        >
+                          <span className="mono kv-pill" data-kv={line.voltageKv}>
+                            {line.voltageKv}kV
+                          </span>
+                          <span className="quick-name">
+                            {line.fromName} → {line.toName}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
             )}
           </div>
         )}
@@ -347,219 +375,254 @@ export function ComponentInspector({
 
           return (
             <div className="inspector-content">
-              <div className="inspector-hero">
-                <div className="inspector-badges">
+              {/* 1. Asset Identity & 3D Equipment (Learning) */}
+              <section className="domain-section is-learning" aria-label="Facility identity and 3D model">
+                <div className="domain-section-head">
+                  <div className="domain-head-left">
+                    <span className="domain-tag is-learning">Asset</span>
+                    <span className="domain-section-title">Identity &amp; 3D Model</span>
+                  </div>
                   <span className="mono kv-pill" data-kv={selectedStation.voltageKv}>
                     {selectedStation.voltageKv} kV
                   </span>
-                  <span className="inspector-tier-badge">
-                    {tierBadgeLabel(selectedStation)}
+                </div>
+                <div className="domain-section-body">
+                  <div className="inspector-hero" style={{ paddingBottom: 8 }}>
+                    <div className="inspector-badges">
+                      <span className="inspector-tier-badge">
+                        {tierBadgeLabel(selectedStation)}
+                      </span>
+                      <span className={`status-tag status-${stationLive?.status ?? selectedStation.status}`}>
+                        {statusText}
+                      </span>
+                    </div>
+                    <h2 className="inspector-name">{selectedStation.name}</h2>
+                    <p className="inspector-sub">
+                      <span className="mono">{selectedStation.code}</span> · {selectedStation.state} ·{' '}
+                      {selectedStation.operator}
+                    </p>
+                  </div>
+
+                  {/* Interactive 3D Miniature Asset Viewer (works with or without live telemetry) */}
+                  <Facility3DViewer
+                    key={selectedStation.id}
+                    station={selectedStation}
+                    live={stationLive}
+                  />
+                </div>
+              </section>
+
+              {/* 2. Telemetry & Technical Metrics */}
+              <section className="domain-section is-telemetry" aria-label="Facility telemetry and electrical metrics">
+                <div className="domain-section-head">
+                  <div className="domain-head-left">
+                    <span className="domain-tag is-telemetry">Telemetry</span>
+                    <span className="domain-section-title">Electrical &amp; GIS Metrics</span>
+                  </div>
+                  <span className={`inspector-mode-pill mono ${showLiveBadge ? 'is-live' : 'is-static'}`}>
+                    {showLiveBadge ? 'LIVE' : hasStationData ? 'BASELINE' : 'STATIC'}
                   </span>
-                  <span className={`status-tag status-${stationLive?.status ?? selectedStation.status}`}>
-                    {statusText}
-                  </span>
                 </div>
-                <h2 className="inspector-name">{selectedStation.name}</h2>
-                <p className="inspector-sub">
-                  <span className="mono">{selectedStation.code}</span> · {selectedStation.state} ·{' '}
-                  {selectedStation.operator}
-                </p>
-              </div>
+                <div className="domain-section-body">
+                  {/* Compact SCADA RTU & Telemetry Source Row */}
+                  <div className="inspector-rtu-row">
+                    <div>
+                      <span className="kpi-label">Data Source</span>
+                      <strong className="mono" style={{ color: hasStationData ? '#6ee7b7' : '#7dd3fc' }}>
+                        {showLiveBadge ? 'Live Feed' : hasStationData ? 'Baseline Snapshot' : 'Static GIS Specs'}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="kpi-label">SCADA RTU</span>
+                      <strong className="mono">
+                        {selectedStation.asdu ||
+                          `RTU-${selectedStation.code.split('-')[0]}-${selectedStation.voltageKv}`}
+                      </strong>
+                    </div>
+                  </div>
 
-              {/* Interactive 3D Miniature Asset Viewer (works with or without live telemetry) */}
-              <Facility3DViewer
-                key={selectedStation.id}
-                station={selectedStation}
-                live={stationLive}
-              />
+                  {/* Load Capacity Gauge (only shows active load bar when telemetry exists) */}
+                  {stationLive && loadPct != null && (
+                    <div className="load-gauge-card">
+                      <div className="load-gauge-head">
+                        <span>Load Capacity</span>
+                        <span className="mono" style={{ color, fontWeight: 700 }}>
+                          {stationLive.loadMw.toFixed(1)} MW ({loadPct}%)
+                        </span>
+                      </div>
+                      <div className="threshold-bar-track">
+                        <div
+                          className="threshold-bar-fill"
+                          style={{
+                            width: `${Math.min(100, Math.max(3, loadPct))}%`,
+                            backgroundColor: color,
+                          }}
+                        />
+                        <span
+                          className="threshold-tick is-elevated"
+                          style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
+                        />
+                        <span
+                          className="threshold-tick is-alert"
+                          style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
+                        />
+                      </div>
+                      <div className="threshold-scale-labels mono">
+                        <span>0%</span>
+                        <span className="lbl-elev">75% Warn</span>
+                        <span className="lbl-alert">85% Alert</span>
+                        <span>100%</span>
+                      </div>
+                    </div>
+                  )}
 
-              {/* Compact SCADA RTU & Telemetry Source Row */}
-              <div className="inspector-rtu-row">
-                <div>
-                  <span className="kpi-label">Data Source</span>
-                  <strong className="mono" style={{ color: hasStationData ? '#6ee7b7' : '#7dd3fc' }}>
-                    {showLiveBadge ? 'Live Feed' : hasStationData ? 'Baseline Snapshot' : 'Static GIS Specs'}
-                  </strong>
+                  {/* Tailored Facility Metrics Grid (GenCo / Transmission / Injection) */}
+                  <div className="inspector-spec-grid">
+                    {metricCards.map((card) => (
+                      <div key={card.label} className="panel-kpi-card">
+                        <span className="kpi-label">{card.label}</span>
+                        <span className="kpi-value mono">{card.value}</span>
+                        <span className="kpi-sub">{card.sub}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Geolocation Details */}
+                  <div className="subsection-divider">
+                    <div className="section-label" style={{ marginBottom: 6 }}>
+                      Location &amp; Classification
+                    </div>
+                    <dl className="inspector-dl">
+                      <div>
+                        <dt>WGS84 Coords</dt>
+                        <dd className="mono">{formatCoordPair(selectedStation.coordinates)}</dd>
+                      </div>
+                      <div>
+                        <dt>State / Region</dt>
+                        <dd>{selectedStation.state}</dd>
+                      </div>
+                      <div>
+                        <dt>Operator</dt>
+                        <dd>{selectedStation.operator}</dd>
+                      </div>
+                      <div>
+                        <dt>Sub-Type</dt>
+                        <dd className="mono">{selectedStation.subType || selectedStation.category}</dd>
+                      </div>
+                    </dl>
+                  </div>
                 </div>
-                <div>
-                  <span className="kpi-label">SCADA RTU</span>
-                  <strong className="mono">
-                    {selectedStation.asdu ||
-                      `RTU-${selectedStation.code.split('-')[0]}-${selectedStation.voltageKv}`}
-                  </strong>
-                </div>
-              </div>
+              </section>
 
-              {/* Load Capacity Gauge (only shows active load bar when telemetry exists) */}
-              {stationLive && loadPct != null && (
-                <div className="load-gauge-card">
-                  <div className="load-gauge-head">
-                    <span>Load Capacity</span>
-                    <span className="mono" style={{ color, fontWeight: 700 }}>
-                      {stationLive.loadMw.toFixed(1)} MW ({loadPct}%)
+              {/* 3. Connected Topology & Actions (Navigation) */}
+              <section className="domain-section is-nav" aria-label="Connected topology navigation">
+                <div className="domain-section-head">
+                  <div className="domain-head-left">
+                    <span className="domain-tag is-nav">Navigation</span>
+                    <span className="domain-section-title">
+                      Topology ({connectedLineIds.length} lines)
                     </span>
                   </div>
-                  <div className="threshold-bar-track">
-                    <div
-                      className="threshold-bar-fill"
-                      style={{
-                        width: `${Math.min(100, Math.max(3, loadPct))}%`,
-                        backgroundColor: color,
-                      }}
-                    />
-                    <span
-                      className="threshold-tick is-elevated"
-                      style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
-                    />
-                    <span
-                      className="threshold-tick is-alert"
-                      style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
-                    />
-                  </div>
-                  <div className="threshold-scale-labels mono">
-                    <span>0%</span>
-                    <span className="lbl-elev">75% Warn</span>
-                    <span className="lbl-alert">85% Alert</span>
-                    <span>100%</span>
+                </div>
+                <div className="domain-section-body">
+                  {traced && (
+                    <>
+                      {traced.upstreamNodes.length > 0 && (
+                        <div className="trace-group">
+                          <span className="trace-heading">
+                            Upstream ({traced.upstreamNodes.length})
+                          </span>
+                          <div className="comp-examples">
+                            {traced.upstreamNodes.map((n) => (
+                              <button
+                                key={n.id}
+                                type="button"
+                                className="comp-link-chip"
+                                onClick={() => onSelectStationById(n.id, true)}
+                              >
+                                ← {n.code}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {traced.downstreamNodes.length > 0 && (
+                        <div className="trace-group">
+                          <span className="trace-heading">
+                            Downstream ({traced.downstreamNodes.length})
+                          </span>
+                          <div className="comp-examples">
+                            {traced.downstreamNodes.map((n) => (
+                              <button
+                                key={n.id}
+                                type="button"
+                                className="comp-link-chip"
+                                onClick={() => onSelectStationById(n.id, true)}
+                              >
+                                → {n.code}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {connectedLineIds.length > 0 && (
+                        <div className="inspector-line-list" style={{ marginTop: 2 }}>
+                          {connectedLineIds.slice(0, 6).map((lid) => {
+                            const ln = NIGERIA_GRID.powerLines.find((l) => l.id === lid);
+                            const lLive = telemetry?.lines[lid];
+                            if (!ln) return null;
+                            const lp = lLive?.loadingPct ?? ln.loadingPct;
+                            return (
+                              <button
+                                key={lid}
+                                type="button"
+                                className="inspector-line-row"
+                                onClick={() => onSelectLineById(lid)}
+                              >
+                                <span className="line-row-name">
+                                  {ln.fromName} → {ln.toName}
+                                </span>
+                                <span
+                                  className="mono line-row-load"
+                                  style={{ color: lp != null ? statusColor(lp) : '#7dd3fc' }}
+                                >
+                                  {ln.voltageKv}kV{lp != null ? ` · ${lp}%` : ''}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  <div className="inspector-actions subsection-divider">
+                    <button
+                      type="button"
+                      className="chip-btn is-active"
+                      onClick={() => onZoomStation(selectedStation)}
+                    >
+                      Fly To
+                    </button>
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      onClick={onOpenCircuitTab}
+                    >
+                      Schema
+                    </button>
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      onClick={onClearSelection}
+                    >
+                      Clear
+                    </button>
                   </div>
                 </div>
-              )}
-
-              {/* Tailored Facility Metrics Grid (GenCo / Transmission / Injection) */}
-              <div className="inspector-spec-grid">
-                {metricCards.map((card) => (
-                  <div key={card.label} className="panel-kpi-card">
-                    <span className="kpi-label">{card.label}</span>
-                    <span className="kpi-value mono">{card.value}</span>
-                    <span className="kpi-sub">{card.sub}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Geolocation Details */}
-              <div className="inspector-section">
-                <div className="section-label">Location &amp; Classification</div>
-                <dl className="inspector-dl">
-                  <div>
-                    <dt>WGS84 Coords</dt>
-                    <dd className="mono">{formatCoordPair(selectedStation.coordinates)}</dd>
-                  </div>
-                  <div>
-                    <dt>State / Region</dt>
-                    <dd>{selectedStation.state}</dd>
-                  </div>
-                  <div>
-                    <dt>Operator</dt>
-                    <dd>{selectedStation.operator}</dd>
-                  </div>
-                  <div>
-                    <dt>Sub-Type</dt>
-                    <dd className="mono">{selectedStation.subType || selectedStation.category}</dd>
-                  </div>
-                </dl>
-              </div>
-
-              {/* Connected Upstream / Downstream Topology */}
-              {traced && (
-                <div className="inspector-section">
-                  <div className="section-label">
-                    Connected Topology ({connectedLineIds.length} lines)
-                  </div>
-
-                  {traced.upstreamNodes.length > 0 && (
-                    <div className="trace-group">
-                      <span className="trace-heading">
-                        Upstream ({traced.upstreamNodes.length})
-                      </span>
-                      <div className="comp-examples">
-                        {traced.upstreamNodes.map((n) => (
-                          <button
-                            key={n.id}
-                            type="button"
-                            className="comp-link-chip"
-                            onClick={() => onSelectStationById(n.id, true)}
-                          >
-                            ← {n.code}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {traced.downstreamNodes.length > 0 && (
-                    <div className="trace-group" style={{ marginTop: 8 }}>
-                      <span className="trace-heading">
-                        Downstream ({traced.downstreamNodes.length})
-                      </span>
-                      <div className="comp-examples">
-                        {traced.downstreamNodes.map((n) => (
-                          <button
-                            key={n.id}
-                            type="button"
-                            className="comp-link-chip"
-                            onClick={() => onSelectStationById(n.id, true)}
-                          >
-                            → {n.code}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {connectedLineIds.length > 0 && (
-                    <div className="inspector-line-list">
-                      {connectedLineIds.slice(0, 6).map((lid) => {
-                        const ln = NIGERIA_GRID.powerLines.find((l) => l.id === lid);
-                        const lLive = telemetry?.lines[lid];
-                        if (!ln) return null;
-                        const lp = lLive?.loadingPct ?? ln.loadingPct;
-                        return (
-                          <button
-                            key={lid}
-                            type="button"
-                            className="inspector-line-row"
-                            onClick={() => onSelectLineById(lid)}
-                          >
-                            <span className="line-row-name">
-                              {ln.fromName} → {ln.toName}
-                            </span>
-                            <span
-                              className="mono line-row-load"
-                              style={{ color: lp != null ? statusColor(lp) : '#7dd3fc' }}
-                            >
-                              {ln.voltageKv}kV{lp != null ? ` · ${lp}%` : ''}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="inspector-actions">
-                <button
-                  type="button"
-                  className="chip-btn is-active"
-                  onClick={() => onZoomStation(selectedStation)}
-                >
-                  Fly To
-                </button>
-                <button
-                  type="button"
-                  className="chip-btn"
-                  onClick={onOpenCircuitTab}
-                >
-                  Schema
-                </button>
-                <button
-                  type="button"
-                  className="chip-btn"
-                  onClick={onClearSelection}
-                >
-                  Clear
-                </button>
-              </div>
+              </section>
             </div>
           );
         })()}
@@ -585,182 +648,214 @@ export function ComponentInspector({
 
           return (
             <div className="inspector-content">
-              <div className="inspector-hero">
-                <div className="inspector-badges">
+              {/* 1. Corridor Overview (Asset / Learning) */}
+              <section className="domain-section is-learning" aria-label="Corridor identity">
+                <div className="domain-section-head">
+                  <div className="domain-head-left">
+                    <span className="domain-tag is-learning">Asset</span>
+                    <span className="domain-section-title">Corridor Identity</span>
+                  </div>
                   <span className="mono kv-pill" data-kv={selectedLine.voltageKv}>
                     {selectedLine.voltageKv} kV
                   </span>
-                  <span className="inspector-tier-badge">
-                    {selectedLine.circuits > 1 ? 'DOUBLE CIRCUIT' : 'SINGLE CIRCUIT'}
-                  </span>
-                  <span className={`status-tag status-${status}`}>
-                    {loadingPct != null
-                      ? lvl === 'alert'
-                        ? 'ALERT ≥85%'
-                        : lvl === 'elevated'
-                          ? 'ELEVATED'
-                          : 'NORMAL'
-                      : status.toUpperCase()}
-                  </span>
                 </div>
-                <h2 className="inspector-name">{selectedLine.name}</h2>
-                <p className="inspector-sub">
-                  <span className="mono">{selectedLine.scadaTag || selectedLine.id}</span> ·{' '}
-                  {selectedLine.fromName} → {selectedLine.toName}
-                </p>
-              </div>
+                <div className="domain-section-body">
+                  <div className="inspector-hero" style={{ paddingBottom: 0, borderBottom: 'none' }}>
+                    <div className="inspector-badges">
+                      <span className="inspector-tier-badge">
+                        {selectedLine.circuits > 1 ? 'DOUBLE CIRCUIT' : 'SINGLE CIRCUIT'}
+                      </span>
+                      <span className={`status-tag status-${status}`}>
+                        {loadingPct != null
+                          ? lvl === 'alert'
+                            ? 'ALERT ≥85%'
+                            : lvl === 'elevated'
+                              ? 'ELEVATED'
+                              : 'NORMAL'
+                          : status.toUpperCase()}
+                      </span>
+                    </div>
+                    <h2 className="inspector-name">{selectedLine.name}</h2>
+                    <p className="inspector-sub">
+                      <span className="mono">{selectedLine.scadaTag || selectedLine.id}</span> ·{' '}
+                      {selectedLine.fromName} → {selectedLine.toName}
+                    </p>
+                  </div>
+                </div>
+              </section>
 
-              {/* Thermal Loading Gauge (when loading data exists) */}
-              {loadingPct != null && (
-                <div className="load-gauge-card">
-                  <div className="load-gauge-head">
-                    <span>Thermal Loading</span>
-                    <span className="mono" style={{ color, fontWeight: 700 }}>
-                      {loadingPct}%{flowMw != null ? ` (${flowMw.toFixed(1)} MW)` : ''}
-                    </span>
+              {/* 2. Corridor Telemetry & Specs */}
+              <section className="domain-section is-telemetry" aria-label="Corridor loading, losses, and ratings">
+                <div className="domain-section-head">
+                  <div className="domain-head-left">
+                    <span className="domain-tag is-telemetry">Telemetry</span>
+                    <span className="domain-section-title">Loading, Losses &amp; Ratings</span>
                   </div>
-                  <div className="threshold-bar-track">
-                    <div
-                      className="threshold-bar-fill"
-                      style={{
-                        width: `${Math.min(100, Math.max(3, loadingPct))}%`,
-                        backgroundColor: color,
-                      }}
-                    />
-                    <span
-                      className="threshold-tick is-elevated"
-                      style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
-                    />
-                    <span
-                      className="threshold-tick is-alert"
-                      style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
-                    />
-                  </div>
-                  <div className="threshold-scale-labels mono">
-                    <span>0%</span>
-                    <span className="lbl-elev">75% Warn</span>
-                    <span className="lbl-alert">85% Alert</span>
-                    <span>100%</span>
-                  </div>
+                  <span className={`inspector-mode-pill mono ${showLiveBadge ? 'is-live' : 'is-static'}`}>
+                    {showLiveBadge ? 'LIVE' : lineLive ? 'BASELINE' : 'STATIC'}
+                  </span>
                 </div>
-              )}
+                <div className="domain-section-body">
+                  {/* Thermal Loading Gauge (when loading data exists) */}
+                  {loadingPct != null && (
+                    <div className="load-gauge-card">
+                      <div className="load-gauge-head">
+                        <span>Thermal Loading</span>
+                        <span className="mono" style={{ color, fontWeight: 700 }}>
+                          {loadingPct}%{flowMw != null ? ` (${flowMw.toFixed(1)} MW)` : ''}
+                        </span>
+                      </div>
+                      <div className="threshold-bar-track">
+                        <div
+                          className="threshold-bar-fill"
+                          style={{
+                            width: `${Math.min(100, Math.max(3, loadingPct))}%`,
+                            backgroundColor: color,
+                          }}
+                        />
+                        <span
+                          className="threshold-tick is-elevated"
+                          style={{ left: `${THRESHOLD_ELEVATED_PCT}%` }}
+                        />
+                        <span
+                          className="threshold-tick is-alert"
+                          style={{ left: `${THRESHOLD_ALERT_PCT}%` }}
+                        />
+                      </div>
+                      <div className="threshold-scale-labels mono">
+                        <span>0%</span>
+                        <span className="lbl-elev">75% Warn</span>
+                        <span className="lbl-alert">85% Alert</span>
+                        <span>100%</span>
+                      </div>
+                    </div>
+                  )}
 
-              {/* Delivery vs. Loss Split Bar (when flow & loss exist) */}
-              {effPct != null && deliveredMw != null && lossesMw != null && (
-                <div className="efficiency-block" style={{ marginTop: 0 }}>
-                  <div className="load-gauge-head">
-                    <span>Delivery vs. I²R Loss</span>
-                    <span className="mono" style={{ color: '#6ee7b7', fontWeight: 600 }}>
-                      {effPct.toFixed(1)}% eff.
-                    </span>
-                  </div>
-                  <div className="split-bar-track">
-                    <div className="split-bar-delivered" style={{ width: `${effPct}%` }} />
-                    <div
-                      className="split-bar-loss"
-                      style={{ width: `${Math.max(lossShare > 0 ? 2 : 0, lossShare)}%` }}
-                    />
-                  </div>
-                  <div className="split-bar-legend mono">
-                    <span>
-                      <i className="legend-dot is-del" /> {deliveredMw.toFixed(1)} MW delivered
-                    </span>
-                    <span>
-                      <i className="legend-dot is-loss" /> {lossesMw.toFixed(2)} MW loss
-                    </span>
-                  </div>
-                </div>
-              )}
+                  {/* Delivery vs. Loss Split Bar (when flow & loss exist) */}
+                  {effPct != null && deliveredMw != null && lossesMw != null && (
+                    <div className="efficiency-block" style={{ marginTop: 0 }}>
+                      <div className="load-gauge-head">
+                        <span>Delivery vs. I²R Loss</span>
+                        <span className="mono" style={{ color: '#6ee7b7', fontWeight: 600 }}>
+                          {effPct.toFixed(1)}% eff.
+                        </span>
+                      </div>
+                      <div className="split-bar-track">
+                        <div className="split-bar-delivered" style={{ width: `${effPct}%` }} />
+                        <div
+                          className="split-bar-loss"
+                          style={{ width: `${Math.max(lossShare > 0 ? 2 : 0, lossShare)}%` }}
+                        />
+                      </div>
+                      <div className="split-bar-legend mono">
+                        <span>
+                          <i className="legend-dot is-del" /> {deliveredMw.toFixed(1)} MW delivered
+                        </span>
+                        <span>
+                          <i className="legend-dot is-loss" /> {lossesMw.toFixed(2)} MW loss
+                        </span>
+                      </div>
+                    </div>
+                  )}
 
-              {/* Corridor Electrical & Physical Specs */}
-              <div className="inspector-spec-grid">
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Power Flow</span>
-                  <span className="kpi-value mono">
-                    {flowMw != null ? `${flowMw.toFixed(1)} MW` : '—'}
-                  </span>
-                  <span className="kpi-sub">
-                    {lineLive
-                      ? lineLive.direction > 0
-                        ? 'Forward →'
-                        : 'Reverse ←'
-                      : 'Static corridor spec'}
-                  </span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Line Current</span>
-                  <span className="kpi-value mono">
-                    {currentA != null ? `${currentA.toLocaleString()} A` : '—'}
-                  </span>
-                  <span className="kpi-sub">Estimated RMS</span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Rated Capacity</span>
-                  <span className="kpi-value mono">{ratingMw.toLocaleString()} MW</span>
-                  <span className="kpi-sub">Thermal limit</span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Corridor Length</span>
-                  <span className="kpi-value mono">
-                    {selectedLine.lengthKm != null ? `${selectedLine.lengthKm} km` : '—'}
-                  </span>
-                  <span className="kpi-sub">
-                    {selectedLine.circuits} circuit{selectedLine.circuits > 1 ? 's' : ''}
-                  </span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Conductor</span>
-                  <span className="kpi-value mono">{selectedLine.conductor || 'ACSR'}</span>
-                  <span className="kpi-sub">Overhead span</span>
-                </div>
-                <div className="panel-kpi-card">
-                  <span className="kpi-label">Operator</span>
-                  <span className="kpi-value mono">{selectedLine.operator || 'TCN'}</span>
-                  <span className="kpi-sub">Corridor owner</span>
-                </div>
-              </div>
-
-              {/* Clickable Endpoint Substations */}
-              {edge && (
-                <div className="inspector-section">
-                  <div className="section-label">Connected Substations</div>
-                  <div className="inspector-chip-list">
-                    {[edge.fromNodeId, edge.toNodeId].map((nid, idx) => {
-                      const st = NIGERIA_GRID.substations.find((s) => s.id === nid);
-                      if (!st) return null;
-                      return (
-                        <button
-                          key={`${nid}-${idx}`}
-                          type="button"
-                          className="inspector-quick-btn"
-                          onClick={() => onSelectStationById(nid, true)}
-                        >
-                          <span className="mono quick-dir">{idx === 0 ? 'FROM' : 'TO'}</span>
-                          <span className="quick-name">{st.name}</span>
-                          <span className="mono quick-code">{st.code}</span>
-                        </button>
-                      );
-                    })}
+                  {/* Corridor Electrical & Physical Specs */}
+                  <div className="inspector-spec-grid">
+                    <div className="panel-kpi-card">
+                      <span className="kpi-label">Power Flow</span>
+                      <span className="kpi-value mono">
+                        {flowMw != null ? `${flowMw.toFixed(1)} MW` : '—'}
+                      </span>
+                      <span className="kpi-sub">
+                        {lineLive
+                          ? lineLive.direction > 0
+                            ? 'Forward →'
+                            : 'Reverse ←'
+                          : 'Static corridor spec'}
+                      </span>
+                    </div>
+                    <div className="panel-kpi-card">
+                      <span className="kpi-label">Line Current</span>
+                      <span className="kpi-value mono">
+                        {currentA != null ? `${currentA.toLocaleString()} A` : '—'}
+                      </span>
+                      <span className="kpi-sub">Estimated RMS</span>
+                    </div>
+                    <div className="panel-kpi-card">
+                      <span className="kpi-label">Rated Capacity</span>
+                      <span className="kpi-value mono">{ratingMw.toLocaleString()} MW</span>
+                      <span className="kpi-sub">Thermal limit</span>
+                    </div>
+                    <div className="panel-kpi-card">
+                      <span className="kpi-label">Corridor Length</span>
+                      <span className="kpi-value mono">
+                        {selectedLine.lengthKm != null ? `${selectedLine.lengthKm} km` : '—'}
+                      </span>
+                      <span className="kpi-sub">
+                        {selectedLine.circuits} circuit{selectedLine.circuits > 1 ? 's' : ''}
+                      </span>
+                    </div>
+                    <div className="panel-kpi-card">
+                      <span className="kpi-label">Conductor</span>
+                      <span className="kpi-value mono">{selectedLine.conductor || 'ACSR'}</span>
+                      <span className="kpi-sub">Overhead span</span>
+                    </div>
+                    <div className="panel-kpi-card">
+                      <span className="kpi-label">Operator</span>
+                      <span className="kpi-value mono">{selectedLine.operator || 'TCN'}</span>
+                      <span className="kpi-sub">Corridor owner</span>
+                    </div>
                   </div>
                 </div>
-              )}
+              </section>
 
-              <div className="inspector-actions">
-                <button
-                  type="button"
-                  className="chip-btn is-active"
-                  onClick={onOpenMathsTab}
-                >
-                  Open Maths
-                </button>
-                <button
-                  type="button"
-                  className="chip-btn"
-                  onClick={onClearSelection}
-                >
-                  Clear
-                </button>
-              </div>
+              {/* 3. Connected Endpoints & Actions (Navigation) */}
+              <section className="domain-section is-nav" aria-label="Endpoint substation navigation">
+                <div className="domain-section-head">
+                  <div className="domain-head-left">
+                    <span className="domain-tag is-nav">Navigation</span>
+                    <span className="domain-section-title">Endpoint Substations</span>
+                  </div>
+                </div>
+                <div className="domain-section-body">
+                  {edge && (
+                    <div className="inspector-chip-list">
+                      {[edge.fromNodeId, edge.toNodeId].map((nid, idx) => {
+                        const st = NIGERIA_GRID.substations.find((s) => s.id === nid);
+                        if (!st) return null;
+                        return (
+                          <button
+                            key={`${nid}-${idx}`}
+                            type="button"
+                            className="inspector-quick-btn"
+                            onClick={() => onSelectStationById(nid, true)}
+                          >
+                            <span className="mono quick-dir">{idx === 0 ? 'FROM' : 'TO'}</span>
+                            <span className="quick-name">{st.name}</span>
+                            <span className="mono quick-code">{st.code}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="inspector-actions subsection-divider">
+                    <button
+                      type="button"
+                      className="chip-btn is-active"
+                      onClick={onOpenMathsTab}
+                    >
+                      Open Maths
+                    </button>
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      onClick={onClearSelection}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              </section>
             </div>
           );
         })()}
