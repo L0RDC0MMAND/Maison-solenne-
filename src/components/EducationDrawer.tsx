@@ -25,6 +25,13 @@ import {
   LinePhysicsGaugeChart,
   TierArchitectureChart,
 } from './PanelCharts';
+import {
+  computeApparentMva,
+  computeReactiveMvar,
+  describeLoadNarrative,
+  estimateHomesPowered,
+  type DetailMode,
+} from '../data/detailMode';
 import type { AnnotationMode } from './SubstationModel';
 
 export type DrawerTab = 'overview' | 'components' | 'circuit' | 'maths';
@@ -32,6 +39,8 @@ export type DrawerTab = 'overview' | 'components' | 'circuit' | 'maths';
 export interface EducationDrawerProps {
   lesson: GridLesson;
   telemetry: GridTelemetrySnapshot;
+  detailMode: DetailMode;
+  onDetailModeChange: (mode: DetailMode) => void;
   isPlaying: boolean;
   simSpeed: number;
   scenario: TelemetryScenario;
@@ -150,6 +159,8 @@ const COMPONENT_CATALOG: Array<{
 export function EducationDrawer({
   lesson,
   telemetry,
+  detailMode,
+  onDetailModeChange,
   isPlaying,
   simSpeed,
   scenario,
@@ -288,12 +299,39 @@ export function EducationDrawer({
       </nav>
 
       <div className="edu-body">
+        {/* Synced Detail Mode Banner inside Drawer */}
+        <div
+          className={`drawer-mode-banner ${detailMode === 'technical' ? 'is-technical' : 'is-beginner'}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span>
+            <strong>{detailMode === 'technical' ? 'Technical Mode' : 'Beginner Mode'}</strong>
+            {' · '}
+            {detailMode === 'technical'
+              ? 'Unfiltered engineering telemetry'
+              : 'Simple narrative metrics'}
+          </span>
+          <button
+            id="drawer-switch-mode-btn"
+            type="button"
+            className="drawer-mode-switch-btn mono"
+            onClick={() =>
+              onDetailModeChange(detailMode === 'technical' ? 'beginner' : 'technical')
+            }
+          >
+            Switch to {detailMode === 'technical' ? 'Beginner' : 'Technical'}
+          </button>
+        </div>
+
         {/* === SELECTED LINE BANNER (substations display in anchored 3D pop-up) === */}
         {selectedLine && (
           <div className="selected-card domain-section is-telemetry">
             <div className="domain-section-head">
               <div className="domain-head-left">
-                <span className="domain-tag is-telemetry">Telemetry</span>
+                <span className="domain-tag is-telemetry">
+                  {detailMode === 'technical' ? 'Telemetry' : 'Summary'}
+                </span>
                 <span className="domain-section-title">Selected Corridor</span>
               </div>
               <button
@@ -312,7 +350,9 @@ export function EducationDrawer({
                   <p className="selected-card-eyebrow">
                     {selectedStation
                       ? `${selectedStation.code} · ${selectedStation.voltageKv} kV · ${selectedStation.state}`
-                      : `${selectedLine?.voltageKv} kV LINE · ${selectedLine?.scadaTag || selectedLine?.id}`}
+                      : detailMode === 'technical'
+                        ? `${selectedLine?.voltageKv} kV LINE · ${selectedLine?.scadaTag || selectedLine?.id}`
+                        : `${selectedLine?.voltageKv} kV power highway`}
                   </p>
                   <h3 className="selected-card-title">
                     {selectedStation ? selectedStation.name : selectedLine?.name}
@@ -379,13 +419,20 @@ export function EducationDrawer({
                 const lvl = getAlertLevel(liveLine.loadingPct);
                 const barColor =
                   lvl === 'alert' ? '#ef4444' : lvl === 'elevated' ? '#fbbf24' : '#10b981';
+                const loadNar = describeLoadNarrative(liveLine.loadingPct);
                 return (
                   <>
                     <div className="load-gauge-card" style={{ marginBottom: 4 }}>
                       <div className="load-gauge-head">
-                        <span>Corridor Thermal Loading</span>
+                        <span>
+                          {detailMode === 'technical'
+                            ? 'Corridor Thermal Loading'
+                            : 'Cable Effort'}
+                        </span>
                         <span className="mono" style={{ color: barColor, fontWeight: 700 }}>
-                          {liveLine.loadingPct}%
+                          {detailMode === 'technical'
+                            ? `${liveLine.loadingPct}%`
+                            : `${loadNar.label} · ${liveLine.loadingPct}%`}
                         </span>
                       </div>
                       <div className="threshold-bar-track">
@@ -406,34 +453,57 @@ export function EducationDrawer({
                         />
                       </div>
                     </div>
-                    <dl className="mini-spec-grid">
-                      <div className="span-2">
-                        <dt>Corridor Path</dt>
-                        <dd>
-                          {selectedLine.fromName} → {selectedLine.toName}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Live Flow</dt>
-                        <dd className="mono">{liveLine.flowMw.toFixed(1)} MW</dd>
-                      </div>
-                      <div>
-                        <dt>Status</dt>
-                        <dd>
-                          <span className={`status-tag status-${liveLine.status}`}>
-                            {lvl === 'alert' ? 'ALERT ≥85%' : lvl === 'elevated' ? 'ELEVATED' : 'NORMAL'}
-                          </span>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Current</dt>
-                        <dd className="mono">{liveLine.currentA.toLocaleString()} A</dd>
-                      </div>
-                      <div>
-                        <dt>Line Loss</dt>
-                        <dd className="mono">{liveLine.lossesMw.toFixed(2)} MW</dd>
-                      </div>
-                    </dl>
+                    {detailMode === 'beginner' ? (
+                      <dl className="mini-spec-grid">
+                        <div className="span-2">
+                          <dt>Route</dt>
+                          <dd>
+                            {selectedLine.fromName} → {selectedLine.toName}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Homes Equivalent</dt>
+                          <dd className="mono">{estimateHomesPowered(liveLine.flowMw)}</dd>
+                        </div>
+                        <div>
+                          <dt>Heat Lost</dt>
+                          <dd className="mono">{liveLine.lossesMw.toFixed(1)} MW</dd>
+                        </div>
+                      </dl>
+                    ) : (
+                      <dl className="mini-spec-grid">
+                        <div className="span-2">
+                          <dt>SCADA Tag · Path</dt>
+                          <dd className="mono">
+                            {selectedLine.scadaTag || selectedLine.id} · {selectedLine.fromName} → {selectedLine.toName}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Active P</dt>
+                          <dd className="mono">{liveLine.flowMw.toFixed(1)} MW</dd>
+                        </div>
+                        <div>
+                          <dt>Apparent S / Q</dt>
+                          <dd className="mono">
+                            {computeApparentMva(liveLine.flowMw).toFixed(1)} MVA / {computeReactiveMvar(liveLine.flowMw).toFixed(1)} MVAr
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>RMS Current I</dt>
+                          <dd className="mono">{liveLine.currentA.toLocaleString()} A</dd>
+                        </div>
+                        <div>
+                          <dt>I²R Loss</dt>
+                          <dd className="mono">{liveLine.lossesMw.toFixed(2)} MW</dd>
+                        </div>
+                        <div className="span-2">
+                          <dt>Conductor &amp; Length</dt>
+                          <dd className="mono">
+                            {selectedLine.conductor || 'ACSR'} · {selectedLine.lengthKm ?? '—'} km · {selectedLine.circuits} cct
+                          </dd>
+                        </div>
+                      </dl>
+                    )}
                   </>
                 );
               })()}
@@ -482,6 +552,22 @@ export function EducationDrawer({
                     <p>{lesson.whyItMatters}</p>
                   </div>
                 </div>
+
+                {detailMode === 'technical' && (
+                  <div className="tech-spec-strip mono">
+                    <div>
+                      <strong>Formula:</strong> {lesson.mathFormula}
+                    </div>
+                    <div>
+                      <strong>Scenario gain:</strong>{' '}
+                      {scenario === 'stress'
+                        ? '1.32× load / -3.8% V'
+                        : scenario === 'peak'
+                          ? '1.18× load / -1.8% V'
+                          : '1.00× nominal'}
+                    </div>
+                  </div>
+                )}
 
                 <p className="takeaway-note">
                   <strong>Key idea:</strong> {lesson.keyTakeaway}
@@ -840,97 +926,99 @@ export function EducationDrawer({
                 )}
               </div>
 
-              {/* 4. Ink & Shader Settings */}
-              <div className={`ctrl-accordion ${openAccordions.has('ink') ? 'is-open' : ''}`}>
-                <button
-                  id="toggle-ink-settings-btn"
-                  type="button"
-                  className="ctrl-accordion-head"
-                  aria-expanded={openAccordions.has('ink')}
-                  onClick={() => toggleAccordion('ink')}
-                >
-                  <span className="ctrl-accordion-title">Annotations &amp; Style</span>
-                  <span className="ctrl-accordion-right">
-                    <span className="ctrl-summary-pill mono">{annotationMode}</span>
-                    <span className="ctrl-chevron" aria-hidden="true">
-                      {openAccordions.has('ink') ? '−' : '+'}
+              {/* 4. Ink & Shader Settings (Technical mode only) */}
+              {detailMode === 'technical' && (
+                <div className={`ctrl-accordion ${openAccordions.has('ink') ? 'is-open' : ''}`}>
+                  <button
+                    id="toggle-ink-settings-btn"
+                    type="button"
+                    className="ctrl-accordion-head"
+                    aria-expanded={openAccordions.has('ink')}
+                    onClick={() => toggleAccordion('ink')}
+                  >
+                    <span className="ctrl-accordion-title">Annotations &amp; Style</span>
+                    <span className="ctrl-accordion-right">
+                      <span className="ctrl-summary-pill mono">{annotationMode}</span>
+                      <span className="ctrl-chevron" aria-hidden="true">
+                        {openAccordions.has('ink') ? '−' : '+'}
+                      </span>
                     </span>
-                  </span>
-                </button>
-                {openAccordions.has('ink') && (
-                  <div className="ctrl-accordion-body">
-                    <div className="section-label">Labels</div>
-                    <div className="chip-row" style={{ marginBottom: 10 }}>
-                      {(['key', '330', 'all', 'off'] as AnnotationMode[]).map((mode) => (
+                  </button>
+                  {openAccordions.has('ink') && (
+                    <div className="ctrl-accordion-body">
+                      <div className="section-label">Labels</div>
+                      <div className="chip-row" style={{ marginBottom: 10 }}>
+                        {(['key', '330', 'all', 'off'] as AnnotationMode[]).map((mode) => (
+                          <button
+                            key={mode}
+                            id={`annot-${mode}-btn`}
+                            type="button"
+                            className={`chip-btn ${annotationMode === mode ? 'is-active' : ''}`}
+                            onClick={() => onAnnotationModeChange(mode)}
+                          >
+                            {mode}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="control-row">
+                        <label className="control-label" htmlFor="outline-thickness">
+                          <span>Outline Weight</span>
+                          <span className="control-value">{outlineThickness.toFixed(3)}</span>
+                        </label>
+                        <input
+                          id="outline-thickness"
+                          type="range"
+                          min={0}
+                          max={0.03}
+                          step={0.002}
+                          value={outlineThickness}
+                          onChange={(e) => onOutlineChange(Number(e.target.value))}
+                        />
+                      </div>
+                      <div className="control-row">
+                        <label className="control-label" htmlFor="cel-bands">
+                          <span>Cel Bands</span>
+                          <span className="control-value">{bands}</span>
+                        </label>
+                        <input
+                          id="cel-bands"
+                          type="range"
+                          min={2}
+                          max={5}
+                          step={1}
+                          value={bands}
+                          onChange={(e) => onBandsChange(Number(e.target.value))}
+                        />
+                      </div>
+                      <div className="control-row">
+                        <label className="control-label" htmlFor="light-angle">
+                          <span>Sun Angle</span>
+                          <span className="control-value">{lightAngleDeg}°</span>
+                        </label>
+                        <input
+                          id="light-angle"
+                          type="range"
+                          min={0}
+                          max={360}
+                          step={1}
+                          value={lightAngleDeg}
+                          onChange={(e) => onLightAngleChange(Number(e.target.value))}
+                        />
+                      </div>
+                      <div className="chip-row" style={{ marginTop: 8 }}>
                         <button
-                          key={mode}
-                          id={`annot-${mode}-btn`}
+                          id="toggle-hatching-btn"
                           type="button"
-                          className={`chip-btn ${annotationMode === mode ? 'is-active' : ''}`}
-                          onClick={() => onAnnotationModeChange(mode)}
+                          className={`chip-btn ${hatching ? 'is-active' : ''}`}
+                          onClick={onToggleHatching}
                         >
-                          {mode}
+                          Ink Hatching: {hatching ? 'On' : 'Off'}
                         </button>
-                      ))}
+                      </div>
                     </div>
-                    <div className="control-row">
-                      <label className="control-label" htmlFor="outline-thickness">
-                        <span>Outline Weight</span>
-                        <span className="control-value">{outlineThickness.toFixed(3)}</span>
-                      </label>
-                      <input
-                        id="outline-thickness"
-                        type="range"
-                        min={0}
-                        max={0.03}
-                        step={0.002}
-                        value={outlineThickness}
-                        onChange={(e) => onOutlineChange(Number(e.target.value))}
-                      />
-                    </div>
-                    <div className="control-row">
-                      <label className="control-label" htmlFor="cel-bands">
-                        <span>Cel Bands</span>
-                        <span className="control-value">{bands}</span>
-                      </label>
-                      <input
-                        id="cel-bands"
-                        type="range"
-                        min={2}
-                        max={5}
-                        step={1}
-                        value={bands}
-                        onChange={(e) => onBandsChange(Number(e.target.value))}
-                      />
-                    </div>
-                    <div className="control-row">
-                      <label className="control-label" htmlFor="light-angle">
-                        <span>Sun Angle</span>
-                        <span className="control-value">{lightAngleDeg}°</span>
-                      </label>
-                      <input
-                        id="light-angle"
-                        type="range"
-                        min={0}
-                        max={360}
-                        step={1}
-                        value={lightAngleDeg}
-                        onChange={(e) => onLightAngleChange(Number(e.target.value))}
-                      />
-                    </div>
-                    <div className="chip-row" style={{ marginTop: 8 }}>
-                      <button
-                        id="toggle-hatching-btn"
-                        type="button"
-                        className={`chip-btn ${hatching ? 'is-active' : ''}`}
-                        onClick={onToggleHatching}
-                      >
-                        Ink Hatching: {hatching ? 'On' : 'Off'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
               </div>
             </section>
@@ -939,6 +1027,7 @@ export function EducationDrawer({
             <GridLoadBreakdownChart
               telemetry={telemetry}
               visibleVoltages={visibleVoltages}
+              detailMode={detailMode}
             />
           </div>
         )}
@@ -1125,10 +1214,10 @@ export function EducationDrawer({
                 </p>
 
                 {/* Visual 4-tier power-flow architecture with node share bars & transition labels */}
-                <TierArchitectureChart />
+                <TierArchitectureChart detailMode={detailMode} />
 
                 {/* Proportional corridor breakdown horizontal bar chart */}
-                <EdgeDistributionBars />
+                <EdgeDistributionBars detailMode={detailMode} />
               </div>
             </section>
 
@@ -1227,13 +1316,34 @@ export function EducationDrawer({
               <div className="domain-section-head">
                 <div className="domain-head-left">
                   <span className="domain-tag is-learning">Learning</span>
-                  <span className="domain-section-title">Grid Physics Formula</span>
+                  <span className="domain-section-title">
+                    {detailMode === 'technical' ? 'Grid Physics Formula' : 'How Power Moves Efficiently'}
+                  </span>
                 </div>
               </div>
               <div className="domain-section-body">
                 <h2 className="lesson-title">{lesson.mathTitle}</h2>
-                <div className="formula-card mono">{lesson.mathFormula}</div>
-                <p className="lesson-copy">{lesson.mathExplanation}</p>
+                {detailMode === 'beginner' ? (
+                  <>
+                    <div className="plain-math-card">
+                      <strong>In Plain English</strong>
+                      Boosting voltage lets the grid carry the same electricity using much less
+                      current. Because heat wasted inside overhead cables grows with the square of
+                      current, lower current dramatically cuts lost power across Nigeria’s long
+                      corridors.
+                    </div>
+                    <p className="formula-ref-eyebrow mono">Engineering Formula Reference</p>
+                    <div className="formula-card mono">{lesson.mathFormula}</div>
+                  </>
+                ) : (
+                  <>
+                    <div className="formula-card mono">{lesson.mathFormula}</div>
+                    <p className="lesson-copy">{lesson.mathExplanation}</p>
+                    <div className="tech-spec-strip mono">
+                      3-Phase AC · cos φ = 0.92 lag · tan φ = 0.426 · Nominal f₀ = 50.00 Hz
+                    </div>
+                  </>
+                )}
               </div>
             </section>
 
@@ -1241,8 +1351,14 @@ export function EducationDrawer({
             <section className="domain-section is-telemetry" aria-label="Live telemetry calculations">
               <div className="domain-section-head">
                 <div className="domain-head-left">
-                  <span className="domain-tag is-telemetry">Telemetry</span>
-                  <span className="domain-section-title">Live Corridor &amp; Balance</span>
+                  <span className="domain-tag is-telemetry">
+                    {detailMode === 'technical' ? 'Telemetry' : 'Summary'}
+                  </span>
+                  <span className="domain-section-title">
+                    {detailMode === 'technical'
+                      ? 'Live Corridor & Balance'
+                      : 'Live Line & Power Balance'}
+                  </span>
                 </div>
                 <span className="mono chart-meta-note">
                   {(
@@ -1261,33 +1377,60 @@ export function EducationDrawer({
                     ratingMw={mathRating}
                     gridFrequencyHz={telemetry.frequencyHz}
                     isSelected={Boolean(selectedLine)}
+                    detailMode={detailMode}
                   />
                 )}
 
                 <div className="subsection-divider">
                   <div className="chart-header-row">
                     <span className="section-label" style={{ margin: 0 }}>
-                      National Power Balance (Live)
+                      {detailMode === 'technical'
+                        ? 'National Power Balance (MW / MVA)'
+                        : 'National Supply vs. Heat Loss'}
                     </span>
                   </div>
                   <div className="balance-equation-card mono">
                     <div>
-                      <span>Generated</span>
-                      <strong>{telemetry.totalGenerationMw.toLocaleString()} MW</strong>
+                      <span>{detailMode === 'technical' ? 'Gen (P)' : 'Generated'}</span>
+                      <strong>
+                        {detailMode === 'technical'
+                          ? `${telemetry.totalGenerationMw.toLocaleString()} MW`
+                          : estimateHomesPowered(telemetry.totalGenerationMw)}
+                      </strong>
                     </div>
                     <span className="balance-op">−</span>
                     <div>
-                      <span>Losses</span>
-                      <strong className="is-loss">{telemetry.totalLossesMw.toFixed(1)} MW</strong>
+                      <span>{detailMode === 'technical' ? 'I²R Loss' : 'Heat Lost'}</span>
+                      <strong className="is-loss">
+                        {detailMode === 'technical'
+                          ? `${telemetry.totalLossesMw.toFixed(1)} MW`
+                          : `${((telemetry.totalLossesMw / Math.max(1, telemetry.totalGenerationMw)) * 100).toFixed(1)}%`}
+                      </strong>
                     </div>
                     <span className="balance-op">=</span>
                     <div>
-                      <span>Net Delivered</span>
+                      <span>{detailMode === 'technical' ? 'Net Delivered' : 'Reaches Homes'}</span>
                       <strong className="is-net">
-                        {(telemetry.totalGenerationMw - telemetry.totalLossesMw).toFixed(0)} MW
+                        {detailMode === 'technical'
+                          ? `${(telemetry.totalGenerationMw - telemetry.totalLossesMw).toFixed(0)} MW`
+                          : estimateHomesPowered(
+                              telemetry.totalGenerationMw - telemetry.totalLossesMw
+                            )}
                       </strong>
                     </div>
                   </div>
+                  {detailMode === 'technical' && (
+                    <div className="tech-spec-strip mono" style={{ marginTop: 8 }}>
+                      Apparent S = {computeApparentMva(telemetry.totalGenerationMw).toFixed(0)} MVA ·
+                      Reactive Q = {computeReactiveMvar(telemetry.totalGenerationMw).toFixed(0)} MVAr ·
+                      Loss share ={' '}
+                      {(
+                        (telemetry.totalLossesMw / Math.max(1, telemetry.totalGenerationMw)) *
+                        100
+                      ).toFixed(2)}
+                      %
+                    </div>
+                  )}
                 </div>
               </div>
             </section>

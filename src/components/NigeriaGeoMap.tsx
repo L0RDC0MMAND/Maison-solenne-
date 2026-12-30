@@ -19,6 +19,17 @@ import {
 } from '../data/telemetryEngine';
 import type { AnnotationMode } from './SubstationModel';
 import {
+  computeApparentMva,
+  computeReactiveMvar,
+  describeFacilityRoleBeginner,
+  describeFrequencyNarrative,
+  describeLoadNarrative,
+  describeVoltageNarrative,
+  estimateHomesPowered,
+  friendlyTierName,
+  type DetailMode,
+} from '../data/detailMode';
+import {
   buildGeographicLinePath,
   getGeoPathLength,
   interpolateGeoPath,
@@ -38,6 +49,7 @@ export interface NigeriaGeoMapProps {
   showPulses: boolean;
   showStateLabels: boolean;
   annotationMode: AnnotationMode;
+  detailMode?: DetailMode;
   isPlaying: boolean;
   simSpeed: number;
   telemetry: GridTelemetrySnapshot;
@@ -191,6 +203,7 @@ export function NigeriaGeoMap({
   showPulses,
   showStateLabels,
   annotationMode,
+  detailMode = 'beginner',
   isPlaying,
   simSpeed,
   telemetry,
@@ -386,6 +399,7 @@ export function NigeriaGeoMap({
       const dynamicWidth = Number((baseWidth * flowMultiplier).toFixed(2));
       const casingPad = line.voltageKv >= 330 ? 3.0 : 2.0;
 
+      const currentA = live?.currentA ?? line.currentA ?? 0;
       const showCableLabel =
         isSelected ||
         line.voltageKv >= 330 ||
@@ -393,9 +407,13 @@ export function NigeriaGeoMap({
         (line.voltageKv === 132 && currentZoom >= 6.4) ||
         (line.voltageKv === 33 && currentZoom >= 7.6);
       const loadLabel = showCableLabel
-        ? line.voltageKv >= 132
-          ? `${Math.round(Math.abs(flowMw))} MW · ${loadingPct}%`
-          : `${loadingPct}%`
+        ? detailMode === 'technical'
+          ? line.voltageKv >= 132
+            ? `${Math.round(Math.abs(flowMw))} MW · ${currentA} A · ${loadingPct}%`
+            : `${Math.round(Math.abs(flowMw))} MW · ${loadingPct}%`
+          : line.voltageKv >= 132
+            ? `${describeLoadNarrative(loadingPct).label} · ${loadingPct}%`
+            : `${loadingPct}%`
         : '';
       const labelSortKey = isSelected
         ? 0
@@ -445,7 +463,7 @@ export function NigeriaGeoMap({
       132: { type: 'FeatureCollection', features: buckets[132] },
       33: { type: 'FeatureCollection', features: buckets[33] },
     };
-  }, [telemetry, selectedLine, geoPathsById, visibleVoltages, currentZoom, isLightBasemap]);
+  }, [telemetry, selectedLine, geoPathsById, visibleVoltages, currentZoom, isLightBasemap, detailMode]);
 
   // Build 3D extruded facility marker footprints + crisp 2D dot markers & live voltage overlay points
   const { facilities3DGeo, voltageOverlayGeo } = useMemo(() => {
@@ -505,6 +523,12 @@ export function NigeriaGeoMap({
             ? 5.2
             : 4.2;
 
+      const shortStationLabel = st.name.replace(
+        /\s+(Substation|Generating Station|Power Station|Hydro|Thermal|Injection).*$/i,
+        ''
+      );
+      const puStr = (busVoltageKv / st.voltageKv).toFixed(2);
+
       labelFeatures.push({
         type: 'Feature',
         properties: {
@@ -518,9 +542,9 @@ export function NigeriaGeoMap({
           labelColor: isLightBasemap ? '#0f172a' : baseColor,
           sortKey,
           labelText: showLabel
-            ? isLightBasemap
-              ? `${st.code} · ${st.voltageKv}kV\n${busVoltageKv.toFixed(1)} kV · ${loadPct}%`
-              : `${st.code}\n${busVoltageKv.toFixed(1)} kV · ${loadPct}%`
+            ? detailMode === 'technical'
+              ? `${st.code} · ${st.voltageKv}kV\n${busVoltageKv.toFixed(1)}kV (${puStr}pu) · ${loadPct}%`
+              : `${shortStationLabel}\n${describeLoadNarrative(loadPct).label} (${loadPct}%)`
             : '',
         },
         geometry: {
@@ -537,7 +561,7 @@ export function NigeriaGeoMap({
         features: labelFeatures,
       } as GeoJSON.FeatureCollection,
     };
-  }, [visibleVoltages, telemetry, selectedStation, annotationMode, currentZoom, isLightBasemap]);
+  }, [visibleVoltages, telemetry, selectedStation, annotationMode, currentZoom, isLightBasemap, detailMode]);
 
   // Initialize MapLibre topographic map once (defaults to crisp 2D OpenTopoMap view)
   useEffect(() => {
@@ -1532,12 +1556,27 @@ export function NigeriaGeoMap({
             }}
           >
             <div className="hover-tooltip-head">
-              <span className="mono">{hoveredStation.code}</span>
-              <span className="hover-tooltip-kv">{hoveredStation.voltageKv} kV</span>
+              {detailMode === 'technical' ? (
+                <>
+                  <span className="mono">
+                    {hoveredStation.code} · {hoveredStation.asdu || `RTU-${hoveredStation.voltageKv}`}
+                  </span>
+                  <span className="hover-tooltip-kv">{hoveredStation.voltageKv} kV</span>
+                </>
+              ) : (
+                <>
+                  <span>{friendlyTierName(hoveredStation.voltageKv, hoveredStation.category)}</span>
+                  <span className="hover-tooltip-kv">
+                    {describeLoadNarrative(hoveredLive?.loadPct ?? 0).label}
+                  </span>
+                </>
+              )}
             </div>
             <div className="hover-tooltip-name">{hoveredStation.name}</div>
             <div className="hover-tooltip-meta mono">
-              Load {hoveredLive?.loadPct ?? 0}% · {(hoveredLive?.busVoltageKv ?? hoveredStation.voltageKv).toFixed(1)} kV · Click to inspect
+              {detailMode === 'technical'
+                ? `P ${(hoveredLive?.loadMw ?? 0).toFixed(1)} MW (${hoveredLive?.loadPct ?? 0}%) · V ${(hoveredLive?.busVoltageKv ?? hoveredStation.voltageKv).toFixed(1)} kV (${((hoveredLive?.busVoltageKv ?? hoveredStation.voltageKv) / hoveredStation.voltageKv).toFixed(3)} p.u.)`
+                : `${hoveredLive?.loadPct ?? 0}% capacity used · Click to explore`}
             </div>
           </div>,
           document.body
@@ -1551,7 +1590,7 @@ export function NigeriaGeoMap({
           <div
             className={`node-popup is-map-popup is-portaled kv-${selectedStation.voltageKv} ${selectedLevel === 'alert' ? 'is-warning' : selectedLevel === 'elevated' ? 'is-elevated' : ''}`}
             role="dialog"
-            aria-label={`${selectedStation.name} technical specifications`}
+            aria-label={`${selectedStation.name} ${detailMode === 'technical' ? 'technical specifications' : 'overview'}`}
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
             style={{
@@ -1565,16 +1604,33 @@ export function NigeriaGeoMap({
             <div className="node-popup-head">
               <div>
                 <div className="node-popup-eyebrow">
-                  <span className="mono">{selectedStation.code}</span>
-                  <span>· {selectedStation.voltageKv} kV</span>
-                  <span className={`status-tag status-${selectedLive?.status ?? selectedStation.status}`}>
-                    {(selectedLive?.status ?? selectedStation.status).toUpperCase()}
-                  </span>
+                  {detailMode === 'technical' ? (
+                    <>
+                      <span className="mono">{selectedStation.code}</span>
+                      <span>· {selectedStation.voltageKv} kV</span>
+                      <span>· {selectedStation.asdu || `RTU-${selectedStation.code.split('-')[0]}`}</span>
+                      <span className={`status-tag status-${selectedLive?.status ?? selectedStation.status}`}>
+                        {(selectedLive?.status ?? selectedStation.status).toUpperCase()}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{friendlyTierName(selectedStation.voltageKv, selectedStation.category)}</span>
+                      <span className={`status-tag status-${selectedLive?.status ?? selectedStation.status}`}>
+                        {describeLoadNarrative(selectedLive?.loadPct ?? 0).label.toUpperCase()}
+                      </span>
+                    </>
+                  )}
                 </div>
                 <h3 className="node-popup-title">{selectedStation.name}</h3>
                 <p className="node-popup-sub">
                   {selectedStation.state} · {selectedStation.operator}
                 </p>
+                {detailMode === 'beginner' && (
+                  <p className="node-popup-narrative">
+                    {describeFacilityRoleBeginner(selectedStation)}
+                  </p>
+                )}
               </div>
               <button
                 type="button"
@@ -1588,9 +1644,11 @@ export function NigeriaGeoMap({
 
             <div className="node-popup-meter">
               <div className="meter-label-row">
-                <span>Live Load</span>
+                <span>{detailMode === 'technical' ? 'Active / Apparent Load' : 'Station Effort'}</span>
                 <span className="mono">
-                  {(selectedLive?.loadMw ?? 0).toFixed(1)} MW ({selectedLive?.loadPct ?? 0}%)
+                  {detailMode === 'technical'
+                    ? `${(selectedLive?.loadMw ?? 0).toFixed(1)} MW · ${computeApparentMva(selectedLive?.loadMw ?? 0).toFixed(1)} MVA (${selectedLive?.loadPct ?? 0}%)`
+                    : `${describeLoadNarrative(selectedLive?.loadPct ?? 0).label} (${selectedLive?.loadPct ?? 0}%) · ${estimateHomesPowered(selectedLive?.loadMw ?? 0)}`}
                 </span>
               </div>
               <div className="meter-track">
@@ -1604,39 +1662,71 @@ export function NigeriaGeoMap({
               </div>
             </div>
 
-            <dl className="node-popup-grid">
-              <div>
-                <dt>Bus Voltage</dt>
-                <dd className="mono">
-                  {(selectedLive?.busVoltageKv ?? selectedStation.voltageKv).toFixed(1)} kV
-                </dd>
-              </div>
-              <div>
-                <dt>Frequency</dt>
-                <dd className="mono">
-                  {(selectedLive?.frequencyHz ?? 50).toFixed(2)} Hz
-                </dd>
-              </div>
-              <div>
-                <dt>Installed Cap.</dt>
-                <dd className="mono">
-                  {selectedStation.installedCapacityMw != null
-                    ? `${selectedStation.installedCapacityMw} MW`
-                    : '—'}
-                </dd>
-              </div>
-              <div>
-                <dt>Equipment</dt>
-                <dd className="mono">
-                  {selectedStation.transformerCount > 0 ? `${selectedStation.transformerCount} Tx` : '—'}
-                  {selectedStation.generatorCount > 0 ? ` · ${selectedStation.generatorCount} Gen` : ''}
-                </dd>
-              </div>
-              <div className="span-2">
-                <dt>WGS84 Coordinates</dt>
-                <dd className="mono">{formatCoordPair(selectedStation.coordinates)}</dd>
-              </div>
-            </dl>
+            {detailMode === 'beginner' ? (
+              <dl className="node-popup-grid">
+                <div>
+                  <dt>State / Region</dt>
+                  <dd>{selectedStation.state}</dd>
+                </div>
+                <div>
+                  <dt>Grid Tier</dt>
+                  <dd>{friendlyTierName(selectedStation.voltageKv, selectedStation.category)}</dd>
+                </div>
+                <div>
+                  <dt>Line Pressure</dt>
+                  <dd>
+                    {describeVoltageNarrative(
+                      selectedLive?.busVoltageKv ?? selectedStation.voltageKv,
+                      selectedStation.voltageKv
+                    ).label}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Grid Heartbeat</dt>
+                  <dd>{describeFrequencyNarrative(selectedLive?.frequencyHz ?? 50).headline}</dd>
+                </div>
+              </dl>
+            ) : (
+              <dl className="node-popup-grid">
+                <div>
+                  <dt>Bus Voltage (V)</dt>
+                  <dd className="mono">
+                    {(selectedLive?.busVoltageKv ?? selectedStation.voltageKv).toFixed(2)} kV (
+                    {((selectedLive?.busVoltageKv ?? selectedStation.voltageKv) / selectedStation.voltageKv).toFixed(3)}{' '}
+                    p.u.)
+                  </dd>
+                </div>
+                <div>
+                  <dt>Sync Freq (f)</dt>
+                  <dd className="mono">
+                    {(selectedLive?.frequencyHz ?? 50).toFixed(2)} Hz (
+                    {describeFrequencyNarrative(selectedLive?.frequencyHz ?? 50).deltaMhz >= 0 ? '+' : ''}
+                    {describeFrequencyNarrative(selectedLive?.frequencyHz ?? 50).deltaMhz} mHz)
+                  </dd>
+                </div>
+                <div>
+                  <dt>Reactive Est. (Q)</dt>
+                  <dd className="mono">
+                    {computeReactiveMvar(selectedLive?.loadMw ?? 0).toFixed(1)} MVAr @ 0.92pf
+                  </dd>
+                </div>
+                <div>
+                  <dt>Nameplate / Equip</dt>
+                  <dd className="mono">
+                    {selectedStation.installedCapacityMw != null
+                      ? `${selectedStation.installedCapacityMw} MW`
+                      : `${selectedStation.transformerCount} Tx`}
+                    {selectedStation.generatorCount > 0 ? ` · ${selectedStation.generatorCount} Gen` : ''}
+                  </dd>
+                </div>
+                <div className="span-2">
+                  <dt>WGS84 &amp; Operator</dt>
+                  <dd className="mono">
+                    {formatCoordPair(selectedStation.coordinates)} · {selectedStation.operator}
+                  </dd>
+                </div>
+              </dl>
+            )}
 
             <div className="node-popup-actions">
               <button

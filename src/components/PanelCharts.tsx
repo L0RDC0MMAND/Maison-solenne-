@@ -1,3 +1,11 @@
+import {
+  computeApparentMva,
+  computeReactiveMvar,
+  describeFrequencyNarrative,
+  describeLoadNarrative,
+  estimateHomesPowered,
+  type DetailMode,
+} from '../data/detailMode';
 import { NIGERIA_GRID, type PowerLine, type VoltageKv } from '../data/nigeriaGrid';
 import { NIGERIA_GRID_SCHEMA } from '../data/gridSchema';
 import {
@@ -24,16 +32,19 @@ function tierColor(kv: VoltageKv): string {
 export interface GridLoadBreakdownChartProps {
   telemetry: GridTelemetrySnapshot;
   visibleVoltages: Record<VoltageKv, boolean>;
+  detailMode?: DetailMode;
 }
 
 /**
- * Live national load gauge, 3-KPI readout tiles, and per-voltage-tier
- * loading breakdown bars with clear labels and alert thresholds.
+ * Live national load gauge, KPI readout tiles, and per-voltage-tier
+ * loading breakdown bars adapted to Beginner or Technical detail modes.
  */
 export function GridLoadBreakdownChart({
   telemetry,
   visibleVoltages,
+  detailMode = 'beginner',
 }: GridLoadBreakdownChartProps) {
+  const isTech = detailMode === 'technical';
   const loadPct = Math.max(0, Math.min(115, telemetry.loadCapacityPct));
   const fillPct = Math.min(100, loadPct);
   const loadColor = statusColor(telemetry.loadCapacityPct);
@@ -41,6 +52,8 @@ export function GridLoadBreakdownChart({
     telemetry.totalGenerationMw > 0
       ? (telemetry.totalLossesMw / telemetry.totalGenerationMw) * 100
       : 0;
+  const freqNarrative = describeFrequencyNarrative(telemetry.frequencyHz);
+  const loadNarrative = describeLoadNarrative(telemetry.loadCapacityPct);
   const freqDelta = telemetry.frequencyHz - 50;
   const freqOk = Math.abs(freqDelta) <= 0.25;
 
@@ -63,12 +76,17 @@ export function GridLoadBreakdownChart({
     const avgLoad = lines.length > 0 ? Math.round(sumLoad / lines.length) : 0;
     return {
       kv,
-      label:
-        kv === 330
-          ? '330 kV Backbone'
+      label: isTech
+        ? kv === 330
+          ? '330 kV EHV Backbone'
           : kv === 132
-            ? '132 kV Sub-Trans'
-            : '33 kV Feeders',
+            ? '132 kV HV Sub-Trans'
+            : '33 kV MV Feeders'
+        : kv === 330
+          ? '330 kV Superhighways'
+          : kv === 132
+            ? '132 kV Regional Branches'
+            : '33 kV Local Feeders',
       count: lines.length,
       avgLoad,
       sumFlow,
@@ -79,64 +97,118 @@ export function GridLoadBreakdownChart({
   });
 
   const totalAlerts = telemetry.warningStations + telemetry.warningLines;
+  const totalElevated = telemetry.elevatedStations + telemetry.elevatedLines;
 
   return (
     <section
       className="domain-section is-telemetry chart-block"
-      aria-label="Live Grid Telemetry"
+      aria-label={isTech ? 'Unfiltered SCADA Readout' : 'Grid Health Summary'}
     >
       <div className="domain-section-head">
         <div className="domain-head-left">
-          <span className="domain-tag is-telemetry">Telemetry</span>
-          <span className="domain-section-title">Live Grid Readout</span>
+          <span className="domain-tag is-telemetry">{isTech ? 'Telemetry' : 'Summary'}</span>
+          <span className="domain-section-title">
+            {isTech ? 'Unfiltered SCADA Readout' : 'Grid Health Summary'}
+          </span>
         </div>
         <span
           className="chart-legend-pill"
           style={{ color: loadColor, borderColor: `${loadColor}55` }}
         >
-          {totalAlerts > 0
-            ? `${totalAlerts} ALERT${totalAlerts > 1 ? 'S' : ''}`
-            : telemetry.loadCapacityPct >= THRESHOLD_ALERT_PCT
-              ? 'HIGH LOAD ALERT'
-              : telemetry.loadCapacityPct >= THRESHOLD_ELEVATED_PCT
-                ? 'ELEVATED LOAD'
-                : 'NOMINAL'}
+          {isTech
+            ? totalAlerts > 0
+              ? `${totalAlerts} ALERT${totalAlerts > 1 ? 'S' : ''}`
+              : telemetry.loadCapacityPct >= THRESHOLD_ALERT_PCT
+                ? 'HIGH LOAD ALERT'
+                : telemetry.loadCapacityPct >= THRESHOLD_ELEVATED_PCT
+                  ? 'ELEVATED LOAD'
+                  : 'NOMINAL'
+            : loadNarrative.label.toUpperCase()}
         </span>
       </div>
 
       <div className="domain-section-body">
-        {/* 3-KPI Tile Strip */}
-        <div className="panel-kpi-grid">
-          <div className="panel-kpi-card">
-            <span className="kpi-label">Grid Frequency</span>
-            <span className="kpi-value mono">{telemetry.frequencyHz.toFixed(2)} Hz</span>
-            <span className={`kpi-sub ${freqOk ? 'is-ok' : 'is-warn'}`}>
-              {freqDelta >= 0 ? '+' : ''}
-              {freqDelta.toFixed(2)} vs 50 Hz
-            </span>
+        {/* Beginner: 3 Narrative KPI Tiles | Technical: 6 Unfiltered Engineering Tiles */}
+        {!isTech ? (
+          <div className="panel-kpi-grid">
+            <div className="panel-kpi-card">
+              <span className="kpi-label">Homes Powered</span>
+              <span className="kpi-value mono">
+                {estimateHomesPowered(telemetry.totalGenerationMw)}
+              </span>
+              <span className="kpi-sub">Active national supply</span>
+            </div>
+            <div className="panel-kpi-card">
+              <span className="kpi-label">Grid Heartbeat</span>
+              <span className="kpi-value mono">{freqNarrative.headline}</span>
+              <span className={`kpi-sub ${freqOk ? 'is-ok' : 'is-warn'}`}>
+                {freqNarrative.sub}
+              </span>
+            </div>
+            <div className="panel-kpi-card">
+              <span className="kpi-label">Wire Heat Loss</span>
+              <span className="kpi-value mono">{lossPct.toFixed(1)}%</span>
+              <span className="kpi-sub">Lost warming long cables</span>
+            </div>
           </div>
-          <div className="panel-kpi-card">
-            <span className="kpi-label">Active Generation</span>
-            <span className="kpi-value mono">
-              {(telemetry.totalGenerationMw / 1000).toFixed(2)} GW
-            </span>
-            <span className="kpi-sub">
-              of {(telemetry.totalCapacityMw / 1000).toFixed(1)} GW rated
-            </span>
+        ) : (
+          <div className="panel-kpi-grid is-tech-6">
+            <div className="panel-kpi-card">
+              <span className="kpi-label">Sync Freq (f)</span>
+              <span className="kpi-value mono">{telemetry.frequencyHz.toFixed(2)} Hz</span>
+              <span className={`kpi-sub ${freqOk ? 'is-ok' : 'is-warn'}`}>
+                Δf {freqNarrative.deltaMhz >= 0 ? '+' : ''}
+                {freqNarrative.deltaMhz} mHz
+              </span>
+            </div>
+            <div className="panel-kpi-card">
+              <span className="kpi-label">Active Gen (P)</span>
+              <span className="kpi-value mono">
+                {(telemetry.totalGenerationMw / 1000).toFixed(2)} GW
+              </span>
+              <span className="kpi-sub">
+                of {(telemetry.totalCapacityMw / 1000).toFixed(1)} GW inst.
+              </span>
+            </div>
+            <div className="panel-kpi-card">
+              <span className="kpi-label">Apparent / Q</span>
+              <span className="kpi-value mono">
+                {(computeApparentMva(telemetry.totalGenerationMw) / 1000).toFixed(2)} GVA
+              </span>
+              <span className="kpi-sub">
+                Q {(computeReactiveMvar(telemetry.totalGenerationMw) / 1000).toFixed(2)} GVAr
+              </span>
+            </div>
+            <div className="panel-kpi-card">
+              <span className="kpi-label">330kV Bus (V)</span>
+              <span className="kpi-value mono">{telemetry.avgBusVoltage330Kv.toFixed(1)} kV</span>
+              <span className="kpi-sub">
+                {(telemetry.avgBusVoltage330Kv / 330).toFixed(3)} p.u.
+              </span>
+            </div>
+            <div className="panel-kpi-card">
+              <span className="kpi-label">Σ I²R Losses</span>
+              <span className="kpi-value mono">{telemetry.totalLossesMw.toFixed(1)} MW</span>
+              <span className="kpi-sub">{lossPct.toFixed(2)}% thermal loss</span>
+            </div>
+            <div className="panel-kpi-card">
+              <span className="kpi-label">SCADA Alarms</span>
+              <span className="kpi-value mono" style={{ color: totalAlerts > 0 ? '#fca5a5' : '#6ee7b7' }}>
+                {totalAlerts} ALM
+              </span>
+              <span className="kpi-sub">{totalElevated} WRN (75–84%)</span>
+            </div>
           </div>
-          <div className="panel-kpi-card">
-            <span className="kpi-label">Est. Line Losses</span>
-            <span className="kpi-value mono">{telemetry.totalLossesMw.toFixed(0)} MW</span>
-            <span className="kpi-sub">{lossPct.toFixed(1)}% of output</span>
-          </div>
-        </div>
+        )}
 
         {/* National Load Capacity Bar with 75% / 85% Threshold Ticks */}
         <div className="load-gauge-card">
           <div className="load-gauge-head">
-            <span>System Load Capacity</span>
+            <span>{isTech ? 'System Thermal Capacity (ΣP / Cap)' : 'How Hard the Grid Is Working'}</span>
             <span className="mono" style={{ color: loadColor, fontWeight: 700 }}>
-              {telemetry.loadCapacityPct}%
+              {isTech
+                ? `${telemetry.loadCapacityPct}% · Σ|P| ${Math.round(telemetry.totalFlowMw).toLocaleString()} MW`
+                : `${loadNarrative.label} · ${telemetry.loadCapacityPct}%`}
             </span>
           </div>
           <div className="threshold-bar-track" role="img" aria-label={`System load at ${telemetry.loadCapacityPct} percent`}>
@@ -156,18 +228,29 @@ export function GridLoadBreakdownChart({
             />
           </div>
           <div className="threshold-scale-labels mono">
-            <span>0%</span>
-            <span className="lbl-elev">75% Warn</span>
-            <span className="lbl-alert">85% Alert</span>
-            <span>100%</span>
+            {isTech ? (
+              <>
+                <span>0%</span>
+                <span className="lbl-elev">75% Warn</span>
+                <span className="lbl-alert">85% Alert</span>
+                <span>100%</span>
+              </>
+            ) : (
+              <>
+                <span>0% Easy</span>
+                <span className="lbl-elev">75% Busy</span>
+                <span className="lbl-alert">85% Hot</span>
+                <span>100% Max</span>
+              </>
+            )}
           </div>
         </div>
 
         {/* Per-Voltage-Tier Corridor Breakdown */}
         <div className="tier-breakdown-list">
           <div className="breakdown-title-row">
-            <span>Avg. Corridor Loading by Tier</span>
-            <span className="mono">Flow / Load</span>
+            <span>{isTech ? 'Avg. Corridor Loading by Tier' : 'Power Highways by Voltage'}</span>
+            <span className="mono">{isTech ? 'MW / MVAr / %' : 'Homes / Effort'}</span>
           </div>
           {tierStats.map((t) => {
             const barColor = t.visible ? statusColor(t.avgLoad) : '#475569';
@@ -181,8 +264,20 @@ export function GridLoadBreakdownChart({
                     <span className="tier-count-tag">{t.count} lines</span>
                   </span>
                   <span className="tier-bar-val mono">
-                    {Math.round(t.sumFlow).toLocaleString()} MW ·{' '}
-                    <strong style={{ color: barColor }}>{t.avgLoad}%</strong>
+                    {isTech ? (
+                      <>
+                        {Math.round(t.sumFlow).toLocaleString()} MW ·{' '}
+                        {computeReactiveMvar(t.sumFlow).toFixed(0)} MVAr ·{' '}
+                        <strong style={{ color: barColor }}>{t.avgLoad}%</strong>
+                      </>
+                    ) : (
+                      <>
+                        {estimateHomesPowered(t.sumFlow)} ·{' '}
+                        <strong style={{ color: barColor }}>
+                          {describeLoadNarrative(t.avgLoad).label} ({t.avgLoad}%)
+                        </strong>
+                      </>
+                    )}
                   </span>
                 </div>
                 <div className="tier-bar-track">
@@ -206,12 +301,12 @@ export function GridLoadBreakdownChart({
                       <>
                         {t.alerts > 0 && (
                           <span className="mini-pill is-alert">
-                            {t.alerts} alert (≥85%)
+                            {isTech ? `${t.alerts} alert (≥85%)` : `${t.alerts} strained line${t.alerts > 1 ? 's' : ''}`}
                           </span>
                         )}
                         {t.elevated > 0 && (
                           <span className="mini-pill is-elevated">
-                            {t.elevated} elevated (75–84%)
+                            {isTech ? `${t.elevated} elevated (75–84%)` : `${t.elevated} busy line${t.elevated > 1 ? 's' : ''}`}
                           </span>
                         )}
                       </>
@@ -227,36 +322,64 @@ export function GridLoadBreakdownChart({
   );
 }
 
+export interface TierArchitectureChartProps {
+  detailMode?: DetailMode;
+}
+
 /**
- * Enhanced 4-tier architecture flow diagram with clear plain-English subtitles,
- * node share percentages, MW capacity, and inter-tier corridor counts.
+ * Enhanced 4-tier architecture flow diagram with clear subtitles adapted
+ * to Beginner or Technical detail modes.
  */
-export function TierArchitectureChart() {
+export function TierArchitectureChart({ detailMode = 'beginner' }: TierArchitectureChartProps) {
+  const isTech = detailMode === 'technical';
   const tierMeta: Record<
     string,
     { subtitle: string; accent: string; bg: string }
-  > = {
-    generation: {
-      subtitle: 'Hydro, Gas & Steam Plants',
-      accent: '#f97316',
-      bg: 'rgba(249, 115, 22, 0.12)',
-    },
-    'transmission-330': {
-      subtitle: 'Extra-High Voltage Backbone',
-      accent: '#f59e0b',
-      bg: 'rgba(245, 158, 11, 0.11)',
-    },
-    'transmission-132': {
-      subtitle: 'Regional Sub-Transmission Loops',
-      accent: '#38bdf8',
-      bg: 'rgba(56, 189, 248, 0.11)',
-    },
-    'distribution-33': {
-      subtitle: 'DisCo Urban Injection Feeders',
-      accent: '#94a3b8',
-      bg: 'rgba(148, 163, 184, 0.11)',
-    },
-  };
+  > = isTech
+    ? {
+        generation: {
+          subtitle: '11–16 kV Gen → GSU Step-Up; synchronous 50 Hz',
+          accent: '#f97316',
+          bg: 'rgba(249, 115, 22, 0.12)',
+        },
+        'transmission-330': {
+          subtitle: 'EHV ACSR Backbone · SIL ~380 MW/cct',
+          accent: '#f59e0b',
+          bg: 'rgba(245, 158, 11, 0.11)',
+        },
+        'transmission-132': {
+          subtitle: 'HV Auto-Tx Step-Down · Regional Loops',
+          accent: '#38bdf8',
+          bg: 'rgba(56, 189, 248, 0.11)',
+        },
+        'distribution-33': {
+          subtitle: 'MV 33/11 kV DisCo Primary Feeders',
+          accent: '#94a3b8',
+          bg: 'rgba(148, 163, 184, 0.11)',
+        },
+      }
+    : {
+        generation: {
+          subtitle: 'Power stations making electricity',
+          accent: '#f97316',
+          bg: 'rgba(249, 115, 22, 0.12)',
+        },
+        'transmission-330': {
+          subtitle: 'National long-distance power highways',
+          accent: '#f59e0b',
+          bg: 'rgba(245, 158, 11, 0.11)',
+        },
+        'transmission-132': {
+          subtitle: 'Regional power branches serving cities',
+          accent: '#38bdf8',
+          bg: 'rgba(56, 189, 248, 0.11)',
+        },
+        'distribution-33': {
+          subtitle: 'Local neighborhood feeders toward homes',
+          accent: '#94a3b8',
+          bg: 'rgba(148, 163, 184, 0.11)',
+        },
+      };
 
   const connectorLabels = [
     `${NIGERIA_GRID_SCHEMA.stats.edgesByTransition['gen-evacuation']} evacuation corridors`,
@@ -300,7 +423,9 @@ export function TierArchitectureChart() {
               <div className="schema-tier-metrics mono">
                 <strong>
                   {tier.installedMw > 0
-                    ? `${(tier.installedMw / 1000).toFixed(1)} GW`
+                    ? isTech
+                      ? `${(tier.installedMw / 1000).toFixed(1)} GW`
+                      : estimateHomesPowered(tier.installedMw)
                     : `${tier.nodeCount} nodes`}
                 </strong>
                 <span>
@@ -322,45 +447,60 @@ export function TierArchitectureChart() {
   );
 }
 
+export interface EdgeDistributionBarsProps {
+  detailMode?: DetailMode;
+}
+
 /**
  * Horizontal proportional bar chart explaining every edge transition type
- * with plain-English labels, exact counts, and percentage shares.
+ * with plain-English or technical transformation labels.
  */
-export function EdgeDistributionBars() {
+export function EdgeDistributionBars({ detailMode = 'beginner' }: EdgeDistributionBarsProps) {
+  const isTech = detailMode === 'technical';
   const totalEdges = Math.max(1, NIGERIA_GRID_SCHEMA.stats.totalEdges);
   const rows = [
     {
       key: 'gen-evacuation',
-      label: 'Plant → Grid Evacuation',
-      desc: 'Power leaving dams & gas stations',
+      label: isTech ? 'GSU Step-Up Evacuation' : 'Plant → Grid Evacuation',
+      desc: isTech
+        ? '11–16 kV generator bus → 330/132 kV switchyard'
+        : 'Power leaving dams & gas stations',
       count: NIGERIA_GRID_SCHEMA.stats.edgesByTransition['gen-evacuation'],
       color: '#f97316',
     },
     {
       key: 'backbone-330',
-      label: '330 kV Backbone Ties',
-      desc: 'Bulk inter-regional trunk lines',
+      label: isTech ? '330 kV EHV Inter-Bus Ties' : '330 kV Backbone Ties',
+      desc: isTech
+        ? 'Twin-bundle ACSR trunk lines w/ distance relays'
+        : 'Bulk inter-regional trunk lines',
       count: NIGERIA_GRID_SCHEMA.stats.edgesByTransition['backbone-330'],
       color: '#f59e0b',
     },
     {
       key: 'step-down-132',
-      label: '330 → 132 kV Step-Down',
-      desc: 'Bulk supply into state rings',
+      label: isTech ? '330/132 kV Auto-Tx Ties' : '330 → 132 kV Step-Down',
+      desc: isTech
+        ? '150 MVA OLTC auto-transformer coupling bays'
+        : 'Bulk supply into state rings',
       count: NIGERIA_GRID_SCHEMA.stats.edgesByTransition['step-down-132'],
       color: '#0ea5e9',
     },
     {
       key: 'sub-transmission-132',
-      label: '132 kV Sub-Transmission',
-      desc: 'City & industrial feeder corridors',
+      label: isTech ? '132 kV HV Sub-Trans' : '132 kV Sub-Transmission',
+      desc: isTech
+        ? 'Single/double circuit overhead urban rings'
+        : 'City & industrial feeder corridors',
       count: NIGERIA_GRID_SCHEMA.stats.edgesByTransition['sub-transmission-132'],
       color: '#38bdf8',
     },
     {
       key: 'step-down-33',
-      label: '132 → 33 kV Injection',
-      desc: 'Local DisCo distribution links',
+      label: isTech ? '132/33 kV MV Injection' : '132 → 33 kV Injection',
+      desc: isTech
+        ? '60 MVA power Tx → DisCo 33/11 kV feeder bus'
+        : 'Local DisCo distribution links',
       count: NIGERIA_GRID_SCHEMA.stats.edgesByTransition['step-down-33'],
       color: '#94a3b8',
     },
@@ -422,11 +562,12 @@ export interface LinePhysicsGaugeChartProps {
   ratingMw: number;
   gridFrequencyHz: number;
   isSelected: boolean;
+  detailMode?: DetailMode;
 }
 
 /**
- * Live worked-example physics visualization showing corridor thermal loading,
- * delivered power vs. I²R losses, efficiency %, and core electrical metrics.
+ * Live worked-example physics visualization showing plain-English household
+ * delivery in Beginner mode or unfiltered 3-phase telemetry in Technical mode.
  */
 export function LinePhysicsGaugeChart({
   line,
@@ -434,19 +575,24 @@ export function LinePhysicsGaugeChart({
   ratingMw,
   gridFrequencyHz,
   isSelected,
+  detailMode = 'beginner',
 }: LinePhysicsGaugeChartProps) {
+  const isTech = detailMode === 'technical';
   const loadColor = statusColor(live.loadingPct);
   const deliveredMw = Math.max(0, live.flowMw - live.lossesMw);
   const efficiencyPct = live.flowMw > 0 ? (deliveredMw / live.flowMw) * 100 : 100;
   const deliveredShare = Math.min(100, Math.max(0, efficiencyPct));
   const lossShare = Math.max(0, 100 - deliveredShare);
   const cleanName = line.name.split(' 330kV')[0].split(' 132kV')[0];
+  const apparentMva = computeApparentMva(live.flowMw);
+  const reactiveMvar = computeReactiveMvar(live.flowMw);
+  const kwPerKm = line.lengthKm && line.lengthKm > 0 ? (live.lossesMw * 1000) / line.lengthKm : null;
 
   return (
     <div className="telemetry-subcard physics-card">
       <div className="chart-header-row">
         <span className="section-label" style={{ margin: 0 }}>
-          Live Worked Example
+          {isTech ? 'Unfiltered 3-Phase Corridor Telemetry' : 'Real Line Example (Plain View)'}
         </span>
         <span className="mini-pill is-info">
           {isSelected ? 'Selected Line' : 'Default Backbone'}
@@ -456,16 +602,20 @@ export function LinePhysicsGaugeChart({
       <div className="physics-line-title">
         <strong>{cleanName}</strong>
         <span className="mono" style={{ color: tierColor(line.voltageKv) }}>
-          {line.voltageKv} kV · {ratingMw.toLocaleString()} MW rated
+          {isTech
+            ? `${line.voltageKv} kV · ${ratingMw.toLocaleString()} MW thermal · ${line.conductor || 'ACSR'}`
+            : `${line.voltageKv} kV power highway · supplies ${estimateHomesPowered(deliveredMw)}`}
         </span>
       </div>
 
       {/* Thermal Loading Gauge */}
       <div className="load-gauge-card" style={{ marginTop: 8 }}>
         <div className="load-gauge-head">
-          <span>Thermal Loading (P / Rating)</span>
+          <span>{isTech ? 'Thermal Loading (P / SIL_thermal)' : 'Cable Effort'}</span>
           <span className="mono" style={{ color: loadColor, fontWeight: 700 }}>
-            {live.loadingPct}% ({live.flowMw.toFixed(0)} MW)
+            {isTech
+              ? `${live.loadingPct}% (${live.flowMw.toFixed(1)} MW)`
+              : `${describeLoadNarrative(live.loadingPct).label} · ${live.loadingPct}%`}
           </span>
         </div>
         <div className="threshold-bar-track">
@@ -486,19 +636,30 @@ export function LinePhysicsGaugeChart({
           />
         </div>
         <div className="threshold-scale-labels mono">
-          <span>0%</span>
-          <span className="lbl-elev">75% Warn</span>
-          <span className="lbl-alert">85% Alert</span>
-          <span>100%</span>
+          {isTech ? (
+            <>
+              <span>0%</span>
+              <span className="lbl-elev">75% Warn</span>
+              <span className="lbl-alert">85% Alert</span>
+              <span>100%</span>
+            </>
+          ) : (
+            <>
+              <span>0% Easy</span>
+              <span className="lbl-elev">75% Busy</span>
+              <span className="lbl-alert">85% Hot</span>
+              <span>100% Max</span>
+            </>
+          )}
         </div>
       </div>
 
       {/* Delivered Power vs Line Losses Split Bar */}
       <div className="efficiency-block">
         <div className="load-gauge-head">
-          <span>Power Delivery vs. Line Loss</span>
+          <span>{isTech ? 'Active Power Delivery vs. I²R Loss' : 'Useful Power vs. Heat Lost'}</span>
           <span className="mono" style={{ color: '#6ee7b7', fontWeight: 600 }}>
-            {efficiencyPct.toFixed(1)}% efficient
+            {efficiencyPct.toFixed(1)}% {isTech ? 'eff.' : 'reaches destination'}
           </span>
         </div>
         <div className="split-bar-track" role="img" aria-label={`${efficiencyPct.toFixed(1)} percent delivered, ${lossShare.toFixed(1)} percent lost`}>
@@ -513,32 +674,79 @@ export function LinePhysicsGaugeChart({
         </div>
         <div className="split-bar-legend mono">
           <span>
-            <i className="legend-dot is-del" /> Delivered: {deliveredMw.toFixed(1)} MW
+            <i className="legend-dot is-del" />{' '}
+            {isTech
+              ? `Delivered: ${deliveredMw.toFixed(1)} MW`
+              : `Useful: ${estimateHomesPowered(deliveredMw)}`}
           </span>
           <span>
-            <i className="legend-dot is-loss" /> Loss: {live.lossesMw.toFixed(2)} MW
+            <i className="legend-dot is-loss" />{' '}
+            {isTech
+              ? `I²R Loss: ${live.lossesMw.toFixed(2)} MW`
+              : `Heat lost: ${lossShare.toFixed(1)}%`}
           </span>
         </div>
       </div>
 
-      {/* Core Electrical Metrics Trio */}
-      <div className="panel-kpi-grid" style={{ marginTop: 10 }}>
-        <div className="panel-kpi-card">
-          <span className="kpi-label">Line Voltage</span>
-          <span className="kpi-value mono">{line.voltageKv} kV</span>
-          <span className="kpi-sub">{line.circuits} circuit{line.circuits > 1 ? 's' : ''}</span>
+      {/* Core Electrical Metrics */}
+      {!isTech ? (
+        <div className="panel-kpi-grid" style={{ marginTop: 10 }}>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Homes Supplied</span>
+            <span className="kpi-value mono">{estimateHomesPowered(deliveredMw)}</span>
+            <span className="kpi-sub">Along this line</span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Highway Level</span>
+            <span className="kpi-value mono">{line.voltageKv} kV</span>
+            <span className="kpi-sub">
+              {line.circuits > 1 ? 'Twin parallel lines' : 'Single line'}
+            </span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Heartbeat</span>
+            <span className="kpi-value mono">{describeFrequencyNarrative(gridFrequencyHz).headline}</span>
+            <span className="kpi-sub">Synchronized nationwide</span>
+          </div>
         </div>
-        <div className="panel-kpi-card">
-          <span className="kpi-label">Line Current</span>
-          <span className="kpi-value mono">{live.currentA.toLocaleString()} A</span>
-          <span className="kpi-sub">P / (√3·V·0.92)</span>
+      ) : (
+        <div className="panel-kpi-grid is-tech-6" style={{ marginTop: 10 }}>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Line Voltage V_LL</span>
+            <span className="kpi-value mono">{line.voltageKv} kV</span>
+            <span className="kpi-sub">{line.circuits} cct</span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">RMS Current I_L</span>
+            <span className="kpi-value mono">{live.currentA.toLocaleString()} A</span>
+            <span className="kpi-sub">P / (√3·V·0.92)</span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Apparent S (MVA)</span>
+            <span className="kpi-value mono">{apparentMva.toFixed(1)} MVA</span>
+            <span className="kpi-sub">cos φ = 0.92 lag</span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Reactive Q (MVAr)</span>
+            <span className="kpi-value mono">{reactiveMvar.toFixed(1)} MVAr</span>
+            <span className="kpi-sub">tan φ = 0.426</span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Specific I²R Loss</span>
+            <span className="kpi-value mono">
+              {kwPerKm != null ? `${kwPerKm.toFixed(1)} kW/km` : `${live.lossesMw.toFixed(2)} MW`}
+            </span>
+            <span className="kpi-sub">
+              {line.lengthKm != null ? `${line.lengthKm} km span` : 'Total loss'}
+            </span>
+          </div>
+          <div className="panel-kpi-card">
+            <span className="kpi-label">Sync Freq (Hz)</span>
+            <span className="kpi-value mono">{gridFrequencyHz.toFixed(2)} Hz</span>
+            <span className="kpi-sub">f₀ = 50.00 Hz</span>
+          </div>
         </div>
-        <div className="panel-kpi-card">
-          <span className="kpi-label">Frequency</span>
-          <span className="kpi-value mono">{gridFrequencyHz.toFixed(2)} Hz</span>
-          <span className="kpi-sub">Nominal 50 Hz</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

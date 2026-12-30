@@ -18,6 +18,13 @@ import {
   type TelemetryScenario,
 } from './data/telemetryEngine';
 import type { AnnotationMode } from './components/SubstationModel';
+import {
+  describeFrequencyNarrative,
+  estimateHomesPowered,
+  loadInitialDetailMode,
+  saveDetailMode,
+  type DetailMode,
+} from './data/detailMode';
 
 export function App() {
   const [outlineThickness, setOutlineThickness] = useState(0.012);
@@ -37,6 +44,13 @@ export function App() {
   const [showPulses, setShowPulses] = useState(true);
   const [showStateLabels, setShowStateLabels] = useState(false);
   const [annotationMode, setAnnotationMode] = useState<AnnotationMode>('key');
+
+  // Global Beginner vs Technical detail mode (persisted in localStorage)
+  const [detailMode, setDetailMode] = useState<DetailMode>(() => loadInitialDetailMode());
+  const handleDetailModeChange = (nextMode: DetailMode) => {
+    setDetailMode(nextMode);
+    saveDetailMode(nextMode);
+  };
 
   // Educational lesson & drawer tab state
   const [activeLessonId, setActiveLessonId] = useState<string>(GRID_LESSONS[0].id);
@@ -279,7 +293,7 @@ export function App() {
 
   return (
     <main
-      className={`paper-stage dark-control-room ${drawerOpen ? 'has-edu-drawer' : ''} ${inspectorOpen ? 'has-inspector' : ''}`}
+      className={`paper-stage dark-control-room mode-${detailMode} ${drawerOpen ? 'has-edu-drawer' : ''} ${inspectorOpen ? 'has-inspector' : ''}`}
     >
       {/* Main full-bleed geospatial MapLibre viewport */}
       <div className="canvas-viewport">
@@ -290,12 +304,54 @@ export function App() {
             <span className="top-bar-divider" aria-hidden="true" />
             <span className="header-meta-pill is-telemetry mono">
               <i className={`tele-dot ${isPlaying ? 'is-live' : ''}`} />
-              <span className="pill-domain-tag">SCADA</span>
-              {activeStationCount} Nodes · {activeLineCount} Lines · 50 Hz
+              {detailMode === 'beginner' ? (
+                <>
+                  <span className="pill-domain-tag">GRID</span>
+                  Powering {estimateHomesPowered(telemetry.totalGenerationMw)} ·{' '}
+                  {describeFrequencyNarrative(telemetry.frequencyHz).headline}
+                </>
+              ) : (
+                <>
+                  <span className="pill-domain-tag">SCADA</span>
+                  {activeStationCount} Nodes · {activeLineCount} Lines ·{' '}
+                  {telemetry.frequencyHz.toFixed(2)} Hz ·{' '}
+                  {(telemetry.avgBusVoltage330Kv / 330).toFixed(3)} p.u.
+                </>
+              )}
             </span>
           </header>
 
           <div className="top-bar-right">
+            <div
+              id="detail-mode-toggle"
+              className="detail-mode-switch"
+              role="radiogroup"
+              aria-label="Interface detail mode"
+            >
+              <button
+                id="mode-beginner-btn"
+                type="button"
+                role="radio"
+                aria-checked={detailMode === 'beginner'}
+                className={`detail-mode-btn is-beginner ${detailMode === 'beginner' ? 'is-active' : ''}`}
+                onClick={() => handleDetailModeChange('beginner')}
+                title="Beginner mode: simple narrative metrics and plain-English explanations"
+              >
+                Beginner
+              </button>
+              <button
+                id="mode-technical-btn"
+                type="button"
+                role="radio"
+                aria-checked={detailMode === 'technical'}
+                className={`detail-mode-btn is-technical ${detailMode === 'technical' ? 'is-active' : ''}`}
+                onClick={() => handleDetailModeChange('technical')}
+                title="Technical mode: unfiltered engineering telemetry (MW, MVA, A, p.u., Hz, RTU tags)"
+              >
+                Technical
+              </button>
+            </div>
+
             <nav className="top-nav-cluster" aria-label="Workspace panels">
               <span className="nav-cluster-label mono">Panels</span>
               <button
@@ -342,6 +398,7 @@ export function App() {
             showPulses={showPulses}
             showStateLabels={showStateLabels}
             annotationMode={annotationMode}
+            detailMode={detailMode}
             isPlaying={isPlaying}
             simSpeed={simSpeed}
             telemetry={telemetry}
@@ -410,8 +467,14 @@ export function App() {
           )}
           <div className="bottom-slim-row">
             <div className="bottom-telemetry-zone">
-              <span className="dock-domain-pill is-telemetry mono">SCADA</span>
-              <BottomMetricCards telemetry={telemetry} isPlaying={isPlaying} />
+              <span className="dock-domain-pill is-telemetry mono">
+                {detailMode === 'technical' ? 'SCADA' : 'GRID'}
+              </span>
+              <BottomMetricCards
+                telemetry={telemetry}
+                isPlaying={isPlaying}
+                detailMode={detailMode}
+              />
             </div>
             <span className="dock-zone-divider" aria-hidden="true" />
             <div className="bottom-nav-zone">
@@ -442,6 +505,8 @@ export function App() {
         <EducationDrawer
           lesson={activeLesson}
           telemetry={telemetry}
+          detailMode={detailMode}
+          onDetailModeChange={handleDetailModeChange}
           isPlaying={isPlaying}
           simSpeed={simSpeed}
           scenario={scenario}
@@ -511,6 +576,7 @@ export function App() {
         selectedLine={selectedLine}
         telemetry={telemetry}
         hasLiveTelemetry={isPlaying}
+        detailMode={detailMode}
         onClose={() => setInspectorOpen(false)}
         onClearSelection={() => {
           setSelectedStation(null);
