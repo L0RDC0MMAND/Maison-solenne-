@@ -5256,6 +5256,65 @@ input[type='range']::-moz-range-thumb {
   color: #fca5a5;
 }
 
+/* =========================================================
+   Sequential Milestone Lock States
+   ========================================================= */
+
+.dark-control-room .chapter-pill.is-locked,
+.dark-control-room .lesson-step-btn.is-locked {
+  opacity: 0.44;
+  cursor: not-allowed;
+  border-style: dashed;
+  filter: saturate(0.45);
+}
+
+.dark-control-room .chapter-pill.is-locked:hover,
+.dark-control-room .lesson-step-btn.is-locked:hover {
+  color: #94a3b8;
+  border-color: rgba(148, 179, 214, 0.2);
+}
+
+.dark-control-room .chapter-pill.is-done:not(.is-active) {
+  border-color: rgba(16, 185, 129, 0.48);
+  color: #a7f3d0;
+}
+
+.gb-dot.is-locked {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.gb-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.gb-btn:disabled:hover {
+  border-color: rgba(148, 179, 214, 0.28);
+  color: #e2e8f0;
+}
+
+.active-step-item.is-locked {
+  opacity: 0.5;
+}
+
+.active-step-check:disabled,
+.active-step-action:disabled {
+  cursor: not-allowed;
+}
+
+.quick-check-card.is-locked {
+  border-style: dashed;
+  border-color: rgba(148, 179, 214, 0.22);
+}
+
+.qc-locked-note {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
 
 
 

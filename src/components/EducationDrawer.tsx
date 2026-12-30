@@ -467,117 +467,154 @@ export function EducationDrawer({
             </div>
 
             {/* Interactive Step-by-Step Checklist */}
-            <div className="active-steps-card" role="region" aria-label="Interactive module steps">
-              <div className="active-steps-head">
-                <span className="section-label" style={{ margin: 0 }}>
-                  Interactive Walkthrough
-                </span>
-                <span className="mono active-steps-count">
-                  {lesson.steps.filter((s) => completedStepIds.has(s.id)).length}/{lesson.steps.length} done
-                </span>
-              </div>
-              <ol className="active-steps-list">
-                {lesson.steps.map((step, i) => {
-                  const done = completedStepIds.has(step.id);
-                  return (
-                    <li key={step.id} className={`active-step-item ${done ? 'is-done' : ''}`}>
-                      <button
-                        type="button"
-                        className="active-step-check"
-                        aria-label={`Mark step ${i + 1} ${done ? 'complete' : 'done'}`}
-                        onClick={() => onCompleteStep(step.id)}
-                      >
-                        {done ? '✓' : i + 1}
-                      </button>
-                      <div className="active-step-body">
-                        <strong>{step.title}</strong>
-                        <span>{step.prompt}</span>
-                        {step.actionLabel && step.actionType && (
-                          <button
-                            type="button"
-                            className="active-step-action"
-                            onClick={() => {
-                              onCompleteStep(step.id);
-                              onRunLessonAction(step.actionType!);
-                            }}
-                          >
-                            {step.actionLabel} →
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
+            {(() => {
+              const firstIncompleteIdx = lesson.steps.findIndex(
+                (s) => !completedStepIds.has(s.id)
+              );
+              const maxUnlockedIdx =
+                firstIncompleteIdx === -1
+                  ? lesson.steps.length - 1
+                  : firstIncompleteIdx;
+              const allStepsDone = firstIncompleteIdx === -1;
 
-            {/* Quick Takeaway Check (Active Learning Gate) */}
-            <div
-              id="lesson-quick-check"
-              className={`quick-check-card ${isLessonMastered ? 'is-mastered' : ''}`}
-              role="region"
-              aria-label="Quick Takeaway Check"
-            >
-              <div className="active-steps-head">
-                <span className="section-label" style={{ margin: 0 }}>
-                  Quick Check
-                </span>
-                {isLessonMastered && (
-                  <span className="gb-mastered-pill">Mastered ✓</span>
-                )}
-              </div>
-              <p className="qc-prompt">{lesson.checkQuestion.prompt}</p>
-              <div className="qc-options">
-                {lesson.checkQuestion.options.map((opt, idx) => {
-                  const isSelected = pickedOption === idx;
-                  const isCorrect = idx === lesson.checkQuestion.correctIndex;
-                  const showState = pickedOption !== undefined && (isSelected || isCorrect);
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      className={`qc-option ${
-                        showState
-                          ? isCorrect
-                            ? 'is-correct'
-                            : isSelected
-                              ? 'is-wrong'
-                              : ''
-                          : ''
-                      }`}
-                      onClick={() => {
-                        setSelectedOptionByLesson((prev) => ({
-                          ...prev,
-                          [lesson.id]: idx,
-                        }));
-                        if (isCorrect) {
-                          onMasterLesson(lesson.id);
-                        }
-                      }}
-                    >
-                      <span className="mono qc-letter">
-                        {String.fromCharCode(65 + idx)}
+              return (
+                <>
+                  <div className="active-steps-card" role="region" aria-label="Interactive module steps">
+                    <div className="active-steps-head">
+                      <span className="section-label" style={{ margin: 0 }}>
+                        Interactive Walkthrough
                       </span>
-                      <span>{opt}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {pickedOption !== undefined && (
-                <p
-                  className={`qc-feedback ${
-                    pickedOption === lesson.checkQuestion.correctIndex
-                      ? 'is-correct'
-                      : 'is-wrong'
-                  }`}
-                >
-                  {pickedOption === lesson.checkQuestion.correctIndex
-                    ? '✓ Correct — '
-                    : 'Not quite — '}
-                  {lesson.checkQuestion.explanation}
-                </p>
-              )}
-            </div>
+                      <span className="mono active-steps-count">
+                        {lesson.steps.filter((s) => completedStepIds.has(s.id)).length}/{lesson.steps.length} done
+                      </span>
+                    </div>
+                    <ol className="active-steps-list">
+                      {lesson.steps.map((step, i) => {
+                        const done = completedStepIds.has(step.id);
+                        const locked = i > maxUnlockedIdx;
+                        return (
+                          <li
+                            key={step.id}
+                            className={`active-step-item ${done ? 'is-done' : ''} ${locked ? 'is-locked' : ''}`}
+                          >
+                            <button
+                              type="button"
+                              disabled={locked}
+                              className="active-step-check"
+                              aria-label={
+                                locked
+                                  ? `Step ${i + 1} locked — complete step ${i} first`
+                                  : `Mark step ${i + 1} ${done ? 'complete' : 'done'}`
+                              }
+                              title={locked ? `Complete step ${i} first to unlock` : undefined}
+                              onClick={() => {
+                                if (!locked) onCompleteStep(step.id);
+                              }}
+                            >
+                              {locked ? '🔒' : done ? '✓' : i + 1}
+                            </button>
+                            <div className="active-step-body">
+                              <strong>{step.title}</strong>
+                              <span>{step.prompt}</span>
+                              {step.actionLabel && step.actionType && (
+                                <button
+                                  type="button"
+                                  disabled={locked}
+                                  className="active-step-action"
+                                  onClick={() => {
+                                    if (locked) return;
+                                    onCompleteStep(step.id);
+                                    onRunLessonAction(step.actionType!);
+                                  }}
+                                >
+                                  {locked ? `🔒 ${step.actionLabel}` : `${step.actionLabel} →`}
+                                </button>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+
+                  {/* Quick Takeaway Check (Active Learning Gate) */}
+                  <div
+                    id="lesson-quick-check"
+                    className={`quick-check-card ${isLessonMastered ? 'is-mastered' : ''} ${!allStepsDone ? 'is-locked' : ''}`}
+                    role="region"
+                    aria-label="Quick Takeaway Check"
+                  >
+                    <div className="active-steps-head">
+                      <span className="section-label" style={{ margin: 0 }}>
+                        {!allStepsDone ? '🔒 Quick Check' : 'Quick Check'}
+                      </span>
+                      {isLessonMastered && (
+                        <span className="gb-mastered-pill">Mastered ✓</span>
+                      )}
+                    </div>
+                    {!allStepsDone ? (
+                      <p className="qc-locked-note">
+                        Complete walkthrough steps 1–{lesson.steps.length} above to unlock this mastery check and advance to the next module.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="qc-prompt">{lesson.checkQuestion.prompt}</p>
+                        <div className="qc-options">
+                          {lesson.checkQuestion.options.map((opt, idx) => {
+                            const isSelected = pickedOption === idx;
+                            const isCorrect = idx === lesson.checkQuestion.correctIndex;
+                            const showState = pickedOption !== undefined && (isSelected || isCorrect);
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                className={`qc-option ${
+                                  showState
+                                    ? isCorrect
+                                      ? 'is-correct'
+                                      : isSelected
+                                        ? 'is-wrong'
+                                        : ''
+                                    : ''
+                                }`}
+                                onClick={() => {
+                                  setSelectedOptionByLesson((prev) => ({
+                                    ...prev,
+                                    [lesson.id]: idx,
+                                  }));
+                                  if (isCorrect) {
+                                    onMasterLesson(lesson.id);
+                                  }
+                                }}
+                              >
+                                <span className="mono qc-letter">
+                                  {String.fromCharCode(65 + idx)}
+                                </span>
+                                <span>{opt}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {pickedOption !== undefined && (
+                          <p
+                            className={`qc-feedback ${
+                              pickedOption === lesson.checkQuestion.correctIndex
+                                ? 'is-correct'
+                                : 'is-wrong'
+                            }`}
+                          >
+                            {pickedOption === lesson.checkQuestion.correctIndex
+                              ? '✓ Correct — '
+                              : 'Not quite — '}
+                            {lesson.checkQuestion.explanation}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
 
             <p className="lesson-prompt">{lesson.tryPrompt}</p>
 
@@ -1151,9 +1188,16 @@ export function EducationDrawer({
           type="button"
           className="nav-step-btn is-primary"
           disabled={!canGoNext}
+          title={
+            canGoNext
+              ? 'Advance to the next module'
+              : !isLessonMastered
+                ? 'Complete all steps and pass Quick Check to unlock the next module'
+                : 'You are on the final module'
+          }
           onClick={onNextLesson}
         >
-          Next →
+          {!canGoNext && !isLessonMastered ? '🔒 Next →' : 'Next →'}
         </button>
       </div>
     </aside>

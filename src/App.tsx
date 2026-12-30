@@ -40,9 +40,6 @@ export function App() {
 
   // Educational lesson & drawer tab state
   const [activeLessonId, setActiveLessonId] = useState<string>(GRID_LESSONS[0].id);
-  const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(
-    () => new Set([GRID_LESSONS[0].id])
-  );
   const [activeTab, setActiveTab] = useState<DrawerTab>('overview');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
@@ -70,6 +67,19 @@ export function App() {
     GRID_LESSONS.findIndex((l) => l.id === activeLessonId)
   );
   const activeLesson = GRID_LESSONS[activeIndex] ?? GRID_LESSONS[0];
+  const unlockedLessonIds = new Set<string>();
+  GRID_LESSONS.forEach((lesson, idx) => {
+    if (
+      idx === 0 ||
+      masteredLessonIds.has(GRID_LESSONS[idx - 1].id) ||
+      masteredLessonIds.has(lesson.id)
+    ) {
+      unlockedLessonIds.add(lesson.id);
+    }
+  });
+  const isCurrentLessonMastered = masteredLessonIds.has(activeLesson.id);
+  const canGoNextLesson =
+    activeIndex < GRID_LESSONS.length - 1 && isCurrentLessonMastered;
 
   // Advance simulated SCADA telemetry feed every second while playing
   useEffect(() => {
@@ -136,14 +146,10 @@ export function App() {
   };
 
   const handleSelectLesson = (lesson: GridLesson) => {
+    if (!unlockedLessonIds.has(lesson.id)) return;
     setActiveLessonId(lesson.id);
     setGuideStepIndex(0);
     setGuideOpen(true);
-    setCompletedLessonIds((prev) => {
-      const next = new Set(prev);
-      next.add(lesson.id);
-      return next;
-    });
     if (lesson.preferredTab) {
       setActiveTab(lesson.preferredTab);
     }
@@ -184,7 +190,18 @@ export function App() {
   };
 
   const handleCompleteStep = (stepId: string) => {
+    const ownerLesson = GRID_LESSONS.find((l) =>
+      l.steps.some((s) => s.id === stepId)
+    );
+    if (!ownerLesson) return;
+    const stepIdx = ownerLesson.steps.findIndex((s) => s.id === stepId);
+    if (stepIdx < 0) return;
+
     setCompletedStepIds((prev) => {
+      const priorComplete = ownerLesson.steps
+        .slice(0, stepIdx)
+        .every((s) => prev.has(s.id));
+      if (!priorComplete || prev.has(stepId)) return prev;
       const next = new Set(prev);
       next.add(stepId);
       return next;
@@ -192,12 +209,13 @@ export function App() {
   };
 
   const handleMasterLesson = (lessonId: string) => {
+    const lesson = GRID_LESSONS.find((l) => l.id === lessonId);
+    if (!lesson) return;
+    const allStepsVerified = lesson.steps.every((s) => completedStepIds.has(s.id));
+    if (!allStepsVerified) return;
+
     setMasteredLessonIds((prev) => {
-      const next = new Set(prev);
-      next.add(lessonId);
-      return next;
-    });
-    setCompletedLessonIds((prev) => {
+      if (prev.has(lessonId)) return prev;
       const next = new Set(prev);
       next.add(lessonId);
       return next;
@@ -361,11 +379,11 @@ export function App() {
                 }, 80);
               }}
               onNextLesson={() => {
-                if (activeIndex < GRID_LESSONS.length - 1) {
+                if (canGoNextLesson) {
                   handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
                 }
               }}
-              canGoNext={activeIndex < GRID_LESSONS.length - 1}
+              canGoNext={canGoNextLesson}
               onDismiss={() => setGuideOpen(false)}
             />
           )}
@@ -377,7 +395,8 @@ export function App() {
             <div className="bottom-modules-drawer">
               <LessonStepper
                 activeLessonId={activeLesson.id}
-                completedIds={completedLessonIds}
+                completedIds={masteredLessonIds}
+                unlockedIds={unlockedLessonIds}
                 onSelectLesson={handleSelectLesson}
               />
             </div>
@@ -453,12 +472,12 @@ export function App() {
             if (activeIndex > 0) handleSelectLesson(GRID_LESSONS[activeIndex - 1]);
           }}
           onNextLesson={() => {
-            if (activeIndex < GRID_LESSONS.length - 1) {
+            if (canGoNextLesson) {
               handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
             }
           }}
           canGoPrev={activeIndex > 0}
-          canGoNext={activeIndex < GRID_LESSONS.length - 1}
+          canGoNext={canGoNextLesson}
           progressLabel={`${masteredLessonIds.size}/${GRID_LESSONS.length} mastered`}
           completedStepIds={completedStepIds}
           masteredLessonIds={masteredLessonIds}

@@ -39,6 +39,9 @@ export function GuidedCalloutBanner({
   if (!currentStep) return null;
 
   const isCurrentDone = completedStepIds.has(currentStep.id);
+  const firstIncompleteIdx = steps.findIndex((s) => !completedStepIds.has(s.id));
+  const maxUnlockedIdx =
+    firstIncompleteIdx === -1 ? steps.length - 1 : firstIncompleteIdx;
 
   return (
     <section
@@ -58,15 +61,28 @@ export function GuidedCalloutBanner({
           {steps.map((s, i) => {
             const done = completedStepIds.has(s.id);
             const active = i === clampedIdx;
+            const locked = i > maxUnlockedIdx;
             return (
               <button
                 key={s.id}
                 type="button"
                 role="tab"
+                disabled={locked}
                 aria-selected={active}
-                aria-label={`Step ${i + 1}: ${s.title}`}
-                className={`gb-dot ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}`}
-                onClick={() => onStepIndexChange(i)}
+                aria-label={
+                  locked
+                    ? `Step ${i + 1}: ${s.title} (locked — complete previous step first)`
+                    : `Step ${i + 1}: ${s.title}`
+                }
+                title={
+                  locked
+                    ? `Complete step ${i} first to unlock`
+                    : `Step ${i + 1}: ${s.title}`
+                }
+                className={`gb-dot ${active ? 'is-active' : ''} ${done ? 'is-done' : ''} ${locked ? 'is-locked' : ''}`}
+                onClick={() => {
+                  if (!locked) onStepIndexChange(i);
+                }}
               />
             );
           })}
@@ -110,6 +126,7 @@ export function GuidedCalloutBanner({
 
           {!isCurrentDone && !currentStep.actionType && (
             <button
+              id="guide-verify-btn"
               type="button"
               className="gb-btn is-done-btn"
               onClick={() => onCompleteStep(currentStep.id)}
@@ -122,13 +139,20 @@ export function GuidedCalloutBanner({
             <button
               id="guide-next-step-btn"
               type="button"
-              className="gb-btn"
+              disabled={!isCurrentDone}
+              className={`gb-btn ${isCurrentDone ? 'is-primary' : ''}`}
+              title={
+                isCurrentDone
+                  ? `Continue to step ${clampedIdx + 2}`
+                  : 'Complete this step first to unlock the next step'
+              }
               onClick={() => {
-                onCompleteStep(currentStep.id);
-                onStepIndexChange(clampedIdx + 1);
+                if (isCurrentDone) {
+                  onStepIndexChange(clampedIdx + 1);
+                }
               }}
             >
-              Next ›
+              {isCurrentDone ? 'Next ›' : '🔒 Next'}
             </button>
           ) : isMastered && canGoNext ? (
             <button
@@ -143,13 +167,20 @@ export function GuidedCalloutBanner({
             <button
               id="guide-check-btn"
               type="button"
+              disabled={!allStepsDone}
               className={`gb-btn ${allStepsDone ? 'is-primary' : ''}`}
+              title={
+                allStepsDone
+                  ? 'Open Quick Check to verify mastery and unlock the next module'
+                  : 'Complete all walkthrough steps first to unlock Quick Check'
+              }
               onClick={() => {
-                onCompleteStep(currentStep.id);
-                onOpenTakeawayCheck();
+                if (allStepsDone) {
+                  onOpenTakeawayCheck();
+                }
               }}
             >
-              Quick Check →
+              {allStepsDone ? 'Quick Check →' : '🔒 Quick Check'}
             </button>
           )}
         </div>
