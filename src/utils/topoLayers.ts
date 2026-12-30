@@ -191,9 +191,11 @@ export interface FacilityExtrusionMeta {
  */
 export function build3DFacilityMarkersGeoJSON(
   stations: SubstationNode[],
-  metaById: Record<string, FacilityExtrusionMeta>
+  metaById: Record<string, FacilityExtrusionMeta>,
+  zoomScale = 1
 ): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = [];
+  const s = Math.max(0.04, Math.min(1.5, zoomScale));
 
   for (const st of stations) {
     const [lon, lat] = st.coordinates;
@@ -224,23 +226,23 @@ export function build3DFacilityMarkersGeoJSON(
           ...baseProps,
           color: meta.isSelected ? '#f8fafc' : '#38bdf8',
           baseHeight: 0,
-          height: Math.round(52000 * loadFactor * selBoost),
+          height: Math.round(52000 * loadFactor * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildRectFootprint(lon, lat, 0.14, 0.085)],
+          coordinates: [buildRectFootprint(lon, lat, 0.14 * s, 0.085 * s)],
         },
       });
       features.push({
         type: 'Feature',
         properties: {
           ...baseProps,
-          baseHeight: Math.round(52000 * loadFactor * selBoost),
-          height: Math.round(92000 * loadFactor * selBoost),
+          baseHeight: Math.round(52000 * loadFactor * selBoost * s),
+          height: Math.round(92000 * loadFactor * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildFootprint(lon, lat, 0.055, 0.055, 8)],
+          coordinates: [buildFootprint(lon, lat, 0.055 * s, 0.055 * s, 8)],
         },
       });
     } else if (st.category === 'generation') {
@@ -250,11 +252,11 @@ export function build3DFacilityMarkersGeoJSON(
         properties: {
           ...baseProps,
           baseHeight: 0,
-          height: Math.round(42000 * loadFactor * selBoost),
+          height: Math.round(42000 * loadFactor * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildRectFootprint(lon, lat, 0.135, 0.095)],
+          coordinates: [buildRectFootprint(lon, lat, 0.135 * s, 0.095 * s)],
         },
       });
       for (const offset of [-0.055, 0.055]) {
@@ -263,12 +265,12 @@ export function build3DFacilityMarkersGeoJSON(
           properties: {
             ...baseProps,
             color: meta.isSelected ? '#f8fafc' : meta.level === 'alert' ? '#ef4444' : '#f59e0b',
-            baseHeight: Math.round(42000 * loadFactor * selBoost),
-            height: Math.round(108000 * loadFactor * selBoost),
+            baseHeight: Math.round(42000 * loadFactor * selBoost * s),
+            height: Math.round(108000 * loadFactor * selBoost * s),
           },
           geometry: {
             type: 'Polygon',
-            coordinates: [buildFootprint(lon + offset, lat, 0.028, 0.028, 8)],
+            coordinates: [buildFootprint(lon + offset * s, lat, 0.028 * s, 0.028 * s, 8)],
           },
         });
       }
@@ -280,11 +282,11 @@ export function build3DFacilityMarkersGeoJSON(
           ...baseProps,
           color: '#fde047',
           baseHeight: 0,
-          height: Math.round(48000 * selBoost),
+          height: Math.round(48000 * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildFootprint(lon, lat, 0.14, 0.14, 6, Math.PI / 6)],
+          coordinates: [buildFootprint(lon, lat, 0.14 * s, 0.14 * s, 6, Math.PI / 6)],
         },
       });
       features.push({
@@ -292,12 +294,12 @@ export function build3DFacilityMarkersGeoJSON(
         properties: {
           ...baseProps,
           color: '#fef08a',
-          baseHeight: Math.round(48000 * selBoost),
-          height: Math.round(145000 * selBoost),
+          baseHeight: Math.round(48000 * selBoost * s),
+          height: Math.round(145000 * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildFootprint(lon, lat, 0.048, 0.048, 6)],
+          coordinates: [buildFootprint(lon, lat, 0.048 * s, 0.048 * s, 6)],
         },
       });
     } else if (st.category === 'transmission-330') {
@@ -307,23 +309,23 @@ export function build3DFacilityMarkersGeoJSON(
         properties: {
           ...baseProps,
           baseHeight: 0,
-          height: Math.round(28000 * selBoost),
+          height: Math.round(28000 * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildFootprint(lon, lat, 0.115, 0.115, 4, Math.PI / 4)],
+          coordinates: [buildFootprint(lon, lat, 0.115 * s, 0.115 * s, 4, Math.PI / 4)],
         },
       });
       features.push({
         type: 'Feature',
         properties: {
           ...baseProps,
-          baseHeight: Math.round(28000 * selBoost),
-          height: Math.round(78000 * loadFactor * selBoost),
+          baseHeight: Math.round(28000 * selBoost * s),
+          height: Math.round(78000 * loadFactor * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildFootprint(lon, lat, 0.056, 0.056, 4, Math.PI / 4)],
+          coordinates: [buildFootprint(lon, lat, 0.056 * s, 0.056 * s, 4, Math.PI / 4)],
         },
       });
     } else if (st.category === 'transmission-132') {
@@ -333,11 +335,11 @@ export function build3DFacilityMarkersGeoJSON(
         properties: {
           ...baseProps,
           baseHeight: 0,
-          height: Math.round(46000 * loadFactor * selBoost),
+          height: Math.round(46000 * loadFactor * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildFootprint(lon, lat, 0.072, 0.072, 6)],
+          coordinates: [buildFootprint(lon, lat, 0.072 * s, 0.072 * s, 6)],
         },
       });
     } else {
@@ -347,11 +349,11 @@ export function build3DFacilityMarkersGeoJSON(
         properties: {
           ...baseProps,
           baseHeight: 0,
-          height: Math.round(28000 * loadFactor * selBoost),
+          height: Math.round(28000 * loadFactor * selBoost * s),
         },
         geometry: {
           type: 'Polygon',
-          coordinates: [buildRectFootprint(lon, lat, 0.046, 0.046)],
+          coordinates: [buildRectFootprint(lon, lat, 0.046 * s, 0.046 * s)],
         },
       });
     }

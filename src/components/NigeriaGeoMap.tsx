@@ -39,13 +39,23 @@ import {
   buildTopographicContoursGeoJSON,
   type FacilityExtrusionMeta,
 } from '../utils/topoLayers';
+import {
+  build3DTowersGeoJSON,
+  buildTransmissionTowersGeoJSON,
+  ensureTowerSprite,
+  registerTowerSprites,
+  type TowerHoverInfo,
+} from '../utils/towerMarkers';
 
 // Bundle the MapLibre Web Worker properly under Vite so vector GeoJSON layers always render
 maplibregl.setWorkerUrl(workerUrl);
 
+const EMPTY_FC: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+
 export interface NigeriaGeoMapProps {
   visibleVoltages: Record<VoltageKv, boolean>;
   showDiscos: boolean;
+  showTowers?: boolean;
   showPulses: boolean;
   showStateLabels: boolean;
   annotationMode: AnnotationMode;
@@ -64,6 +74,7 @@ export interface NigeriaGeoMapProps {
   onTraceStation: (station: SubstationNode) => void;
   onToggleVoltage?: (kv: VoltageKv) => void;
   onSetVoltages?: (next: Record<VoltageKv, boolean>) => void;
+  onToggleTowers?: () => void;
 }
 
 type BasemapMode = 'terrain' | 'map' | 'satellite' | 'dark';
@@ -200,6 +211,7 @@ function stationMarkerColor(
 export function NigeriaGeoMap({
   visibleVoltages,
   showDiscos,
+  showTowers = true,
   showPulses,
   showStateLabels,
   annotationMode,
@@ -218,6 +230,7 @@ export function NigeriaGeoMap({
   onTraceStation,
   onToggleVoltage,
   onSetVoltages,
+  onToggleTowers,
 }: NigeriaGeoMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -230,6 +243,8 @@ export function NigeriaGeoMap({
 
   const [hoveredStation, setHoveredStation] = useState<SubstationNode | null>(null);
   const [hoverScreenPos, setHoverScreenPos] = useState<{ x: number; y: number } | null>(null);
+  const [hoveredTower, setHoveredTower] = useState<TowerHoverInfo | null>(null);
+  const [hoverTowerScreenPos, setHoverTowerScreenPos] = useState<{ x: number; y: number } | null>(null);
   const [selectedScreenPos, setSelectedScreenPos] = useState<{ x: number; y: number } | null>(null);
   const [mapRect, setMapRect] = useState<{ left: number; top: number; w: number; h: number }>({
     left: 0,
@@ -465,6 +480,13 @@ export function NigeriaGeoMap({
     };
   }, [telemetry, selectedLine, geoPathsById, visibleVoltages, currentZoom, isLightBasemap, detailMode]);
 
+  // Quantized zoom bucket & inverse scale so 3D extrusions stay proportional across all zoom tiers
+  const zoomBucket = Math.round(currentZoom * 2) / 2;
+  const zoomScale =
+    zoomBucket <= 5.8
+      ? 1
+      : Math.max(0.05, Math.pow(2, (5.8 - zoomBucket) * 0.85));
+
   // Build 3D extruded facility marker footprints + crisp 2D dot markers & live voltage overlay points
   const { facilities3DGeo, voltageOverlayGeo } = useMemo(() => {
     const visibleStations = NIGERIA_GRID.substations.filter(
@@ -555,13 +577,63 @@ export function NigeriaGeoMap({
     }
 
     return {
-      facilities3DGeo: build3DFacilityMarkersGeoJSON(visibleStations, metaById),
+      facilities3DGeo: build3DFacilityMarkersGeoJSON(visibleStations, metaById, zoomScale),
       voltageOverlayGeo: {
         type: 'FeatureCollection',
         features: labelFeatures,
       } as GeoJSON.FeatureCollection,
     };
-  }, [visibleVoltages, telemetry, selectedStation, annotationMode, currentZoom, isLightBasemap, detailMode]);
+  }, [visibleVoltages, telemetry, selectedStation, annotationMode, currentZoom, isLightBasemap, detailMode, zoomScale]);
+
+  // Multi-tier geodesic transmission towers aligned to true WGS84 corridors
+  const towersGeo = useMemo(
+    () =>
+      buildTransmissionTowersGeoJSON({
+        lines: NIGERIA_GRID.powerLines,
+        geoPathsById,
+        visibleVoltages,
+        telemetry,
+        isLightBasemap,
+        selectedLineId: selectedLine?.id ?? null,
+      }),
+    [geoPathsById, visibleVoltages, telemetry, isLightBasemap, selectedLine]
+  );
+
+  // Zoom-adaptive 3D extruded tower footprints for pitched 3D view
+  const towers3DGeo = useMemo(
+    () =>
+      is3D && showTowers
+        ? build3DTowersGeoJSON(towersGeo, zoomBucket, zoomScale)
+        : EMPTY_FC,
+    [is3D, showTowers, towersGeo, zoomBucket, zoomScale]
+  );
+
+  // Live refs so map.on('load') seeds real GeoJSON immediately with zero empty-frame gap
+  const linesByVoltageRef = useRef(linesByVoltage);
+  const towersGeoRef = useRef(towersGeo);
+  const towers3DGeoRef = useRef(towers3DGeo);
+  const facilities3DGeoRef = useRef(facilities3DGeo);
+  const voltageOverlayGeoRef = useRef(voltageOverlayGeo);
+  const showTowersRef = useRef(showTowers);
+
+  useEffect(() => {
+    linesByVoltageRef.current = linesByVoltage;
+  }, [linesByVoltage]);
+  useEffect(() => {
+    towersGeoRef.current = towersGeo;
+  }, [towersGeo]);
+  useEffect(() => {
+    towers3DGeoRef.current = towers3DGeo;
+  }, [towers3DGeo]);
+  useEffect(() => {
+    facilities3DGeoRef.current = facilities3DGeo;
+  }, [facilities3DGeo]);
+  useEffect(() => {
+    voltageOverlayGeoRef.current = voltageOverlayGeo;
+  }, [voltageOverlayGeo]);
+  useEffect(() => {
+    showTowersRef.current = showTowers;
+  }, [showTowers]);
 
   // Initialize MapLibre topographic map once (defaults to crisp 2D OpenTopoMap view)
   useEffect(() => {
@@ -594,6 +666,12 @@ export function NigeriaGeoMap({
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
     map.on('load', () => {
+      // Register synchronous canvas lattice pylon sprites before any tower symbol layer mounts
+      registerTowerSprites(map);
+      map.on('styleimagemissing', (e) => {
+        ensureTowerSprite(map, e.id);
+      });
+
       // Subtle 2-degree WGS84 dark control room graticule
       const gratFeatures: GeoJSON.Feature[] = [];
       for (let lon = -2; lon <= 20; lon += 2) {
@@ -627,7 +705,7 @@ export function NigeriaGeoMap({
         },
       });
 
-      // Sources
+      // Sources (seeded immediately from live refs to prevent blank initial frames)
       map.addSource('ng-border', { type: 'geojson', data: staticGeo.borderFeature });
       map.addSource('ng-topo-fills', { type: 'geojson', data: topoGeo.fills });
       map.addSource('ng-topo-lines', { type: 'geojson', data: topoGeo.lines });
@@ -636,12 +714,14 @@ export function NigeriaGeoMap({
       map.addSource('ng-state-labels', { type: 'geojson', data: staticGeo.stateLabelsGeo });
       map.addSource('ng-rivers', { type: 'geojson', data: staticGeo.riversGeo });
       map.addSource('ng-discos', { type: 'geojson', data: staticGeo.discosGeo });
-      map.addSource('ng-lines-33', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addSource('ng-lines-132', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addSource('ng-lines-330', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addSource('ng-pulses', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addSource('ng-facilities-3d', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      map.addSource('ng-voltage-labels', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addSource('ng-lines-33', { type: 'geojson', data: linesByVoltageRef.current[33] });
+      map.addSource('ng-lines-132', { type: 'geojson', data: linesByVoltageRef.current[132] });
+      map.addSource('ng-lines-330', { type: 'geojson', data: linesByVoltageRef.current[330] });
+      map.addSource('ng-towers', { type: 'geojson', data: towersGeoRef.current });
+      map.addSource('ng-towers-3d', { type: 'geojson', data: towers3DGeoRef.current });
+      map.addSource('ng-pulses', { type: 'geojson', data: EMPTY_FC });
+      map.addSource('ng-facilities-3d', { type: 'geojson', data: facilities3DGeoRef.current });
+      map.addSource('ng-voltage-labels', { type: 'geojson', data: voltageOverlayGeoRef.current });
 
       // Nigeria base landmass fill (used only in Dark vector mode)
       map.addLayer({
@@ -893,6 +973,105 @@ export function NigeriaGeoMap({
         });
       }
 
+      // === TRANSMISSION TOWERS (multi-tier lattice pylons aligned to WGS84 corridors) ===
+      const towerInitVis = showTowersRef.current ? 'visible' : 'none';
+      map.addLayer({
+        id: 'ng-towers-pad',
+        type: 'circle',
+        source: 'ng-towers',
+        minzoom: 6.0,
+        layout: { visibility: towerInitVis },
+        paint: {
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            6.0, ['*', ['get', 'scale'], 2.2],
+            9.0, ['*', ['get', 'scale'], 3.2],
+            12.0, ['*', ['get', 'scale'], 4.2],
+          ],
+          'circle-color': ['get', 'padColor'],
+          'circle-opacity': 0.28,
+          'circle-stroke-color': ['get', 'padColor'],
+          'circle-stroke-width': 0.9,
+          'circle-stroke-opacity': 0.65,
+        },
+      });
+
+      map.addLayer({
+        id: 'ng-towers-3d',
+        type: 'fill-extrusion',
+        source: 'ng-towers-3d',
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-extrusion-color': ['get', 'color'],
+          'fill-extrusion-base': 0,
+          'fill-extrusion-height': ['get', 'height'],
+          'fill-extrusion-opacity': 0.9,
+          'fill-extrusion-vertical-gradient': true,
+        },
+      });
+
+      const towerTierConfigs: Array<{ id: string; tier: 1 | 2 | 3; minzoom?: number }> = [
+        { id: 'ng-towers-tier-1', tier: 1 },
+        { id: 'ng-towers-tier-2', tier: 2, minzoom: 5.8 },
+        { id: 'ng-towers-tier-3', tier: 3, minzoom: 7.2 },
+      ];
+      for (const cfg of towerTierConfigs) {
+        const layerSpec: maplibregl.SymbolLayerSpecification = {
+          id: cfg.id,
+          type: 'symbol',
+          source: 'ng-towers',
+          filter: ['==', ['get', 'tier'], cfg.tier],
+          layout: {
+            visibility: towerInitVis,
+            'icon-image': ['get', 'icon'],
+            'icon-size': [
+              'interpolate',
+              ['linear'],
+              ['zoom'],
+              4.2, ['*', ['get', 'scale'], 0.42],
+              5.8, ['*', ['get', 'scale'], 0.56],
+              7.2, ['*', ['get', 'scale'], 0.72],
+              9.0, ['*', ['get', 'scale'], 0.88],
+              12.0, ['*', ['get', 'scale'], 1.12],
+            ],
+            'icon-anchor': 'bottom',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+          },
+          paint: {
+            'icon-opacity': 0.96,
+          },
+        };
+        if (cfg.minzoom !== undefined) {
+          layerSpec.minzoom = cfg.minzoom;
+        }
+        map.addLayer(layerSpec);
+      }
+
+      map.addLayer({
+        id: 'ng-towers-labels',
+        type: 'symbol',
+        source: 'ng-towers',
+        minzoom: 8.5,
+        layout: {
+          visibility: towerInitVis,
+          'text-field': ['get', 'towerCode'],
+          'text-size': 8.5,
+          'text-letter-spacing': 0.04,
+          'text-offset': [0, 1.35],
+          'text-anchor': 'top',
+          'text-allow-overlap': false,
+          'text-padding': 4,
+        },
+        paint: {
+          'text-color': '#1e293b',
+          'text-halo-color': '#ffffff',
+          'text-halo-width': 1.8,
+        },
+      });
+
       // Animated geographic power-flow pulses along real corridors
       map.addLayer({
         id: 'ng-pulses-halo',
@@ -924,7 +1103,15 @@ export function NigeriaGeoMap({
         source: 'ng-voltage-labels',
         layout: { visibility: 'visible' },
         paint: {
-          'circle-radius': ['get', 'dotRadius'],
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            4.2, ['*', ['get', 'dotRadius'], 0.82],
+            6.0, ['get', 'dotRadius'],
+            9.5, ['*', ['get', 'dotRadius'], 1.32],
+            13.0, ['*', ['get', 'dotRadius'], 1.68],
+          ],
           'circle-color': ['get', 'dotColor'],
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 2.0,
@@ -1006,6 +1193,73 @@ export function NigeriaGeoMap({
         });
       }
 
+      // Interactions for transmission towers (defer to station markers if overlapping)
+      const towerLayerIds = ['ng-towers-tier-1', 'ng-towers-tier-2', 'ng-towers-tier-3', 'ng-towers-3d'];
+      for (const layerId of towerLayerIds) {
+        map.on('mousemove', layerId, (e) => {
+          const activeFacLayers = facilityLayerIds.filter((id) => Boolean(map.getLayer(id)));
+          const facHit =
+            activeFacLayers.length > 0
+              ? map.queryRenderedFeatures(e.point, { layers: activeFacLayers })
+              : [];
+          if (facHit.length > 0) {
+            setHoveredTower(null);
+            setHoverTowerScreenPos(null);
+            return;
+          }
+          const feat = e.features?.[0];
+          const props = feat?.properties;
+          if (!props) return;
+          map.getCanvas().style.cursor = 'pointer';
+          const lngLat = e.lngLat;
+          const coords: [number, number] =
+            feat.geometry.type === 'Point'
+              ? (feat.geometry.coordinates as [number, number])
+              : [lngLat.lng, lngLat.lat];
+          const p = map.project(coords);
+          setHoveredStation(null);
+          setHoverScreenPos(null);
+          setHoveredTower({
+            id: String(props.id ?? ''),
+            towerCode: String(props.towerCode ?? ''),
+            towerType: String(props.towerType ?? 'Transmission Tower'),
+            lineId: String(props.lineId ?? ''),
+            lineName: String(props.lineName ?? ''),
+            voltageKv: (Number(props.voltageKv) || 132) as VoltageKv,
+            circuits: Number(props.circuits ?? 1),
+            conductor: String(props.conductor ?? 'ACSR'),
+            loadingPct: Number(props.loadingPct ?? 0),
+            flowMw: Number(props.flowMw ?? 0),
+            coordinates: coords,
+          });
+          setHoverTowerScreenPos({ x: p.x, y: p.y - 16 });
+        });
+
+        map.on('mouseleave', layerId, () => {
+          map.getCanvas().style.cursor = '';
+          setHoveredTower(null);
+          setHoverTowerScreenPos(null);
+        });
+
+        map.on('click', layerId, (e) => {
+          const activeFacLayers = facilityLayerIds.filter((id) => Boolean(map.getLayer(id)));
+          const facHit =
+            activeFacLayers.length > 0
+              ? map.queryRenderedFeatures(e.point, { layers: activeFacLayers })
+              : [];
+          if (facHit.length > 0) return;
+          const feat = e.features?.[0];
+          const lineId = feat?.properties?.lineId as string | undefined;
+          const line = NIGERIA_GRID.powerLines.find((l) => l.id === lineId);
+          if (line) {
+            onSelectStation(null);
+            onSelectLine(line);
+            setHoveredTower(null);
+            setHoverTowerScreenPos(null);
+          }
+        });
+      }
+
       // Interactions for transmission corridors
       for (const coreId of coreLayerIds) {
         map.on('mousemove', coreId, () => {
@@ -1015,9 +1269,11 @@ export function NigeriaGeoMap({
           map.getCanvas().style.cursor = '';
         });
         map.on('click', coreId, (e) => {
-          const facHit = map.queryRenderedFeatures(e.point, {
-            layers: facilityLayerIds,
-          });
+          const activeFacLayers = facilityLayerIds.filter((id) => Boolean(map.getLayer(id)));
+          const facHit =
+            activeFacLayers.length > 0
+              ? map.queryRenderedFeatures(e.point, { layers: activeFacLayers })
+              : [];
           if (facHit.length > 0) return;
           const feat = e.features?.[0];
           const id = feat?.properties?.id as string | undefined;
@@ -1031,19 +1287,27 @@ export function NigeriaGeoMap({
 
       // Click empty map to clear selection
       map.on('click', (e) => {
-        const hits = map.queryRenderedFeatures(e.point, {
-          layers: [...facilityLayerIds, ...coreLayerIds],
-        });
+        const queryLayers = [...facilityLayerIds, ...towerLayerIds, ...coreLayerIds].filter((id) =>
+          Boolean(map.getLayer(id))
+        );
+        const hits = queryLayers.length > 0 ? map.queryRenderedFeatures(e.point, { layers: queryLayers }) : [];
         if (hits.length === 0) {
           onSelectStation(null);
           onSelectLine(null);
         }
       });
 
-      setCurrentZoom(map.getZoom());
-      map.on('zoomend', () => {
+      const syncZoomExact = () => {
         setCurrentZoom(map.getZoom());
-      });
+      };
+      const syncZoomThrottled = () => {
+        const z = map.getZoom();
+        setCurrentZoom((prev) => (Math.abs(prev - z) >= 0.12 ? z : prev));
+      };
+      syncZoomExact();
+      map.on('zoom', syncZoomThrottled);
+      map.on('zoomend', syncZoomExact);
+      map.on('resize', syncZoomExact);
 
       setMapReady(true);
     });
@@ -1067,6 +1331,16 @@ export function NigeriaGeoMap({
       src?.setData(linesByVoltage[kv]);
     });
   }, [mapReady, linesByVoltage]);
+
+  // Sync multi-tier transmission tower & 3D tower extrusion sources
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    const towerSrc = map.getSource('ng-towers') as maplibregl.GeoJSONSource | undefined;
+    towerSrc?.setData(towersGeo);
+    const tower3DSrc = map.getSource('ng-towers-3d') as maplibregl.GeoJSONSource | undefined;
+    tower3DSrc?.setData(towers3DGeo);
+  }, [mapReady, towersGeo, towers3DGeo]);
 
   // Sync 3D extruded facility markers & live voltage overlay labels
   useEffect(() => {
@@ -1209,7 +1483,28 @@ export function NigeriaGeoMap({
     if (map.getLayer('ng-facilities-3d')) {
       map.setLayoutProperty('ng-facilities-3d', 'visibility', is3D ? 'visible' : 'none');
     }
-  }, [mapReady, basemap, showDiscos, showTopo, showStateLabels, is3D]);
+
+    // Toggle multi-tier transmission tower markers & adapt tower label colors
+    const towerVis = showTowers ? 'visible' : 'none';
+    for (const id of [
+      'ng-towers-pad',
+      'ng-towers-tier-1',
+      'ng-towers-tier-2',
+      'ng-towers-tier-3',
+      'ng-towers-labels',
+    ]) {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', towerVis);
+      }
+    }
+    if (map.getLayer('ng-towers-3d')) {
+      map.setLayoutProperty('ng-towers-3d', 'visibility', showTowers && is3D ? 'visible' : 'none');
+    }
+    if (map.getLayer('ng-towers-labels')) {
+      map.setPaintProperty('ng-towers-labels', 'text-color', isLight ? '#1e293b' : '#cbd5e1');
+      map.setPaintProperty('ng-towers-labels', 'text-halo-color', labelHalo);
+    }
+  }, [mapReady, basemap, showDiscos, showTopo, showStateLabels, is3D, showTowers]);
 
   // Track map container viewport rect for portaled pop-up positioning & crisp canvas resizing
   useEffect(() => {
@@ -1409,6 +1704,21 @@ export function NigeriaGeoMap({
         }
       : null;
 
+  const hoveredTowerLevel = hoveredTower ? getAlertLevel(hoveredTower.loadingPct) : 'normal';
+  const isTowerHoverInMap =
+    hoverTowerScreenPos &&
+    hoverTowerScreenPos.x >= -24 &&
+    hoverTowerScreenPos.x <= mapRect.w + 24 &&
+    hoverTowerScreenPos.y >= -24 &&
+    hoverTowerScreenPos.y <= mapRect.h + 24;
+  const clampTowerHover =
+    hoverTowerScreenPos && isTowerHoverInMap
+      ? {
+          x: Math.max(130, Math.min(Math.max(130, vw - 130), mapRect.left + hoverTowerScreenPos.x)),
+          y: Math.max(96, Math.min(Math.max(96, vh - 16), mapRect.top + hoverTowerScreenPos.y - 12)),
+        }
+      : null;
+
   const isSelectedInMap =
     selectedScreenPos &&
     selectedScreenPos.x >= -60 &&
@@ -1517,6 +1827,18 @@ export function NigeriaGeoMap({
             Topo
           </button>
         )}
+        {onToggleTowers && (
+          <button
+            id="map-toggle-towers-btn"
+            type="button"
+            className={`mvb-iso ${showTowers ? 'is-active' : ''}`}
+            aria-pressed={showTowers}
+            onClick={onToggleTowers}
+            title="Toggle transmission tower pylon markers across all zoom tiers"
+          >
+            Towers
+          </button>
+        )}
         <button
           id="map-toggle-3d-btn"
           type="button"
@@ -1577,6 +1899,48 @@ export function NigeriaGeoMap({
               {detailMode === 'technical'
                 ? `P ${(hoveredLive?.loadMw ?? 0).toFixed(1)} MW (${hoveredLive?.loadPct ?? 0}%) · V ${(hoveredLive?.busVoltageKv ?? hoveredStation.voltageKv).toFixed(1)} kV (${((hoveredLive?.busVoltageKv ?? hoveredStation.voltageKv) / hoveredStation.voltageKv).toFixed(3)} p.u.)`
                 : `${hoveredLive?.loadPct ?? 0}% capacity used · Click to explore`}
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Portaled Tower Pylon Hover Tooltip */}
+      {typeof document !== 'undefined' &&
+        hoveredTower &&
+        clampTowerHover &&
+        !hoveredStation &&
+        !selectedStation &&
+        createPortal(
+          <div
+            className={`hover-tooltip is-portaled kv-${hoveredTower.voltageKv} ${hoveredTowerLevel === 'alert' ? 'is-warning' : hoveredTowerLevel === 'elevated' ? 'is-elevated' : ''}`}
+            style={{
+              position: 'fixed',
+              left: clampTowerHover.x,
+              top: clampTowerHover.y,
+              transform: 'translate(-50%, -100%)',
+              zIndex: 1190,
+            }}
+          >
+            <div className="hover-tooltip-head">
+              {detailMode === 'technical' ? (
+                <>
+                  <span className="mono">{hoveredTower.towerCode}</span>
+                  <span className="hover-tooltip-kv">{hoveredTower.voltageKv} kV</span>
+                </>
+              ) : (
+                <>
+                  <span>Power Pylon</span>
+                  <span className="hover-tooltip-kv">
+                    {describeLoadNarrative(hoveredTower.loadingPct).label}
+                  </span>
+                </>
+              )}
+            </div>
+            <div className="hover-tooltip-name">{hoveredTower.towerType}</div>
+            <div className="hover-tooltip-meta mono">
+              {detailMode === 'technical'
+                ? `${hoveredTower.lineName} · ${hoveredTower.loadingPct}% · ${hoveredTower.flowMw.toFixed(1)} MW`
+                : `${hoveredTower.lineName} · ${hoveredTower.loadingPct}% load · Click for line`}
             </div>
           </div>,
           document.body

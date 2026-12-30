@@ -395,6 +395,7 @@ export function App() {
           <NigeriaGeoMap
             visibleVoltages={visibleVoltages}
             showDiscos={showDiscos}
+            showTowers={showTowers}
             showPulses={showPulses}
             showStateLabels={showStateLabels}
             annotationMode={annotationMode}
@@ -421,6 +422,7 @@ export function App() {
             }}
             onToggleVoltage={toggleVoltage}
             onSetVoltages={setVisibleVoltages}
+            onToggleTowers={() => setShowTowers((v) => !v)}
           />
 
           {/* Compact Interactive Guided Callout Banner */}
