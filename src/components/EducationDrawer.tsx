@@ -11,7 +11,7 @@ import {
   type SubstationNode,
   type VoltageKv,
 } from '../data/nigeriaGrid';
-import type { GridLesson } from '../data/gridLessons';
+import type { GridLesson, LessonActionType } from '../data/gridLessons';
 import {
   THRESHOLD_ALERT_PCT,
   THRESHOLD_ELEVATED_PCT,
@@ -73,6 +73,11 @@ export interface EducationDrawerProps {
   canGoPrev: boolean;
   canGoNext: boolean;
   progressLabel: string;
+  completedStepIds: Set<string>;
+  masteredLessonIds: Set<string>;
+  onCompleteStep: (stepId: string) => void;
+  onRunLessonAction: (action: LessonActionType) => void;
+  onMasterLesson: (lessonId: string) => void;
 }
 
 type CatalogFilter = 'all' | 'gen' | '330' | '132' | '33';
@@ -186,12 +191,20 @@ export function EducationDrawer({
   canGoPrev,
   canGoNext,
   progressLabel,
+  completedStepIds,
+  masteredLessonIds,
+  onCompleteStep,
+  onRunLessonAction,
+  onMasterLesson,
 }: EducationDrawerProps) {
   const [openAccordions, setOpenAccordions] = useState<Set<ControlAccordionKey>>(
     () => new Set(['voltage'])
   );
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('all');
   const [catalogQuery, setCatalogQuery] = useState('');
+  const [selectedOptionByLesson, setSelectedOptionByLesson] = useState<Record<string, number>>({});
+  const isLessonMastered = masteredLessonIds.has(lesson.id);
+  const pickedOption = selectedOptionByLesson[lesson.id];
 
   const toggleAccordion = (key: ControlAccordionKey) => {
     setOpenAccordions((prev) => {
@@ -451,6 +464,119 @@ export function EducationDrawer({
                 <span className="story-card-label">Why it matters</span>
                 <p>{lesson.whyItMatters}</p>
               </div>
+            </div>
+
+            {/* Interactive Step-by-Step Checklist */}
+            <div className="active-steps-card" role="region" aria-label="Interactive module steps">
+              <div className="active-steps-head">
+                <span className="section-label" style={{ margin: 0 }}>
+                  Interactive Walkthrough
+                </span>
+                <span className="mono active-steps-count">
+                  {lesson.steps.filter((s) => completedStepIds.has(s.id)).length}/{lesson.steps.length} done
+                </span>
+              </div>
+              <ol className="active-steps-list">
+                {lesson.steps.map((step, i) => {
+                  const done = completedStepIds.has(step.id);
+                  return (
+                    <li key={step.id} className={`active-step-item ${done ? 'is-done' : ''}`}>
+                      <button
+                        type="button"
+                        className="active-step-check"
+                        aria-label={`Mark step ${i + 1} ${done ? 'complete' : 'done'}`}
+                        onClick={() => onCompleteStep(step.id)}
+                      >
+                        {done ? '✓' : i + 1}
+                      </button>
+                      <div className="active-step-body">
+                        <strong>{step.title}</strong>
+                        <span>{step.prompt}</span>
+                        {step.actionLabel && step.actionType && (
+                          <button
+                            type="button"
+                            className="active-step-action"
+                            onClick={() => {
+                              onCompleteStep(step.id);
+                              onRunLessonAction(step.actionType!);
+                            }}
+                          >
+                            {step.actionLabel} →
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            {/* Quick Takeaway Check (Active Learning Gate) */}
+            <div
+              id="lesson-quick-check"
+              className={`quick-check-card ${isLessonMastered ? 'is-mastered' : ''}`}
+              role="region"
+              aria-label="Quick Takeaway Check"
+            >
+              <div className="active-steps-head">
+                <span className="section-label" style={{ margin: 0 }}>
+                  Quick Check
+                </span>
+                {isLessonMastered && (
+                  <span className="gb-mastered-pill">Mastered ✓</span>
+                )}
+              </div>
+              <p className="qc-prompt">{lesson.checkQuestion.prompt}</p>
+              <div className="qc-options">
+                {lesson.checkQuestion.options.map((opt, idx) => {
+                  const isSelected = pickedOption === idx;
+                  const isCorrect = idx === lesson.checkQuestion.correctIndex;
+                  const showState = pickedOption !== undefined && (isSelected || isCorrect);
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      className={`qc-option ${
+                        showState
+                          ? isCorrect
+                            ? 'is-correct'
+                            : isSelected
+                              ? 'is-wrong'
+                              : ''
+                          : ''
+                      }`}
+                      onClick={() => {
+                        setSelectedOptionByLesson((prev) => ({
+                          ...prev,
+                          [lesson.id]: idx,
+                        }));
+                        if (isCorrect) {
+                          onMasterLesson(lesson.id);
+                        }
+                      }}
+                    >
+                      <span className="mono qc-letter">
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      <span>{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {pickedOption !== undefined && (
+                <p
+                  className={`qc-feedback ${
+                    pickedOption === lesson.checkQuestion.correctIndex
+                      ? 'is-correct'
+                      : 'is-wrong'
+                  }`}
+                >
+                  {pickedOption === lesson.checkQuestion.correctIndex
+                    ? '✓ Correct — '
+                    : 'Not quite — '}
+                  {lesson.checkQuestion.explanation}
+                </p>
+              )}
             </div>
 
             <p className="lesson-prompt">{lesson.tryPrompt}</p>

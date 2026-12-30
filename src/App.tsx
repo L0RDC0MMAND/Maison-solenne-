@@ -4,13 +4,14 @@ import { EducationDrawer, type DrawerTab } from './components/EducationDrawer';
 import { ComponentInspector } from './components/ComponentInspector';
 import { LessonStepper } from './components/LessonStepper';
 import { BottomMetricCards } from './components/BottomMetricCards';
+import { GuidedCalloutBanner } from './components/GuidedCalloutBanner';
 import {
   NIGERIA_GRID,
   type PowerLine,
   type SubstationNode,
   type VoltageKv,
 } from './data/nigeriaGrid';
-import { GRID_LESSONS, type GridLesson } from './data/gridLessons';
+import { GRID_LESSONS, type GridLesson, type LessonActionType } from './data/gridLessons';
 import {
   computeTelemetrySnapshot,
   type GridTelemetrySnapshot,
@@ -46,6 +47,10 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(true);
+  const [guideStepIndex, setGuideStepIndex] = useState(0);
+  const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(() => new Set());
+  const [masteredLessonIds, setMasteredLessonIds] = useState<Set<string>>(() => new Set());
 
   // Simulated telemetry feed state
   const [isPlaying, setIsPlaying] = useState(true);
@@ -132,6 +137,8 @@ export function App() {
 
   const handleSelectLesson = (lesson: GridLesson) => {
     setActiveLessonId(lesson.id);
+    setGuideStepIndex(0);
+    setGuideOpen(true);
     setCompletedLessonIds((prev) => {
       const next = new Set(prev);
       next.add(lesson.id);
@@ -176,6 +183,71 @@ export function App() {
     }
   };
 
+  const handleCompleteStep = (stepId: string) => {
+    setCompletedStepIds((prev) => {
+      const next = new Set(prev);
+      next.add(stepId);
+      return next;
+    });
+  };
+
+  const handleMasterLesson = (lessonId: string) => {
+    setMasteredLessonIds((prev) => {
+      const next = new Set(prev);
+      next.add(lessonId);
+      return next;
+    });
+    setCompletedLessonIds((prev) => {
+      const next = new Set(prev);
+      next.add(lessonId);
+      return next;
+    });
+  };
+
+  const handleRunLessonAction = (action: LessonActionType) => {
+    switch (action) {
+      case 'show-all':
+        setVisibleVoltages({ 330: true, 132: true, 33: true });
+        break;
+      case 'isolate-330':
+        setVisibleVoltages({ 330: true, 132: false, 33: false });
+        break;
+      case 'isolate-132':
+        setVisibleVoltages({ 330: false, 132: true, 33: false });
+        break;
+      case 'set-normal':
+        handleScenarioChange('normal');
+        break;
+      case 'set-peak':
+        handleScenarioChange('peak');
+        break;
+      case 'set-stress':
+        handleScenarioChange('stress');
+        break;
+      case 'open-controls':
+        setDrawerOpen(true);
+        setActiveTab('overview');
+        break;
+      case 'open-circuit':
+        setDrawerOpen(true);
+        setActiveTab('circuit');
+        break;
+      case 'open-maths':
+        setDrawerOpen(true);
+        setActiveTab('maths');
+        break;
+      case 'open-components':
+        setDrawerOpen(true);
+        setActiveTab('components');
+        break;
+      case 'focus-station':
+        if (activeLesson.focusStationId) {
+          handleSelectStationById(activeLesson.focusStationId, true);
+        }
+        break;
+    }
+  };
+
   const toggleVoltage = (kv: VoltageKv) => {
     setVisibleVoltages((prev) => ({ ...prev, [kv]: !prev[kv] }));
   };
@@ -204,6 +276,16 @@ export function App() {
           </header>
 
           <div className="top-bar-right">
+            <button
+              id="toggle-guide-btn"
+              type="button"
+              className={`inspector-toggle-btn ${guideOpen ? 'is-active' : ''}`}
+              aria-pressed={guideOpen}
+              onClick={() => setGuideOpen((v) => !v)}
+              title="Toggle interactive guided walkthrough banner"
+            >
+              <span>Guide</span>
+            </button>
             <button
               id="toggle-controls-btn"
               type="button"
@@ -258,6 +340,35 @@ export function App() {
             onToggleVoltage={toggleVoltage}
             onSetVoltages={setVisibleVoltages}
           />
+
+          {/* Compact Interactive Guided Callout Banner */}
+          {guideOpen && (
+            <GuidedCalloutBanner
+              lesson={activeLesson}
+              stepIndex={guideStepIndex}
+              completedStepIds={completedStepIds}
+              isMastered={masteredLessonIds.has(activeLesson.id)}
+              onStepIndexChange={setGuideStepIndex}
+              onCompleteStep={handleCompleteStep}
+              onRunAction={handleRunLessonAction}
+              onOpenTakeawayCheck={() => {
+                setDrawerOpen(true);
+                setActiveTab('overview');
+                window.setTimeout(() => {
+                  document
+                    .getElementById('lesson-quick-check')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 80);
+              }}
+              onNextLesson={() => {
+                if (activeIndex < GRID_LESSONS.length - 1) {
+                  handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
+                }
+              }}
+              canGoNext={activeIndex < GRID_LESSONS.length - 1}
+              onDismiss={() => setGuideOpen(false)}
+            />
+          )}
         </div>
 
         {/* Ultra-slim docked bottom strip (~40px) — Modules expand on demand */}
@@ -348,7 +459,12 @@ export function App() {
           }}
           canGoPrev={activeIndex > 0}
           canGoNext={activeIndex < GRID_LESSONS.length - 1}
-          progressLabel={`${completedLessonIds.size}/${GRID_LESSONS.length} done`}
+          progressLabel={`${masteredLessonIds.size}/${GRID_LESSONS.length} mastered`}
+          completedStepIds={completedStepIds}
+          masteredLessonIds={masteredLessonIds}
+          onCompleteStep={handleCompleteStep}
+          onRunLessonAction={handleRunLessonAction}
+          onMasterLesson={handleMasterLesson}
         />
       )}
 

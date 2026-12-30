@@ -3,6 +3,34 @@ import type { TelemetryScenario } from './telemetryEngine';
 import type { AnnotationMode } from '../components/SubstationModel';
 import type { DrawerTab } from '../components/EducationDrawer';
 
+export type LessonActionType =
+  | 'show-all'
+  | 'isolate-330'
+  | 'isolate-132'
+  | 'set-normal'
+  | 'set-peak'
+  | 'set-stress'
+  | 'open-controls'
+  | 'open-circuit'
+  | 'open-maths'
+  | 'open-components'
+  | 'focus-station';
+
+export interface LessonStep {
+  id: string;
+  title: string;
+  prompt: string;
+  actionLabel?: string;
+  actionType?: LessonActionType;
+}
+
+export interface LessonCheck {
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface GridLesson {
   id: string;
   chapter: number;
@@ -20,6 +48,10 @@ export interface GridLesson {
   whyItMatters: string;
   tryPrompt: string;
   keyTakeaway: string;
+  /** Interactive step-by-step visual prompts for guided learning */
+  steps: LessonStep[];
+  /** Quick active-learning check to confirm understanding before advancing */
+  checkQuestion: LessonCheck;
   visibleVoltages: Record<VoltageKv, boolean>;
   showDiscos: boolean;
   showTowers: boolean;
@@ -71,6 +103,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Use the on-map layer buttons (330 Only, 132 Only, All) and watch the 5 live metric cards along the bottom strip.',
     keyTakeaway:
       '76 substations and 85 corridors share one 50.00 Hz heartbeat — supply must equal demand plus losses every instant.',
+    steps: [
+      {
+        id: 'fg-1',
+        title: 'Spot the 3 voltage tiers',
+        prompt: 'Notice red 330 kV, dashed blue 132 kV, and dotted green 33 kV lines across Nigeria.',
+        actionLabel: 'Show All Layers',
+        actionType: 'show-all',
+      },
+      {
+        id: 'fg-2',
+        title: 'Isolate the 330 kV spine',
+        prompt: 'Filter down to 330 kV only to see the bulk backbone carrying power nationwide.',
+        actionLabel: '330 kV Only',
+        actionType: 'isolate-330',
+      },
+      {
+        id: 'fg-3',
+        title: 'Watch the 50 Hz heartbeat',
+        prompt: 'Check the bottom Frequency & Generation cards to see live supply-demand balance.',
+        actionLabel: 'Open Controls',
+        actionType: 'open-controls',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'What happens immediately when national demand exceeds generation?',
+      options: [
+        'Grid frequency dips below 50.00 Hz',
+        '330 kV lines automatically switch to DC',
+        'Line losses drop to zero',
+      ],
+      correctIndex: 0,
+      explanation: 'Rotating generators slow slightly as load pulls extra torque, lowering frequency below 50 Hz.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
@@ -103,6 +168,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Open the Circuit tab to inspect the 4-tier flow diagram and proportional corridor breakdown bars.',
     keyTakeaway:
       'Four ordered tiers move bulk megawatts safely from giant turbines to household sockets with traceable loss accounting.',
+    steps: [
+      {
+        id: 'ft-1',
+        title: 'View the 4-tier flow diagram',
+        prompt: 'Open the Circuit tab to see how GenCos feed 330 kV, 132 kV, and 33 kV tiers.',
+        actionLabel: 'Open Circuit',
+        actionType: 'open-circuit',
+      },
+      {
+        id: 'ft-2',
+        title: 'Compare edge proportions',
+        prompt: 'Check the horizontal bars showing how many corridors connect each tier.',
+        actionLabel: 'Show All Layers',
+        actionType: 'show-all',
+      },
+      {
+        id: 'ft-3',
+        title: 'Inspect a 330 kV hub',
+        prompt: 'Click any red 330 kV dot on the map to trace its upstream and downstream links.',
+        actionLabel: 'Open Catalog',
+        actionType: 'open-components',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'Why does electricity step UP to 330 kV right after leaving a generator?',
+      options: [
+        'To lower current and slash resistive heat loss over long distances',
+        'To make cables physically thinner than phone wires',
+        'To avoid needing transformers in cities',
+      ],
+      correctIndex: 0,
+      explanation: 'Higher voltage lowers current for the same MW, reducing I²R heat losses across long transmission spans.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: false,
@@ -135,6 +233,37 @@ export const GRID_LESSONS: GridLesson[] = [
       'Compare cable thickness and pulse speed between heavily loaded southern lines and lighter northern spurs.',
     keyTakeaway:
       'Ultra-high 330 kV voltage keeps current low, making long-distance north–south energy transfer physically viable.',
+    steps: [
+      {
+        id: 'bb-1',
+        title: 'Isolate the 330 kV highway',
+        prompt: 'Hide lower voltage lines so the national super-grid stands out clearly.',
+        actionLabel: '330 kV Only',
+        actionType: 'isolate-330',
+      },
+      {
+        id: 'bb-2',
+        title: 'Read on-cable MW & % labels',
+        prompt: 'Spot the busiest corridors — thicker red cables carry more live megawatts.',
+      },
+      {
+        id: 'bb-3',
+        title: 'Check the I²R loss formula',
+        prompt: 'Open the Maths tab to inspect a live worked example on a 330 kV line.',
+        actionLabel: 'Open Maths',
+        actionType: 'open-maths',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'If you double transmission voltage for the same MW, what happens to I²R line losses?',
+      options: [
+        'Losses drop to one quarter (1/4)',
+        'Losses double (2×)',
+        'Losses stay unchanged',
+      ],
+      correctIndex: 0,
+      explanation: 'Doubling voltage halves current I, and since losses scale with I², (1/2)² = 1/4.',
+    },
     visibleVoltages: { 330: true, 132: false, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -145,7 +274,7 @@ export const GRID_LESSONS: GridLesson[] = [
     mathTitle: 'Ohmic Line Losses',
     mathFormula: 'P_loss = 3 × I² × R_line',
     mathExplanation:
-      'Because losses scale with current squared, carrying bulk megawatts at 330 kV saves hundreds of MW of wasted heat.',
+      'Because losses scale with current squared, transporting bulk megawatts at 330 kV saves hundreds of MW of wasted heat.',
   },
 
   // ================= CHAPTER 2: REGIONS & POWER FLOW =================
@@ -169,6 +298,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Zoom in past 6.5× to reveal live MW and % load labels directly on the dashed blue 132 kV cables.',
     keyTakeaway:
       'High-voltage highways get power to states; regional 132 kV and 33 kV feeders decide whether neighborhoods stay lit.',
+    steps: [
+      {
+        id: 'rd-1',
+        title: 'Isolate 132 kV regional loops',
+        prompt: 'Switch to 132 kV only to see how sub-transmission reaches state capitals.',
+        actionLabel: '132 kV Only',
+        actionType: 'isolate-132',
+      },
+      {
+        id: 'rd-2',
+        title: 'Compare current ratio',
+        prompt: 'Open Maths to see why 33 kV carries 10× more current than 330 kV per MW.',
+        actionLabel: 'Open Maths',
+        actionType: 'open-maths',
+      },
+      {
+        id: 'rd-3',
+        title: 'Restore all voltage tiers',
+        prompt: 'Turn all layers back on to see how regional loops tie into the 330 kV spine.',
+        actionLabel: 'Show All Layers',
+        actionType: 'show-all',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'For the same MW flow, how does current on a 33 kV feeder compare to a 330 kV line?',
+      options: [
+        '10× higher current',
+        '10× lower current',
+        'Identical current',
+      ],
+      correctIndex: 0,
+      explanation: 'Since I = P / (√3·V·cosφ), reducing voltage by 10× raises current by 10×.',
+    },
     visibleVoltages: { 330: false, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
@@ -201,6 +363,37 @@ export const GRID_LESSONS: GridLesson[] = [
       'Open Controls → Operating Scenario and toggle between Normal and Peak to watch bus voltage and cable thickness respond.',
     keyTakeaway:
       'Evening peak drives higher current, thicker flows, and steeper voltage sag along long distance corridors.',
+    steps: [
+      {
+        id: 'pd-1',
+        title: 'Switch grid to Peak (+18%)',
+        prompt: 'Trigger evening peak demand and watch cable thickness and pulse speed jump.',
+        actionLabel: 'Activate Peak',
+        actionType: 'set-peak',
+      },
+      {
+        id: 'pd-2',
+        title: 'Check voltage sag',
+        prompt: 'Look at the bottom 330 kV Bus Avg card to observe receiving-end voltage droop.',
+      },
+      {
+        id: 'pd-3',
+        title: 'Inspect the loss impact',
+        prompt: 'Open Maths to see efficiency and live thermal loading on the active corridor.',
+        actionLabel: 'Open Maths',
+        actionType: 'open-maths',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'Why does voltage sag more strongly on distant feeders during evening peak?',
+      options: [
+        'Higher current increases voltage drop ΔV = I·Z along the line',
+        'Dams run out of gravity at sunset',
+        'Frequency jumps to 60 Hz automatically',
+      ],
+      correctIndex: 0,
+      explanation: 'Long lines have significant resistance and reactance, so rising current I creates larger ΔV drop.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
@@ -233,6 +426,37 @@ export const GRID_LESSONS: GridLesson[] = [
       'Click any alerted red line or station to inspect its thermal loading gauge, oil temperature, and current (A) in the Inspector.',
     keyTakeaway:
       'Thermal limits are hard physical ceilings; exceeding 85% leaves zero margin if a parallel line trips.',
+    steps: [
+      {
+        id: 'gs-1',
+        title: 'Push grid into Stress (+32%)',
+        prompt: 'Trigger heavy stress to expose overloaded lines and active ≥85% alerts.',
+        actionLabel: 'Activate Stress',
+        actionType: 'set-stress',
+      },
+      {
+        id: 'gs-2',
+        title: 'Count active alerts',
+        prompt: 'Read the red Grid Alerts card at the bottom to track thermal exceedances.',
+      },
+      {
+        id: 'gs-3',
+        title: 'Return to Normal operation',
+        prompt: 'Reset load back to Normal and watch heat alerts clear across corridors.',
+        actionLabel: 'Reset Normal',
+        actionType: 'set-normal',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'What happens if a corridor stays heavily overloaded past its thermal limit?',
+      options: [
+        'It sags dangerously and protective relays trip it offline',
+        'It cools down as current increases',
+        'Its resistance disappears completely',
+      ],
+      correctIndex: 0,
+      explanation: 'I²R heating expands conductors, risking ground faults and relay trips that can cascade across the grid.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: true,
@@ -267,6 +491,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Click Ikeja West to inspect its 3D transformer yard, busbars, and connected outgoing corridors in the Inspector.',
     keyTakeaway:
       'Parallel 330 kV circuits double capacity and give Lagos critical backup protection against single-line faults.',
+    steps: [
+      {
+        id: 'ei-1',
+        title: 'Fly to Ikeja West Hub',
+        prompt: 'Zoom into Lagos to see the parallel 330 kV lines arriving from Egbin.',
+        actionLabel: 'Focus Ikeja West',
+        actionType: 'focus-station',
+      },
+      {
+        id: 'ei-2',
+        title: 'Trace connected feeders',
+        prompt: 'Open the Circuit tab to walk upstream and downstream from Ikeja West.',
+        actionLabel: 'Open Circuit',
+        actionType: 'open-circuit',
+      },
+      {
+        id: 'ei-3',
+        title: 'Inspect the live margin',
+        prompt: 'Check that corridor loading stays below 85% to preserve N−1 backup.',
+        actionLabel: 'Open Maths',
+        actionType: 'open-maths',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'Why do operators target below 80–85% loading on a double-circuit 330 kV corridor?',
+      options: [
+        'So the remaining line can absorb the load if one circuit trips (N−1)',
+        'Because lines cannot carry more than 50% by law',
+        'To reduce the physical weight of the steel towers',
+      ],
+      correctIndex: 0,
+      explanation: 'Keeping headroom guarantees the healthy parallel line survives a single-circuit outage.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -301,6 +558,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Click Jebba or Kainji to open the 3D dam, reservoir, and turbine hall inside the Component Inspector.',
     keyTakeaway:
       'Paired hydro dams turn river flow into dispatchable 330 kV power that balances the entire north–south grid.',
+    steps: [
+      {
+        id: 'hs-1',
+        title: 'Focus Jebba hydro plant',
+        prompt: 'Zoom to the River Niger where Kainji and Jebba tie into the 330 kV spine.',
+        actionLabel: 'Focus Jebba',
+        actionType: 'focus-station',
+      },
+      {
+        id: 'hs-2',
+        title: 'Isolate 330 kV links',
+        prompt: 'Hide lower tiers to trace the clean north–south hydro corridor.',
+        actionLabel: '330 kV Only',
+        actionType: 'isolate-330',
+      },
+      {
+        id: 'hs-3',
+        title: 'View upstream/downstream ties',
+        prompt: 'Check Circuit connections feeding Osogbo south and Birnin Kebbi north.',
+        actionLabel: 'Open Circuit',
+        actionType: 'open-circuit',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'Which two physical variables directly drive hydroelectric power output?',
+      options: [
+        'Water flow rate (Q) and dam head height (H)',
+        'Cable color and ambient wind speed',
+        'Number of nearby DisCo offices',
+      ],
+      correctIndex: 0,
+      explanation: 'P_hydro = η · ρ · g · Q · H increases proportionally with both water flow and elevation drop.',
+    },
     visibleVoltages: { 330: true, 132: false, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -334,6 +624,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Click any 330 kV line and compare Normal vs. Stress mode on the Maths tab to watch efficiency fall as losses climb.',
     keyTakeaway:
       'Thicker bundled conductors reduce resistance R, cutting wasted heat and expanding safe national transfer capacity.',
+    steps: [
+      {
+        id: 'cl-1',
+        title: 'Inspect the live split bar',
+        prompt: 'Open Maths to see Delivered MW vs. I²R Line Loss efficiency.',
+        actionLabel: 'Open Maths',
+        actionType: 'open-maths',
+      },
+      {
+        id: 'cl-2',
+        title: 'Raise load to Peak',
+        prompt: 'Switch to Peak and watch line current (A) and losses (MW) climb live.',
+        actionLabel: 'Activate Peak',
+        actionType: 'set-peak',
+      },
+      {
+        id: 'cl-3',
+        title: 'Return to Normal',
+        prompt: 'Lower demand back to Normal to compare efficiency recovery.',
+        actionLabel: 'Reset Normal',
+        actionType: 'set-normal',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'How do engineers physically increase a transmission line’s safe current rating?',
+      options: [
+        'Using thicker bundled conductors to lower resistance R',
+        'Painting the steel towers brighter colors',
+        'Lowering the transmission voltage to 33 kV',
+      ],
+      correctIndex: 0,
+      explanation: 'Thicker bundled conductors reduce electrical resistance and dissipate heat more effectively.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -369,6 +692,37 @@ export const GRID_LESSONS: GridLesson[] = [
       'In the Inspector’s 3D viewer, click DAM, HG-1, or Bus A/B chips — or toggle Night and Expand for a close-up.',
     keyTakeaway:
       'Fast-ramping hydro dams give Nigeria instant frequency stabilization and emergency grid restart capability.',
+    steps: [
+      {
+        id: 'sk-1',
+        title: 'Open Kainji in 3D Inspector',
+        prompt: 'Focus Kainji to launch the interactive 3D dam, reservoir, and turbine hall.',
+        actionLabel: 'Inspect Kainji',
+        actionType: 'focus-station',
+      },
+      {
+        id: 'sk-2',
+        title: 'Click DAM & HG-1 chips',
+        prompt: 'Orbit inside the 3D view and click component chips to inspect individual assets.',
+      },
+      {
+        id: 'sk-3',
+        title: 'Check the catalog entry',
+        prompt: 'Browse hydro generation assets inside the searchable Grid Catalog.',
+        actionLabel: 'Open Catalog',
+        actionType: 'open-components',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'Why is Kainji critical after a nationwide grid collapse?',
+      options: [
+        'It can black-start dead lines without needing external grid power',
+        'It burns imported diesel fuel faster than gas plants',
+        'It operates disconnected from the 330 kV backbone',
+      ],
+      correctIndex: 0,
+      explanation: 'Hydro units start rapidly using stored water head, allowing operators to re-energize transmission corridors.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: true,
@@ -402,6 +756,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Orbit the 3D thermal plant and click any exhaust stack or transformer bay to inspect live load and oil temperature.',
     keyTakeaway:
       'Coastal gas-fired generation anchors Nigeria’s baseload capacity, making fuel supply critical to grid stability.',
+    steps: [
+      {
+        id: 'se-1',
+        title: 'Open Egbin 3D thermal yard',
+        prompt: 'Inspect the turbine hall, exhaust stacks, and step-up transformer yard.',
+        actionLabel: 'Inspect Egbin',
+        actionType: 'focus-station',
+      },
+      {
+        id: 'se-2',
+        title: 'Test Peak output',
+        prompt: 'Switch to Peak and watch Egbin’s oil temperature and load gauge climb.',
+        actionLabel: 'Activate Peak',
+        actionType: 'set-peak',
+      },
+      {
+        id: 'se-3',
+        title: 'Check thermal efficiency',
+        prompt: 'Review how fuel energy turns into electrical MW in the Maths tab.',
+        actionLabel: 'Open Maths',
+        actionType: 'open-maths',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'What is the biggest operational risk to gas-fired thermal baseload plants like Egbin?',
+      options: [
+        'Gas pipeline disruptions or unit outages cutting national MW immediately',
+        'Excess river water overflowing the spillway',
+        'Low solar irradiance at night',
+      ],
+      correctIndex: 0,
+      explanation: 'Because gas thermal plants supply most baseload MW, fuel supply interruptions immediately reduce grid output.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: false,
     showTowers: true,
@@ -435,6 +822,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Click CTL inside the 3D view and watch the live Frequency and Grid Alerts cards in the bottom strip as you switch scenarios.',
     keyTakeaway:
       'SCADA telemetry and frequency control at Osogbo keep Nigeria’s entire interconnected grid synchronized.',
+    steps: [
+      {
+        id: 'so-1',
+        title: 'Inspect Osogbo NCC in 3D',
+        prompt: 'Focus Osogbo to view its control building, auto-transformers, and BUS A/B.',
+        actionLabel: 'Inspect Osogbo',
+        actionType: 'focus-station',
+      },
+      {
+        id: 'so-2',
+        title: 'Simulate a Stress event',
+        prompt: 'Act as an NCC operator and watch frequency and alerts shift under Stress.',
+        actionLabel: 'Activate Stress',
+        actionType: 'set-stress',
+      },
+      {
+        id: 'so-3',
+        title: 'Stabilize back to Normal',
+        prompt: 'Return the grid to Normal operation once you inspect the alert counts.',
+        actionLabel: 'Reset Normal',
+        actionType: 'set-normal',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'How do Remote Terminal Units (RTUs) help Osogbo NCC protect the grid?',
+      options: [
+        'By streaming live voltage, MW, and Hz data for rapid coordinated action',
+        'By generating electricity directly from cell towers',
+        'By replacing all 330 kV transformers nationwide',
+      ],
+      correctIndex: 0,
+      explanation: 'Real-time SCADA telemetry lets NCC operators spot congestion and stabilize 50 Hz frequency before faults spread.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: false },
     showDiscos: false,
     showTowers: true,
@@ -468,6 +888,39 @@ export const GRID_LESSONS: GridLesson[] = [
       'Click Open Schema in the Inspector to trace the unbroken 4-tier path back up to a 330 kV generation station.',
     keyTakeaway:
       'Every tier — from giant hydro dams to this compact neighborhood pad — must stay healthy to keep lights on.',
+    steps: [
+      {
+        id: 'sd-1',
+        title: 'Inspect the injection pad',
+        prompt: 'Zoom into the Victoria Island 33/11 kV DisCo injection substation in 3D.',
+        actionLabel: 'Inspect Pad',
+        actionType: 'focus-station',
+      },
+      {
+        id: 'sd-2',
+        title: 'Trace back to 330 kV',
+        prompt: 'Open the Circuit tab to walk upward through 132 kV and 330 kV sources.',
+        actionLabel: 'Open Circuit',
+        actionType: 'open-circuit',
+      },
+      {
+        id: 'sd-3',
+        title: 'View the full national grid',
+        prompt: 'Zoom back out with all layers visible to connect the whole journey.',
+        actionLabel: 'Show All Layers',
+        actionType: 'show-all',
+      },
+    ],
+    checkQuestion: {
+      prompt: 'What voltage do street pole transformers deliver after stepping down 11 kV feeders?',
+      options: [
+        '415 V / 230 V for homes and small businesses',
+        '330 kV directly into wall outlets',
+        '132 kV for kitchen appliances',
+      ],
+      correctIndex: 0,
+      explanation: 'Local distribution transformers perform the final step-down from 11 kV to safe household voltage.',
+    },
     visibleVoltages: { 330: true, 132: true, 33: true },
     showDiscos: true,
     showTowers: true,
