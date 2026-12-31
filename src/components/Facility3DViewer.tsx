@@ -6,11 +6,20 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { SubstationNode } from '../data/nigeriaGrid';
 import { getAlertLevel, type StationTelemetry } from '../data/telemetryEngine';
+import type { DetailMode } from '../data/detailMode';
+import type {
+  EquipmentKind,
+  SelectedEquipmentAsset,
+} from '../data/equipmentEducation';
+import { EquipmentBreakdownCard } from './EquipmentBreakdownCard';
 
 export interface Facility3DViewerProps {
   station: SubstationNode;
   /** Optional live/simulated telemetry — falls back to static dataset specifications when omitted */
   live?: StationTelemetry | null;
+  detailMode?: DetailMode;
+  selectedAssetId?: string | null;
+  onSelectEquipment?: (asset: SelectedEquipmentAsset | null) => void;
 }
 
 type ViewPreset = 'iso' | 'bay' | 'switchgear' | 'plan';
@@ -24,7 +33,7 @@ interface FacilityAsset {
   focusPos: [number, number, number];
   camOffset: [number, number, number];
   labelPos: [number, number, number];
-  kind: 'tx' | 'bus' | 'ct' | 'cb' | 'ctl' | 'gen' | 'dam' | 'stack' | 'fence' | 'swg';
+  kind: EquipmentKind;
 }
 
 function statusHex(level: 'normal' | 'elevated' | 'alert'): string {
@@ -699,12 +708,20 @@ function FacilityScene({
  * Interactive 3D Miniature Facility Asset Viewer embedded inside the Component Inspector,
  * with camera presets, clickable machines, floating labels, Day/Night toggle, and Expand modal.
  */
-export function Facility3DViewer({ station, live }: Facility3DViewerProps) {
+export function Facility3DViewer({
+  station,
+  live,
+  detailMode = 'beginner',
+  selectedAssetId: controlledAssetId,
+  onSelectEquipment,
+}: Facility3DViewerProps) {
   const [preset, setPreset] = useState<ViewPreset>('iso');
   const [showLabels, setShowLabels] = useState(true);
   const [night, setNight] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [internalAssetId, setInternalAssetId] = useState<string | null>(null);
+  const selectedAssetId =
+    controlledAssetId !== undefined ? controlledAssetId : internalAssetId;
   const [cameraTarget, setCameraTarget] = useState<{
     pos: [number, number, number];
     target: [number, number, number];
@@ -713,14 +730,32 @@ export function Facility3DViewer({ station, live }: Facility3DViewerProps) {
   const assets = useMemo(() => buildFacilityAssets(station, live), [station, live]);
   const selectedAsset = assets.find((a) => a.id === selectedAssetId) ?? null;
 
+  const setSelectedAsset = (asset: FacilityAsset | null) => {
+    if (controlledAssetId === undefined) {
+      setInternalAssetId(asset?.id ?? null);
+    }
+    onSelectEquipment?.(
+      asset
+        ? {
+            id: asset.id,
+            shortTag: asset.shortTag,
+            label: asset.label,
+            detail: asset.detail,
+            status: asset.status,
+            kind: asset.kind,
+          }
+        : null
+    );
+  };
+
   const handlePreset = (next: ViewPreset) => {
     setPreset(next);
-    setSelectedAssetId(null);
+    setSelectedAsset(null);
     setCameraTarget(PRESET_VIEWS[next]);
   };
 
   const handleSelectAsset = (asset: FacilityAsset) => {
-    setSelectedAssetId(asset.id);
+    setSelectedAsset(asset);
     setCameraTarget({
       pos: [
         asset.focusPos[0] + asset.camOffset[0],
@@ -798,7 +833,7 @@ export function Facility3DViewer({ station, live }: Facility3DViewerProps) {
         </Canvas>
         <p className="facility-3d-hint">
           {showLabels
-            ? 'Drag to orbit · Scroll to zoom · Click any 3D machine or tag'
+            ? 'Drag to orbit · Scroll to zoom · Click any 3D machine or tag for breakdown'
             : 'Labels hidden · Drag to orbit · Scroll to zoom · Click any 3D machine'}
         </p>
       </div>
@@ -821,8 +856,25 @@ export function Facility3DViewer({ station, live }: Facility3DViewerProps) {
         ))}
       </div>
 
-      {/* Focused Asset Detail Strip */}
-      {selectedAsset && (
+      {/* Focused Asset Educational Breakdown (modal shows full breakdown inline; docked renders inside ComponentInspector) */}
+      {selectedAsset && isModal && (
+        <EquipmentBreakdownCard
+          asset={{
+            id: selectedAsset.id,
+            shortTag: selectedAsset.shortTag,
+            label: selectedAsset.label,
+            detail: selectedAsset.detail,
+            status: selectedAsset.status,
+            kind: selectedAsset.kind,
+          }}
+          station={station}
+          live={live}
+          detailMode={detailMode}
+          compact
+          onDismiss={() => handlePreset('iso')}
+        />
+      )}
+      {selectedAsset && !isModal && !onSelectEquipment && (
         <div className="asset-focus-strip">
           <div>
             <strong>{selectedAsset.label}</strong>

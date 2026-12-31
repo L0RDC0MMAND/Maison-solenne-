@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NIGERIA_GRID, formatCoordPair, type PowerLine, type SubstationNode } from '../data/nigeriaGrid';
 import { NIGERIA_GRID_SCHEMA, traceConnectedPowerFlow } from '../data/gridSchema';
 import {
@@ -16,7 +17,9 @@ import {
   friendlyTierName,
   type DetailMode,
 } from '../data/detailMode';
+import type { SelectedEquipmentAsset } from '../data/equipmentEducation';
 import { Facility3DViewer } from './Facility3DViewer';
+import { EquipmentBreakdownCard } from './EquipmentBreakdownCard';
 import { CollapsibleSection } from './CollapsibleSection';
 
 export interface ComponentInspectorProps {
@@ -222,7 +225,30 @@ export function ComponentInspector({
   onOpenCircuitTab,
   onOpenMathsTab,
 }: ComponentInspectorProps) {
+  const [selectedEquipmentState, setSelectedEquipmentState] = useState<{
+    stationId: string;
+    asset: SelectedEquipmentAsset;
+  } | null>(null);
+
   if (!isOpen) return null;
+
+  const activeEquipment =
+    selectedStation && selectedEquipmentState?.stationId === selectedStation.id
+      ? selectedEquipmentState.asset
+      : null;
+
+  const handleSelectEquipment = (asset: SelectedEquipmentAsset | null) => {
+    if (!selectedStation || !asset) {
+      setSelectedEquipmentState(null);
+      return;
+    }
+    setSelectedEquipmentState({ stationId: selectedStation.id, asset });
+    window.setTimeout(() => {
+      document
+        .getElementById('inspector-equipment-breakdown')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 70);
+  };
 
   const isTech = detailMode === 'technical';
   const stationLive = selectedStation && telemetry ? telemetry.stations[selectedStation.id] : null;
@@ -426,9 +452,23 @@ export function ComponentInspector({
                     key={selectedStation.id}
                     station={selectedStation}
                     live={stationLive}
+                    detailMode={detailMode}
+                    selectedAssetId={activeEquipment?.id ?? null}
+                    onSelectEquipment={handleSelectEquipment}
                   />
                 </div>
               </section>
+
+              {/* Selected 3D Switchyard Hardware Educational Breakdown */}
+              {activeEquipment && (
+                <EquipmentBreakdownCard
+                  asset={activeEquipment}
+                  station={selectedStation}
+                  live={stationLive}
+                  detailMode={detailMode}
+                  onDismiss={() => setSelectedEquipmentState(null)}
+                />
+              )}
 
               {/* 2. Narrative Summary / Collapsible Unfiltered Engineering Telemetry */}
               {!isTech ? (
