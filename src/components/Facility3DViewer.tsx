@@ -642,35 +642,40 @@ function FacilityScene({
         </group>
       )}
 
-      {/* Floating 3D Component Labels (Html overlay inside canvas) */}
-      {showLabels &&
-        assets.map((asset) => {
-          const isSel = selectedAssetId === asset.id;
-          return (
-            <Html
-              key={asset.id}
-              position={asset.labelPos}
-              center
-              distanceFactor={9.5}
-              zIndexRange={[10, 0]}
-            >
-              <button
-                type="button"
-                className={`asset-3d-label ${isSel ? 'is-selected' : ''} ${night ? 'is-night' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectAsset(asset);
-                }}
+      {/* Floating 3D Component Labels (compact model-scale tags, completely unmounted when hidden) */}
+      {showLabels && (
+        <group key="f3d-equipment-labels">
+          {assets.map((asset) => {
+            const isSel = selectedAssetId === asset.id;
+            return (
+              <Html
+                key={asset.id}
+                position={asset.labelPos}
+                center
+                occlude={false}
+                zIndexRange={[10, 0]}
+                wrapperClass="asset-3d-label-wrap"
               >
-                <i
-                  className="asset-label-dot"
-                  style={{ backgroundColor: statusHex(asset.status) }}
-                />
-                <span>{asset.label}</span>
-              </button>
-            </Html>
-          );
-        })}
+                <button
+                  type="button"
+                  title={asset.label}
+                  className={`asset-3d-label ${isSel ? 'is-selected' : ''} ${night ? 'is-night' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectAsset(asset);
+                  }}
+                >
+                  <i
+                    className="asset-label-dot"
+                    style={{ backgroundColor: statusHex(asset.status) }}
+                  />
+                  <span>{asset.shortTag}</span>
+                </button>
+              </Html>
+            );
+          })}
+        </group>
+      )}
 
       <OrbitControls
         ref={controlsRef}
@@ -727,7 +732,9 @@ export function Facility3DViewer({ station, live }: Facility3DViewerProps) {
   };
 
   const viewerBody = (isModal: boolean) => (
-    <div className={`facility-3d-shell ${isModal ? 'is-modal' : ''} ${night ? 'is-night' : ''}`}>
+    <div
+      className={`facility-3d-shell ${isModal ? 'is-modal' : ''} ${night ? 'is-night' : ''} ${!showLabels ? 'has-labels-off' : ''}`}
+    >
       {/* Preset & Utility Toolbar */}
       <div className="facility-3d-toolbar" role="group" aria-label="3D View Controls">
         {([
@@ -746,8 +753,11 @@ export function Facility3DViewer({ station, live }: Facility3DViewerProps) {
           </button>
         ))}
         <button
+          id="f3d-labels-toggle-btn"
           type="button"
           className={`f3d-btn ${showLabels ? 'is-active' : ''}`}
+          aria-pressed={showLabels}
+          title={showLabels ? 'Hide 3D equipment labels' : 'Show 3D equipment labels'}
           onClick={() => setShowLabels((v) => !v)}
         >
           Labels
@@ -787,7 +797,9 @@ export function Facility3DViewer({ station, live }: Facility3DViewerProps) {
           />
         </Canvas>
         <p className="facility-3d-hint">
-          Drag to orbit · Scroll to zoom · Click any 3D machine or label
+          {showLabels
+            ? 'Drag to orbit · Scroll to zoom · Click any 3D machine or tag'
+            : 'Labels hidden · Drag to orbit · Scroll to zoom · Click any 3D machine'}
         </p>
       </div>
 
