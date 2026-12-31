@@ -7108,4 +7108,222 @@ input[type='range']::-moz-range-thumb {
   .uml-ov-chip.is-flash {
     animation: none;
   }
+
+  .cs-chevron,
+  .cs-accordion-body {
+    animation: none;
+    transition: none;
+  }
 }
+
+/* =========================================================
+   Reusable Collapsible Accordions (Secondary Controls, Diagnostics & Telemetry)
+   ========================================================= */
+@keyframes csReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cs-accordion {
+  border: 1px solid rgba(148, 179, 214, 0.2);
+  border-left: 3px solid rgba(148, 179, 214, 0.45);
+  border-radius: 5px;
+  background: rgba(10, 16, 28, 0.88);
+  overflow: hidden;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.cs-accordion.is-learning {
+  border-left-color: var(--domain-learning, #818cf8);
+}
+
+.cs-accordion.is-controls {
+  border-left-color: var(--domain-controls, #38bdf8);
+}
+
+.cs-accordion.is-telemetry {
+  border-left-color: var(--domain-telemetry, #10b981);
+}
+
+.cs-accordion.is-nav {
+  border-left-color: var(--domain-nav, #fbbf24);
+}
+
+.cs-accordion.is-open {
+  border-color: rgba(148, 179, 214, 0.34);
+  background: rgba(11, 18, 32, 0.94);
+}
+
+.cs-accordion.is-open.is-learning {
+  border-left-color: var(--domain-learning, #818cf8);
+}
+
+.cs-accordion.is-open.is-controls {
+  border-left-color: var(--domain-controls, #38bdf8);
+}
+
+.cs-accordion.is-open.is-telemetry {
+  border-left-color: var(--domain-telemetry, #10b981);
+}
+
+.cs-accordion.is-open.is-nav {
+  border-left-color: var(--domain-nav, #fbbf24);
+}
+
+.cs-accordion.is-nested {
+  border-width: 1px;
+  border-left-width: 2px;
+  border-radius: 4px;
+  background: rgba(7, 12, 22, 0.72);
+}
+
+.cs-accordion-head {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.cs-accordion.is-nested > .cs-accordion-head {
+  padding: 6.5px 9px;
+}
+
+.cs-accordion-head:hover {
+  background: rgba(24, 38, 60, 0.56);
+}
+
+.cs-accordion-head:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: -2px;
+}
+
+.cs-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cs-tag {
+  flex-shrink: 0;
+}
+
+.cs-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-accordion.is-nested .cs-title {
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  color: #cbd5e1;
+}
+
+.cs-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.cs-summary {
+  font-size: 8.5px;
+  font-weight: 600;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(148, 179, 214, 0.22);
+  background: rgba(148, 179, 214, 0.1);
+  color: #93c5fd;
+  white-space: nowrap;
+}
+
+.cs-summary.tone-live {
+  border-color: rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+}
+
+.cs-summary.tone-warn {
+  border-color: rgba(245, 158, 11, 0.48);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+}
+
+.cs-summary.tone-static {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
+}
+
+.cs-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  font-size: 10px;
+  line-height: 1;
+  color: #94a3b8;
+  transition: transform 0.16s ease, color 0.14s ease;
+}
+
+.cs-accordion.is-open > .cs-accordion-head .cs-chevron {
+  transform: rotate(90deg);
+  color: #e2e8f0;
+}
+
+.cs-accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px 10px;
+  border-top: 1px solid rgba(148, 179, 214, 0.14);
+  background: rgba(6, 11, 20, 0.65);
+  animation: csReveal 0.14s ease-out;
+}
+
+.cs-accordion.is-nested > .cs-accordion-body {
+  padding: 8px 9px 9px;
+}
+
+.cs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cs-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cs-meta-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.42;
+  color: #94a3b8;
+}
+

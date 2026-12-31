@@ -33,6 +33,7 @@ import {
   type DetailMode,
 } from '../data/detailMode';
 import type { AnnotationMode } from './SubstationModel';
+import { CollapsibleSection } from './CollapsibleSection';
 
 export type DrawerTab = 'overview' | 'components' | 'circuit' | 'maths';
 
@@ -456,57 +457,70 @@ export function EducationDrawer({
                         />
                       </div>
                     </div>
-                    {detailMode === 'beginner' ? (
-                      <dl className="mini-spec-grid">
-                        <div className="span-2">
-                          <dt>Route</dt>
-                          <dd>
-                            {selectedLine.fromName} → {selectedLine.toName}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Homes Equivalent</dt>
-                          <dd className="mono">{estimateHomesPowered(liveLine.flowMw)}</dd>
-                        </div>
-                        <div>
-                          <dt>Heat Lost</dt>
-                          <dd className="mono">{liveLine.lossesMw.toFixed(1)} MW</dd>
-                        </div>
-                      </dl>
-                    ) : (
-                      <dl className="mini-spec-grid">
-                        <div className="span-2">
-                          <dt>SCADA Tag · Path</dt>
-                          <dd className="mono">
-                            {selectedLine.scadaTag || selectedLine.id} · {selectedLine.fromName} → {selectedLine.toName}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Active P</dt>
-                          <dd className="mono">{liveLine.flowMw.toFixed(1)} MW</dd>
-                        </div>
-                        <div>
-                          <dt>Apparent S / Q</dt>
-                          <dd className="mono">
-                            {computeApparentMva(liveLine.flowMw).toFixed(1)} MVA / {computeReactiveMvar(liveLine.flowMw).toFixed(1)} MVAr
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>RMS Current I</dt>
-                          <dd className="mono">{liveLine.currentA.toLocaleString()} A</dd>
-                        </div>
-                        <div>
-                          <dt>I²R Loss</dt>
-                          <dd className="mono">{liveLine.lossesMw.toFixed(2)} MW</dd>
-                        </div>
-                        <div className="span-2">
-                          <dt>Conductor &amp; Length</dt>
-                          <dd className="mono">
-                            {selectedLine.conductor || 'ACSR'} · {selectedLine.lengthKm ?? '—'} km · {selectedLine.circuits} cct
-                          </dd>
-                        </div>
-                      </dl>
-                    )}
+                    <CollapsibleSection
+                      id="selected-line-metrics"
+                      title={detailMode === 'technical' ? 'Corridor Telemetry' : 'Route Details'}
+                      domain="telemetry"
+                      nested
+                      summary={
+                        detailMode === 'technical'
+                          ? `${liveLine.flowMw.toFixed(0)} MW · ${liveLine.currentA} A`
+                          : `${selectedLine.lengthKm ?? '—'} km`
+                      }
+                      summaryTone="live"
+                    >
+                      {detailMode === 'beginner' ? (
+                        <dl className="mini-spec-grid">
+                          <div className="span-2">
+                            <dt>Route</dt>
+                            <dd>
+                              {selectedLine.fromName} → {selectedLine.toName}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Homes Equivalent</dt>
+                            <dd className="mono">{estimateHomesPowered(liveLine.flowMw)}</dd>
+                          </div>
+                          <div>
+                            <dt>Heat Lost</dt>
+                            <dd className="mono">{liveLine.lossesMw.toFixed(1)} MW</dd>
+                          </div>
+                        </dl>
+                      ) : (
+                        <dl className="mini-spec-grid">
+                          <div className="span-2">
+                            <dt>SCADA Tag · Path</dt>
+                            <dd className="mono">
+                              {selectedLine.scadaTag || selectedLine.id} · {selectedLine.fromName} → {selectedLine.toName}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Active P</dt>
+                            <dd className="mono">{liveLine.flowMw.toFixed(1)} MW</dd>
+                          </div>
+                          <div>
+                            <dt>Apparent S / Q</dt>
+                            <dd className="mono">
+                              {computeApparentMva(liveLine.flowMw).toFixed(1)} MVA / {computeReactiveMvar(liveLine.flowMw).toFixed(1)} MVAr
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>RMS Current I</dt>
+                            <dd className="mono">{liveLine.currentA.toLocaleString()} A</dd>
+                          </div>
+                          <div>
+                            <dt>I²R Loss</dt>
+                            <dd className="mono">{liveLine.lossesMw.toFixed(2)} MW</dd>
+                          </div>
+                          <div className="span-2">
+                            <dt>Conductor &amp; Length</dt>
+                            <dd className="mono">
+                              {selectedLine.conductor || 'ACSR'} · {selectedLine.lengthKm ?? '—'} km · {selectedLine.circuits} cct
+                            </dd>
+                          </div>
+                        </dl>
+                      )}
+                    </CollapsibleSection>
                   </>
                 );
               })()}
@@ -748,319 +762,330 @@ export function EducationDrawer({
               );
             })()}
 
-            {/* 3. Map Layers & Simulation Controls */}
-            <section className="domain-section is-controls" aria-label="Grid control panels">
-              <div className="domain-section-head">
-                <div className="domain-head-left">
-                  <span className="domain-tag is-controls">Controls</span>
-                  <span className="domain-section-title">Map Layers &amp; Scenario</span>
-                </div>
-                <span className="mono domain-meta-pill">{activeVoltageCount}/3 tiers</span>
-              </div>
-              <div className="domain-section-body">
-                {/* Tidy Collapsible Control Accordions */}
-                <div className="accordion-group" role="region" aria-label="Grid Control Panels">
-              {/* 1. Voltage Layers */}
-              <div className={`ctrl-accordion ${openAccordions.has('voltage') ? 'is-open' : ''}`}>
-                <button
-                  id="accordion-voltage-btn"
-                  type="button"
-                  className="ctrl-accordion-head"
-                  aria-expanded={openAccordions.has('voltage')}
-                  onClick={() => toggleAccordion('voltage')}
-                >
-                  <span className="ctrl-accordion-title">Voltage Layers</span>
-                  <span className="ctrl-accordion-right">
-                    <span className="ctrl-summary-pill mono">{activeVoltageCount}/3 on</span>
-                    <span className="ctrl-chevron" aria-hidden="true">
-                      {openAccordions.has('voltage') ? '−' : '+'}
-                    </span>
-                  </span>
-                </button>
-                {openAccordions.has('voltage') && (
-                  <div className="ctrl-accordion-body">
-                    <p className="section-sub">Switch to connect or isolate a voltage tier.</p>
-                    <div className="switch-row">
-                      {([330, 132, 33] as VoltageKv[]).map((kv) => {
-                        const isPending = activePendingKeys.has(`kv-${kv}`);
-                        return (
-                          <button
-                            key={kv}
-                            id={`toggle-${kv}kv-btn`}
-                            type="button"
-                            className={`wire-switch kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''} ${isPending ? 'is-busy' : ''}`}
-                            aria-pressed={visibleVoltages[kv]}
-                            aria-busy={isPending}
-                            onClick={() => onToggleVoltage(kv)}
-                          >
-                            {isPending ? (
-                              <span className="inline-spinner" aria-hidden="true" />
-                            ) : (
-                              <i className="wire-dot" />
-                            )}
-                            <span>{kv} kV</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 2. Operating Scenario & Feed Controls */}
-              <div className={`ctrl-accordion ${openAccordions.has('scenario') ? 'is-open' : ''}`}>
-                <button
-                  id="accordion-scenario-btn"
-                  type="button"
-                  className="ctrl-accordion-head"
-                  aria-expanded={openAccordions.has('scenario')}
-                  onClick={() => toggleAccordion('scenario')}
-                >
-                  <span className="ctrl-accordion-title">Operating Scenario</span>
-                  <span className="ctrl-accordion-right">
-                    <span className="ctrl-summary-pill mono">
-                      {scenario} · {isPlaying ? `${simSpeed}×` : 'paused'}
-                    </span>
-                    <span className="ctrl-chevron" aria-hidden="true">
-                      {openAccordions.has('scenario') ? '−' : '+'}
-                    </span>
-                  </span>
-                </button>
-                {openAccordions.has('scenario') && (
-                  <div className="ctrl-accordion-body">
-                    <div className="chip-row">
-                      {(['normal', 'peak', 'stress'] as TelemetryScenario[]).map((sc) => (
-                        <button
-                          key={sc}
-                          id={`scenario-${sc}-btn`}
-                          type="button"
-                          className={`chip-btn ${scenario === sc ? 'is-active' : ''}`}
-                          onClick={() => onScenarioChange(sc)}
-                        >
-                          {sc}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="chip-row" style={{ marginTop: 6 }}>
-                      <button
-                        id="tele-play-btn"
-                        type="button"
-                        className={`chip-btn ${isPlaying ? 'is-active' : ''}`}
-                        onClick={onTogglePlaying}
-                      >
-                        {isPlaying ? 'Pause Feed' : 'Play Feed'}
-                      </button>
-                      <button
-                        id="tele-speed-btn"
-                        type="button"
-                        className="chip-btn"
-                        onClick={onCycleSpeed}
-                      >
-                        Speed {simSpeed}×
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 3. Map & Drafting Overlays */}
-              <div className={`ctrl-accordion ${openAccordions.has('overlays') ? 'is-open' : ''}`}>
-                <button
-                  id="accordion-overlays-btn"
-                  type="button"
-                  className="ctrl-accordion-head"
-                  aria-expanded={openAccordions.has('overlays')}
-                  onClick={() => toggleAccordion('overlays')}
-                >
-                  <span className="ctrl-accordion-title">Map Overlays</span>
-                  <span className="ctrl-accordion-right">
-                    <span className="ctrl-summary-pill mono">{activeOverlayCount} active</span>
-                    <span className="ctrl-chevron" aria-hidden="true">
-                      {openAccordions.has('overlays') ? '−' : '+'}
-                    </span>
-                  </span>
-                </button>
-                {openAccordions.has('overlays') && (
-                  <div className="ctrl-accordion-body">
-                    <div className="chip-row">
-                      <button
-                        id="toggle-pulses-btn"
-                        type="button"
-                        className={`chip-btn with-spinner ${showPulses ? 'is-active' : ''} ${activePendingKeys.has('pulses') ? 'is-busy' : ''}`}
-                        aria-pressed={showPulses}
-                        aria-busy={activePendingKeys.has('pulses')}
-                        onClick={onTogglePulses}
-                      >
-                        {activePendingKeys.has('pulses') && (
-                          <span className="inline-spinner" aria-hidden="true" />
-                        )}
-                        <span>Pulses</span>
-                      </button>
-                      <button
-                        id="toggle-discos-btn"
-                        type="button"
-                        className={`chip-btn with-spinner ${showDiscos ? 'is-active' : ''} ${activePendingKeys.has('discos') ? 'is-busy' : ''}`}
-                        aria-pressed={showDiscos}
-                        aria-busy={activePendingKeys.has('discos')}
-                        onClick={onToggleDiscos}
-                      >
-                        {activePendingKeys.has('discos') && (
-                          <span className="inline-spinner" aria-hidden="true" />
-                        )}
-                        <span>DisCos</span>
-                      </button>
-                      <button
-                        id="toggle-towers-btn"
-                        type="button"
-                        className={`chip-btn with-spinner ${showTowers ? 'is-active' : ''} ${activePendingKeys.has('towers') ? 'is-busy' : ''}`}
-                        aria-pressed={showTowers}
-                        aria-busy={activePendingKeys.has('towers')}
-                        onClick={onToggleTowers}
-                      >
-                        {activePendingKeys.has('towers') && (
-                          <span className="inline-spinner" aria-hidden="true" />
-                        )}
-                        <span>Towers</span>
-                      </button>
-                    </div>
-                    <div className="chip-row" style={{ marginTop: 6 }}>
-                      <button
-                        id="toggle-states-btn"
-                        type="button"
-                        className={`chip-btn with-spinner ${showStateLabels ? 'is-active' : ''} ${activePendingKeys.has('states') ? 'is-busy' : ''}`}
-                        aria-pressed={showStateLabels}
-                        aria-busy={activePendingKeys.has('states')}
-                        onClick={onToggleStateLabels}
-                      >
-                        {activePendingKeys.has('states') && (
-                          <span className="inline-spinner" aria-hidden="true" />
-                        )}
-                        <span>State Names</span>
-                      </button>
-                      <button
-                        id="toggle-rotate-btn"
-                        type="button"
-                        className={`chip-btn ${autoRotate ? 'is-active' : ''}`}
-                        onClick={onToggleRotate}
-                      >
-                        Auto Orbit
-                      </button>
-                      <button
-                        id="reset-camera-btn"
-                        type="button"
-                        className="chip-btn"
-                        onClick={onResetView}
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Ink & Shader Settings (Technical mode only) */}
-              {detailMode === 'technical' && (
-                <div className={`ctrl-accordion ${openAccordions.has('ink') ? 'is-open' : ''}`}>
+            {/* 3. Collapsible Secondary Controls (Map Layers, Scenario & Diagnostics) */}
+            <CollapsibleSection
+              id="drawer-controls-accordion"
+              tag="Controls"
+              title="Map Layers &amp; Scenario"
+              domain="controls"
+              summary={`${activeVoltageCount}/3 kV · ${scenario}${isPlaying ? '' : ' · paused'}`}
+              summaryTone="static"
+            >
+              {/* Tidy Collapsible Control Sub-Accordions */}
+              <div className="accordion-group" role="region" aria-label="Grid Control Panels">
+                {/* 1. Voltage Layers */}
+                <div className={`ctrl-accordion ${openAccordions.has('voltage') ? 'is-open' : ''}`}>
                   <button
-                    id="toggle-ink-settings-btn"
+                    id="accordion-voltage-btn"
                     type="button"
                     className="ctrl-accordion-head"
-                    aria-expanded={openAccordions.has('ink')}
-                    onClick={() => toggleAccordion('ink')}
+                    aria-expanded={openAccordions.has('voltage')}
+                    onClick={() => toggleAccordion('voltage')}
                   >
-                    <span className="ctrl-accordion-title">Annotations &amp; Style</span>
+                    <span className="ctrl-accordion-title">Voltage Layers</span>
                     <span className="ctrl-accordion-right">
-                      <span className="ctrl-summary-pill mono">{annotationMode}</span>
+                      <span className="ctrl-summary-pill mono">{activeVoltageCount}/3 on</span>
                       <span className="ctrl-chevron" aria-hidden="true">
-                        {openAccordions.has('ink') ? '−' : '+'}
+                        {openAccordions.has('voltage') ? '−' : '+'}
                       </span>
                     </span>
                   </button>
-                  {openAccordions.has('ink') && (
+                  {openAccordions.has('voltage') && (
                     <div className="ctrl-accordion-body">
-                      <div className="section-label">Labels</div>
-                      <div className="chip-row" style={{ marginBottom: 10 }}>
-                        {(['key', '330', 'all', 'off'] as AnnotationMode[]).map((mode) => (
+                      <p className="section-sub">Switch to connect or isolate a voltage tier.</p>
+                      <div className="switch-row">
+                        {([330, 132, 33] as VoltageKv[]).map((kv) => {
+                          const isPending = activePendingKeys.has(`kv-${kv}`);
+                          return (
+                            <button
+                              key={kv}
+                              id={`toggle-${kv}kv-btn`}
+                              type="button"
+                              className={`wire-switch kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''} ${isPending ? 'is-busy' : ''}`}
+                              aria-pressed={visibleVoltages[kv]}
+                              aria-busy={isPending}
+                              onClick={() => onToggleVoltage(kv)}
+                            >
+                              {isPending ? (
+                                <span className="inline-spinner" aria-hidden="true" />
+                              ) : (
+                                <i className="wire-dot" />
+                              )}
+                              <span>{kv} kV</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. Operating Scenario & Feed Controls */}
+                <div className={`ctrl-accordion ${openAccordions.has('scenario') ? 'is-open' : ''}`}>
+                  <button
+                    id="accordion-scenario-btn"
+                    type="button"
+                    className="ctrl-accordion-head"
+                    aria-expanded={openAccordions.has('scenario')}
+                    onClick={() => toggleAccordion('scenario')}
+                  >
+                    <span className="ctrl-accordion-title">Operating Scenario</span>
+                    <span className="ctrl-accordion-right">
+                      <span className="ctrl-summary-pill mono">
+                        {scenario} · {isPlaying ? `${simSpeed}×` : 'paused'}
+                      </span>
+                      <span className="ctrl-chevron" aria-hidden="true">
+                        {openAccordions.has('scenario') ? '−' : '+'}
+                      </span>
+                    </span>
+                  </button>
+                  {openAccordions.has('scenario') && (
+                    <div className="ctrl-accordion-body">
+                      <div className="chip-row">
+                        {(['normal', 'peak', 'stress'] as TelemetryScenario[]).map((sc) => (
                           <button
-                            key={mode}
-                            id={`annot-${mode}-btn`}
+                            key={sc}
+                            id={`scenario-${sc}-btn`}
                             type="button"
-                            className={`chip-btn ${annotationMode === mode ? 'is-active' : ''}`}
-                            onClick={() => onAnnotationModeChange(mode)}
+                            className={`chip-btn ${scenario === sc ? 'is-active' : ''}`}
+                            onClick={() => onScenarioChange(sc)}
                           >
-                            {mode}
+                            {sc}
                           </button>
                         ))}
                       </div>
-                      <div className="control-row">
-                        <label className="control-label" htmlFor="outline-thickness">
-                          <span>Outline Weight</span>
-                          <span className="control-value">{outlineThickness.toFixed(3)}</span>
-                        </label>
-                        <input
-                          id="outline-thickness"
-                          type="range"
-                          min={0}
-                          max={0.03}
-                          step={0.002}
-                          value={outlineThickness}
-                          onChange={(e) => onOutlineChange(Number(e.target.value))}
-                        />
-                      </div>
-                      <div className="control-row">
-                        <label className="control-label" htmlFor="cel-bands">
-                          <span>Cel Bands</span>
-                          <span className="control-value">{bands}</span>
-                        </label>
-                        <input
-                          id="cel-bands"
-                          type="range"
-                          min={2}
-                          max={5}
-                          step={1}
-                          value={bands}
-                          onChange={(e) => onBandsChange(Number(e.target.value))}
-                        />
-                      </div>
-                      <div className="control-row">
-                        <label className="control-label" htmlFor="light-angle">
-                          <span>Sun Angle</span>
-                          <span className="control-value">{lightAngleDeg}°</span>
-                        </label>
-                        <input
-                          id="light-angle"
-                          type="range"
-                          min={0}
-                          max={360}
-                          step={1}
-                          value={lightAngleDeg}
-                          onChange={(e) => onLightAngleChange(Number(e.target.value))}
-                        />
-                      </div>
-                      <div className="chip-row" style={{ marginTop: 8 }}>
+                      <div className="chip-row" style={{ marginTop: 6 }}>
                         <button
-                          id="toggle-hatching-btn"
+                          id="tele-play-btn"
                           type="button"
-                          className={`chip-btn ${hatching ? 'is-active' : ''}`}
-                          onClick={onToggleHatching}
+                          className={`chip-btn ${isPlaying ? 'is-active' : ''}`}
+                          onClick={onTogglePlaying}
                         >
-                          Ink Hatching: {hatching ? 'On' : 'Off'}
+                          {isPlaying ? 'Pause Feed' : 'Play Feed'}
+                        </button>
+                        <button
+                          id="tele-speed-btn"
+                          type="button"
+                          className="chip-btn"
+                          onClick={onCycleSpeed}
+                        >
+                          Speed {simSpeed}×
                         </button>
                       </div>
                     </div>
                   )}
                 </div>
-              )}
-            </div>
-              </div>
-            </section>
 
-            {/* 4. Live Telemetry KPIs, load capacity gauge & per-voltage breakdown bars */}
-            <GridLoadBreakdownChart
-              telemetry={telemetry}
-              visibleVoltages={visibleVoltages}
-              detailMode={detailMode}
-            />
+                {/* 3. Map Overlays & Diagnostic Toggles */}
+                <div className={`ctrl-accordion ${openAccordions.has('overlays') ? 'is-open' : ''}`}>
+                  <button
+                    id="accordion-overlays-btn"
+                    type="button"
+                    className="ctrl-accordion-head"
+                    aria-expanded={openAccordions.has('overlays')}
+                    onClick={() => toggleAccordion('overlays')}
+                  >
+                    <span className="ctrl-accordion-title">Overlays &amp; Diagnostics</span>
+                    <span className="ctrl-accordion-right">
+                      <span className="ctrl-summary-pill mono">{activeOverlayCount} active</span>
+                      <span className="ctrl-chevron" aria-hidden="true">
+                        {openAccordions.has('overlays') ? '−' : '+'}
+                      </span>
+                    </span>
+                  </button>
+                  {openAccordions.has('overlays') && (
+                    <div className="ctrl-accordion-body">
+                      <div className="chip-row">
+                        <button
+                          id="toggle-pulses-btn"
+                          type="button"
+                          className={`chip-btn with-spinner ${showPulses ? 'is-active' : ''} ${activePendingKeys.has('pulses') ? 'is-busy' : ''}`}
+                          aria-pressed={showPulses}
+                          aria-busy={activePendingKeys.has('pulses')}
+                          onClick={onTogglePulses}
+                        >
+                          {activePendingKeys.has('pulses') && (
+                            <span className="inline-spinner" aria-hidden="true" />
+                          )}
+                          <span>Pulses</span>
+                        </button>
+                        <button
+                          id="toggle-discos-btn"
+                          type="button"
+                          className={`chip-btn with-spinner ${showDiscos ? 'is-active' : ''} ${activePendingKeys.has('discos') ? 'is-busy' : ''}`}
+                          aria-pressed={showDiscos}
+                          aria-busy={activePendingKeys.has('discos')}
+                          onClick={onToggleDiscos}
+                        >
+                          {activePendingKeys.has('discos') && (
+                            <span className="inline-spinner" aria-hidden="true" />
+                          )}
+                          <span>DisCos</span>
+                        </button>
+                        <button
+                          id="toggle-towers-btn"
+                          type="button"
+                          className={`chip-btn with-spinner ${showTowers ? 'is-active' : ''} ${activePendingKeys.has('towers') ? 'is-busy' : ''}`}
+                          aria-pressed={showTowers}
+                          aria-busy={activePendingKeys.has('towers')}
+                          onClick={onToggleTowers}
+                        >
+                          {activePendingKeys.has('towers') && (
+                            <span className="inline-spinner" aria-hidden="true" />
+                          )}
+                          <span>Towers</span>
+                        </button>
+                      </div>
+                      <div className="chip-row" style={{ marginTop: 6 }}>
+                        <button
+                          id="toggle-states-btn"
+                          type="button"
+                          className={`chip-btn with-spinner ${showStateLabels ? 'is-active' : ''} ${activePendingKeys.has('states') ? 'is-busy' : ''}`}
+                          aria-pressed={showStateLabels}
+                          aria-busy={activePendingKeys.has('states')}
+                          onClick={onToggleStateLabels}
+                        >
+                          {activePendingKeys.has('states') && (
+                            <span className="inline-spinner" aria-hidden="true" />
+                          )}
+                          <span>State Names</span>
+                        </button>
+                        <button
+                          id="toggle-rotate-btn"
+                          type="button"
+                          className={`chip-btn ${autoRotate ? 'is-active' : ''}`}
+                          onClick={onToggleRotate}
+                        >
+                          Auto Orbit
+                        </button>
+                        <button
+                          id="reset-camera-btn"
+                          type="button"
+                          className="chip-btn"
+                          onClick={onResetView}
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 4. Ink & Shader Diagnostics (Technical mode only) */}
+                {detailMode === 'technical' && (
+                  <div className={`ctrl-accordion ${openAccordions.has('ink') ? 'is-open' : ''}`}>
+                    <button
+                      id="toggle-ink-settings-btn"
+                      type="button"
+                      className="ctrl-accordion-head"
+                      aria-expanded={openAccordions.has('ink')}
+                      onClick={() => toggleAccordion('ink')}
+                    >
+                      <span className="ctrl-accordion-title">Annotations &amp; Style</span>
+                      <span className="ctrl-accordion-right">
+                        <span className="ctrl-summary-pill mono">{annotationMode}</span>
+                        <span className="ctrl-chevron" aria-hidden="true">
+                          {openAccordions.has('ink') ? '−' : '+'}
+                        </span>
+                      </span>
+                    </button>
+                    {openAccordions.has('ink') && (
+                      <div className="ctrl-accordion-body">
+                        <div className="section-label">Labels</div>
+                        <div className="chip-row" style={{ marginBottom: 10 }}>
+                          {(['key', '330', 'all', 'off'] as AnnotationMode[]).map((mode) => (
+                            <button
+                              key={mode}
+                              id={`annot-${mode}-btn`}
+                              type="button"
+                              className={`chip-btn ${annotationMode === mode ? 'is-active' : ''}`}
+                              onClick={() => onAnnotationModeChange(mode)}
+                            >
+                              {mode}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="control-row">
+                          <label className="control-label" htmlFor="outline-thickness">
+                            <span>Outline Weight</span>
+                            <span className="control-value">{outlineThickness.toFixed(3)}</span>
+                          </label>
+                          <input
+                            id="outline-thickness"
+                            type="range"
+                            min={0}
+                            max={0.03}
+                            step={0.002}
+                            value={outlineThickness}
+                            onChange={(e) => onOutlineChange(Number(e.target.value))}
+                          />
+                        </div>
+                        <div className="control-row">
+                          <label className="control-label" htmlFor="cel-bands">
+                            <span>Cel Bands</span>
+                            <span className="control-value">{bands}</span>
+                          </label>
+                          <input
+                            id="cel-bands"
+                            type="range"
+                            min={2}
+                            max={5}
+                            step={1}
+                            value={bands}
+                            onChange={(e) => onBandsChange(Number(e.target.value))}
+                          />
+                        </div>
+                        <div className="control-row">
+                          <label className="control-label" htmlFor="light-angle">
+                            <span>Sun Angle</span>
+                            <span className="control-value">{lightAngleDeg}°</span>
+                          </label>
+                          <input
+                            id="light-angle"
+                            type="range"
+                            min={0}
+                            max={360}
+                            step={1}
+                            value={lightAngleDeg}
+                            onChange={(e) => onLightAngleChange(Number(e.target.value))}
+                          />
+                        </div>
+                        <div className="chip-row" style={{ marginTop: 8 }}>
+                          <button
+                            id="toggle-hatching-btn"
+                            type="button"
+                            className={`chip-btn ${hatching ? 'is-active' : ''}`}
+                            onClick={onToggleHatching}
+                          >
+                            Ink Hatching: {hatching ? 'On' : 'Off'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </CollapsibleSection>
+
+            {/* 4. Advanced Data Stream: Live Telemetry KPIs, capacity gauge & per-voltage breakdown */}
+            <CollapsibleSection
+              id="drawer-telemetry-stream"
+              tag="Data Stream"
+              title="Live Load Breakdown"
+              domain="telemetry"
+              summary={
+                totalAlerts > 0
+                  ? `${Math.round(telemetry.totalGenerationMw).toLocaleString()} MW · ${totalAlerts} alert${totalAlerts > 1 ? 's' : ''}`
+                  : `${Math.round(telemetry.totalGenerationMw).toLocaleString()} MW · nominal`
+              }
+              summaryTone={totalAlerts > 0 ? 'warn' : 'live'}
+            >
+              <GridLoadBreakdownChart
+                telemetry={telemetry}
+                visibleVoltages={visibleVoltages}
+                detailMode={detailMode}
+              />
+            </CollapsibleSection>
           </div>
         )}
 
@@ -1247,95 +1272,100 @@ export function EducationDrawer({
 
                 {/* Visual 4-tier power-flow architecture with node share bars & transition labels */}
                 <TierArchitectureChart detailMode={detailMode} />
-
-                {/* Proportional corridor breakdown horizontal bar chart */}
-                <EdgeDistributionBars detailMode={detailMode} />
               </div>
             </section>
 
-            {/* Navigation: Interactive Hop-by-Hop Node Tracer */}
+            {/* Secondary Data Stream: Proportional corridor breakdown horizontal bar chart */}
+            <CollapsibleSection
+              id="circuit-edge-breakdown"
+              tag="Data Stream"
+              title="Corridor Distribution"
+              domain="telemetry"
+              summary={`${NIGERIA_GRID_SCHEMA.stats.validEdges} links`}
+              summaryTone="static"
+            >
+              <EdgeDistributionBars detailMode={detailMode} />
+            </CollapsibleSection>
+
+            {/* Diagnostics / Navigation: Interactive Hop-by-Hop Node Tracer */}
             {tracedNode && (
-              <section className="domain-section is-nav" aria-label="Connected topology navigation">
-                <div className="domain-section-head">
-                  <div className="domain-head-left">
-                    <span className="domain-tag is-nav">Navigation</span>
-                    <span className="domain-section-title">
-                      Connected Path · {tracedNode.code}
-                    </span>
-                  </div>
-                </div>
-                <div className="domain-section-body">
-                  <p className="section-sub" style={{ marginBottom: 0 }}>
-                    Upstream &amp; downstream links traced directly from the schema:
-                  </p>
+              <CollapsibleSection
+                id="circuit-topology-tracer"
+                tag="Diagnostics"
+                title={`Path Tracer · ${tracedNode.code}`}
+                domain="nav"
+                summary={`${tracedSubgraph.upstreamNodes.length} in · ${tracedSubgraph.downstreamNodes.length} out`}
+              >
+                <p className="section-sub" style={{ marginBottom: 0 }}>
+                  Upstream &amp; downstream links traced directly from the schema:
+                </p>
 
-                  <div className="trace-group">
-                    <span className="trace-heading">
-                      Upstream sources ({tracedSubgraph.upstreamNodes.length})
-                    </span>
-                    {tracedSubgraph.upstreamNodes.length === 0 ? (
-                      <span className="trace-empty">Primary generation / source node</span>
-                    ) : (
-                      <div className="comp-examples">
-                        {tracedSubgraph.upstreamNodes.map((n) => (
-                          <button
-                            key={n.id}
-                            type="button"
-                            className="comp-link-chip"
-                            onClick={() => onSelectStationById(n.id, true)}
-                          >
-                            ← {n.code}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="trace-group">
-                    <span className="trace-heading">
-                      Downstream feeders ({tracedSubgraph.downstreamNodes.length})
-                    </span>
-                    {tracedSubgraph.downstreamNodes.length === 0 ? (
-                      <span className="trace-empty">Terminal distribution / load endpoint</span>
-                    ) : (
-                      <div className="comp-examples">
-                        {tracedSubgraph.downstreamNodes.map((n) => (
-                          <button
-                            key={n.id}
-                            type="button"
-                            className="comp-link-chip"
-                            onClick={() => onSelectStationById(n.id, true)}
-                          >
-                            → {n.code}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {tracedNode.outgoingEdgeIds.length > 0 && (
-                    <div className="trace-group">
-                      <span className="trace-heading">Outgoing lines</span>
-                      <div className="comp-examples">
-                        {tracedNode.outgoingEdgeIds.slice(0, 6).map((eid) => {
-                          const edge = NIGERIA_GRID_SCHEMA.edgesById[eid];
-                          if (!edge) return null;
-                          return (
-                            <button
-                              key={eid}
-                              type="button"
-                              className="comp-link-chip"
-                              onClick={() => onSelectLineById(eid)}
-                            >
-                              {edge.voltageKv}kV · {edge.toNodeId.replace(/^(ts-|gen-|ds-)/, '')}
-                            </button>
-                          );
-                        })}
-                      </div>
+                <div className="trace-group">
+                  <span className="trace-heading">
+                    Upstream sources ({tracedSubgraph.upstreamNodes.length})
+                  </span>
+                  {tracedSubgraph.upstreamNodes.length === 0 ? (
+                    <span className="trace-empty">Primary generation / source node</span>
+                  ) : (
+                    <div className="comp-examples">
+                      {tracedSubgraph.upstreamNodes.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          className="comp-link-chip"
+                          onClick={() => onSelectStationById(n.id, true)}
+                        >
+                          ← {n.code}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
-              </section>
+
+                <div className="trace-group">
+                  <span className="trace-heading">
+                    Downstream feeders ({tracedSubgraph.downstreamNodes.length})
+                  </span>
+                  {tracedSubgraph.downstreamNodes.length === 0 ? (
+                    <span className="trace-empty">Terminal distribution / load endpoint</span>
+                  ) : (
+                    <div className="comp-examples">
+                      {tracedSubgraph.downstreamNodes.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          className="comp-link-chip"
+                          onClick={() => onSelectStationById(n.id, true)}
+                        >
+                          → {n.code}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {tracedNode.outgoingEdgeIds.length > 0 && (
+                  <div className="trace-group">
+                    <span className="trace-heading">Outgoing lines</span>
+                    <div className="comp-examples">
+                      {tracedNode.outgoingEdgeIds.slice(0, 6).map((eid) => {
+                        const edge = NIGERIA_GRID_SCHEMA.edgesById[eid];
+                        if (!edge) return null;
+                        return (
+                          <button
+                            key={eid}
+                            type="button"
+                            className="comp-link-chip"
+                            onClick={() => onSelectLineById(eid)}
+                          >
+                            {edge.voltageKv}kV · {edge.toNodeId.replace(/^(ts-|gen-|ds-)/, '')}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </CollapsibleSection>
             )}
           </div>
         )}
@@ -1379,93 +1409,86 @@ export function EducationDrawer({
               </div>
             </section>
 
-            {/* Telemetry: Live Worked Example & National Power Balance */}
-            <section className="domain-section is-telemetry" aria-label="Live telemetry calculations">
-              <div className="domain-section-head">
-                <div className="domain-head-left">
-                  <span className="domain-tag is-telemetry">
-                    {detailMode === 'technical' ? 'Telemetry' : 'Summary'}
-                  </span>
-                  <span className="domain-section-title">
-                    {detailMode === 'technical'
-                      ? 'Live Corridor & Balance'
-                      : 'Live Line & Power Balance'}
-                  </span>
-                </div>
-                <span className="mono chart-meta-note">
-                  {(
-                    ((telemetry.totalGenerationMw - telemetry.totalLossesMw) /
-                      Math.max(1, telemetry.totalGenerationMw)) *
-                    100
-                  ).toFixed(1)}
-                  % delivered
-                </span>
-              </div>
-              <div className="domain-section-body">
-                {mathLine && mathLineLive && (
-                  <LinePhysicsGaugeChart
-                    line={mathLine}
-                    live={mathLineLive}
-                    ratingMw={mathRating}
-                    gridFrequencyHz={telemetry.frequencyHz}
-                    isSelected={Boolean(selectedLine)}
-                    detailMode={detailMode}
-                  />
-                )}
+            {/* Telemetry Data Stream: Live Worked Example & National Power Balance */}
+            <CollapsibleSection
+              id="maths-telemetry-stream"
+              tag="Data Stream"
+              title={
+                detailMode === 'technical'
+                  ? 'Live Corridor & Balance'
+                  : 'Live Line & Power Balance'
+              }
+              domain="telemetry"
+              summary={`${(
+                ((telemetry.totalGenerationMw - telemetry.totalLossesMw) /
+                  Math.max(1, telemetry.totalGenerationMw)) *
+                100
+              ).toFixed(1)}% delivered`}
+              summaryTone="live"
+            >
+              {mathLine && mathLineLive && (
+                <LinePhysicsGaugeChart
+                  line={mathLine}
+                  live={mathLineLive}
+                  ratingMw={mathRating}
+                  gridFrequencyHz={telemetry.frequencyHz}
+                  isSelected={Boolean(selectedLine)}
+                  detailMode={detailMode}
+                />
+              )}
 
-                <div className="subsection-divider">
-                  <div className="chart-header-row">
-                    <span className="section-label" style={{ margin: 0 }}>
-                      {detailMode === 'technical'
-                        ? 'National Power Balance (MW / MVA)'
-                        : 'National Supply vs. Heat Loss'}
-                    </span>
-                  </div>
-                  <div className="balance-equation-card mono">
-                    <div>
-                      <span>{detailMode === 'technical' ? 'Gen (P)' : 'Generated'}</span>
-                      <strong>
-                        {detailMode === 'technical'
-                          ? `${telemetry.totalGenerationMw.toLocaleString()} MW`
-                          : estimateHomesPowered(telemetry.totalGenerationMw)}
-                      </strong>
-                    </div>
-                    <span className="balance-op">−</span>
-                    <div>
-                      <span>{detailMode === 'technical' ? 'I²R Loss' : 'Heat Lost'}</span>
-                      <strong className="is-loss">
-                        {detailMode === 'technical'
-                          ? `${telemetry.totalLossesMw.toFixed(1)} MW`
-                          : `${((telemetry.totalLossesMw / Math.max(1, telemetry.totalGenerationMw)) * 100).toFixed(1)}%`}
-                      </strong>
-                    </div>
-                    <span className="balance-op">=</span>
-                    <div>
-                      <span>{detailMode === 'technical' ? 'Net Delivered' : 'Reaches Homes'}</span>
-                      <strong className="is-net">
-                        {detailMode === 'technical'
-                          ? `${(telemetry.totalGenerationMw - telemetry.totalLossesMw).toFixed(0)} MW`
-                          : estimateHomesPowered(
-                              telemetry.totalGenerationMw - telemetry.totalLossesMw
-                            )}
-                      </strong>
-                    </div>
-                  </div>
-                  {detailMode === 'technical' && (
-                    <div className="tech-spec-strip mono" style={{ marginTop: 8 }}>
-                      Apparent S = {computeApparentMva(telemetry.totalGenerationMw).toFixed(0)} MVA ·
-                      Reactive Q = {computeReactiveMvar(telemetry.totalGenerationMw).toFixed(0)} MVAr ·
-                      Loss share ={' '}
-                      {(
-                        (telemetry.totalLossesMw / Math.max(1, telemetry.totalGenerationMw)) *
-                        100
-                      ).toFixed(2)}
-                      %
-                    </div>
-                  )}
+              <div className="subsection-divider">
+                <div className="chart-header-row">
+                  <span className="section-label" style={{ margin: 0 }}>
+                    {detailMode === 'technical'
+                      ? 'National Power Balance (MW / MVA)'
+                      : 'National Supply vs. Heat Loss'}
+                  </span>
                 </div>
+                <div className="balance-equation-card mono">
+                  <div>
+                    <span>{detailMode === 'technical' ? 'Gen (P)' : 'Generated'}</span>
+                    <strong>
+                      {detailMode === 'technical'
+                        ? `${telemetry.totalGenerationMw.toLocaleString()} MW`
+                        : estimateHomesPowered(telemetry.totalGenerationMw)}
+                    </strong>
+                  </div>
+                  <span className="balance-op">−</span>
+                  <div>
+                    <span>{detailMode === 'technical' ? 'I²R Loss' : 'Heat Lost'}</span>
+                    <strong className="is-loss">
+                      {detailMode === 'technical'
+                        ? `${telemetry.totalLossesMw.toFixed(1)} MW`
+                        : `${((telemetry.totalLossesMw / Math.max(1, telemetry.totalGenerationMw)) * 100).toFixed(1)}%`}
+                    </strong>
+                  </div>
+                  <span className="balance-op">=</span>
+                  <div>
+                    <span>{detailMode === 'technical' ? 'Net Delivered' : 'Reaches Homes'}</span>
+                    <strong className="is-net">
+                      {detailMode === 'technical'
+                        ? `${(telemetry.totalGenerationMw - telemetry.totalLossesMw).toFixed(0)} MW`
+                        : estimateHomesPowered(
+                            telemetry.totalGenerationMw - telemetry.totalLossesMw
+                          )}
+                    </strong>
+                  </div>
+                </div>
+                {detailMode === 'technical' && (
+                  <div className="tech-spec-strip mono" style={{ marginTop: 8 }}>
+                    Apparent S = {computeApparentMva(telemetry.totalGenerationMw).toFixed(0)} MVA ·
+                    Reactive Q = {computeReactiveMvar(telemetry.totalGenerationMw).toFixed(0)} MVAr ·
+                    Loss share ={' '}
+                    {(
+                      (telemetry.totalLossesMw / Math.max(1, telemetry.totalGenerationMw)) *
+                      100
+                    ).toFixed(2)}
+                    %
+                  </div>
+                )}
               </div>
-            </section>
+            </CollapsibleSection>
           </div>
         )}
       </div>
