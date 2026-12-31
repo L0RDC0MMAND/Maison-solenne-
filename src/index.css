@@ -3671,48 +3671,21 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
 }
 
-/* 3-column desktop grid when Inspector is open */
-@media (min-width: 1280px) {
-  .paper-stage.has-edu-drawer.dark-control-room.has-inspector {
-    grid-template-columns: minmax(0, 1fr) clamp(296px, 23vw, 340px) clamp(292px, 22vw, 336px);
-  }
-}
-
+/* Component Inspector docks cleanly inside .right-side-dock (never overlays map) */
 .component-inspector {
+  position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100%;
   min-height: 0;
   min-width: 0;
   background: rgba(8, 13, 22, 0.98);
-  border-left: 1px solid rgba(56, 189, 248, 0.28);
-  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.52);
+  border-left: none;
+  box-shadow: none;
   color: #e2e8f0;
   overflow: hidden;
-  z-index: 24;
-  animation: inspectorSlideIn 0.16s ease-out;
-}
-
-@keyframes inspectorSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@media (max-width: 1279px) {
-  .component-inspector {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(344px, 92vw);
-    z-index: 950;
-  }
+  z-index: 1;
 }
 
 .inspector-header {
@@ -4406,14 +4379,8 @@ input[type='range']::-moz-range-thumb {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.paper-stage.dark-control-room.has-edu-drawer:not(.has-inspector) {
-  grid-template-columns: minmax(0, 1fr) clamp(310px, 27vw, 368px);
-}
-
-@media (min-width: 1280px) {
-  .paper-stage.dark-control-room.has-inspector:not(.has-edu-drawer) {
-    grid-template-columns: minmax(0, 1fr) clamp(304px, 26vw, 356px);
-  }
+.paper-stage.dark-control-room.has-right-dock {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 412px);
 }
 
 /* Compact single-row top bar (~42px tall) */
@@ -6249,12 +6216,375 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* =========================================================
+   Unified Right-Side Drawer (Zero Map Overlap + Clean Scroll)
+   ========================================================= */
 
+.geo-map-wrapper,
+.geo-map-canvas {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
 
+.paper-stage.dark-control-room {
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+}
 
+.paper-stage.dark-control-room.has-right-dock {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 412px);
+}
 
+.paper-stage.dark-control-room.has-edu-drawer:not(.has-right-dock) {
+  grid-template-columns: minmax(0, 1fr);
+}
 
+.right-side-dock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: rgba(8, 13, 22, 0.98);
+  border-left: 1px solid rgba(148, 179, 214, 0.24);
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.44);
+  z-index: 24;
+  box-sizing: border-box;
+}
 
+/* Top Tab Switcher Bar inside Right Drawer */
+.rsd-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: rgba(6, 10, 17, 0.98);
+  border-bottom: 1px solid rgba(148, 179, 214, 0.2);
+}
 
+.rsd-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 
+.rsd-tab-group::-webkit-scrollbar {
+  display: none;
+}
 
+.rsd-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 179, 214, 0.2);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #8fa6c1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.rsd-pill:hover {
+  color: #f8fafc;
+  border-color: rgba(148, 179, 214, 0.45);
+}
+
+.rsd-pill.is-open {
+  color: #cbd5e1;
+  border-color: rgba(148, 179, 214, 0.34);
+}
+
+.rsd-pill.is-learning.is-active {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: rgba(129, 140, 248, 0.65);
+  color: #e0e7ff;
+}
+
+.rsd-pill.is-nav.is-active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.68);
+  color: #e0f2fe;
+}
+
+.rsd-pill.is-telemetry.is-active {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.68);
+  color: #d1fae5;
+}
+
+.rsd-close-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 179, 214, 0.24);
+  border-radius: 4px;
+  color: #94a3b8;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rsd-close-btn:hover {
+  color: #f8fafc;
+  border-color: #38bdf8;
+}
+
+/* Docked Guide Slot — sits cleanly above Controls/Inspector, scrolls if tall */
+.rsd-guide-slot {
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  background: rgba(10, 14, 28, 0.96);
+}
+
+.rsd-guide-slot.is-split {
+  flex: 0 0 auto;
+  max-height: 36%;
+  border-bottom: 1px solid rgba(129, 140, 248, 0.34);
+}
+
+.rsd-guide-slot.is-solo {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Strip floating/absolute positioning from GuidedCalloutBanner when docked */
+.right-side-dock .guided-banner {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  max-width: none;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 12px 11px;
+  border: none;
+  border-left: 3px solid var(--domain-learning);
+  border-bottom: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-sizing: border-box;
+}
+
+.right-side-dock .guided-banner.is-mastered {
+  border-left-color: #10b981;
+  border-bottom-color: rgba(16, 185, 129, 0.28);
+}
+
+.right-side-dock .gb-body-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.right-side-dock .gb-text {
+  flex: 0 0 auto;
+}
+
+.right-side-dock .gb-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+/* Solo Guide Storytelling Context Cards */
+.rsd-guide-context {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.rsd-story-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 5px;
+  background: rgba(12, 19, 34, 0.92);
+  border: 1px solid rgba(148, 179, 214, 0.16);
+  border-left: 3px solid #38bdf8;
+}
+
+.rsd-story-card.is-map {
+  border-left-color: #38bdf8;
+}
+
+.rsd-story-card.is-dynamic {
+  border-left-color: #fbbf24;
+}
+
+.rsd-story-card.is-impact {
+  border-left-color: #10b981;
+}
+
+.rsd-story-card p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+.rsd-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+/* Lower Content Slot — Hosts EducationDrawer or ComponentInspector cleanly */
+.rsd-content-slot {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.right-side-dock .edu-drawer,
+.right-side-dock .component-inspector {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  max-height: none;
+  border-left: none;
+  border-top: none;
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: none;
+}
+
+.right-side-dock .edu-tabs {
+  flex: 0 0 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.right-side-dock .edu-tab {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 10px 4px 9px;
+}
+
+.right-side-dock .edu-body,
+.right-side-dock .inspector-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-bottom: 24px;
+}
+
+.right-side-dock .inspector-dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.right-side-dock .inspector-dl dd,
+.right-side-dock .panel-kpi-card,
+.right-side-dock .domain-section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.right-side-dock .edu-footer {
+  flex: 0 0 auto;
+}
+
+/* Custom crisp scrollbars inside the docked drawer */
+.rsd-guide-slot::-webkit-scrollbar,
+.right-side-dock .edu-body::-webkit-scrollbar,
+.right-side-dock .inspector-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rsd-guide-slot::-webkit-scrollbar-track,
+.right-side-dock .edu-body::-webkit-scrollbar-track,
+.right-side-dock .inspector-body::-webkit-scrollbar-track {
+  background: rgba(6, 10, 17, 0.55);
+}
+
+.rsd-guide-slot::-webkit-scrollbar-thumb,
+.right-side-dock .edu-body::-webkit-scrollbar-thumb,
+.right-side-dock .inspector-body::-webkit-scrollbar-thumb {
+  background: rgba(148, 179, 214, 0.28);
+  border-radius: 3px;
+}
+
+.rsd-guide-slot::-webkit-scrollbar-thumb:hover,
+.right-side-dock .edu-body::-webkit-scrollbar-thumb:hover,
+.right-side-dock .inspector-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
+
+/* Narrow / Tablet / Mobile: stack drawer cleanly BELOW map — zero overlap */
+@media (max-width: 860px) {
+  .paper-stage.dark-control-room.has-right-dock {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(48dvh, 1.12fr) minmax(0, 0.88fr);
+  }
+
+  .right-side-dock {
+    border-left: none;
+    border-top: 1px solid rgba(148, 179, 214, 0.28);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.44);
+  }
+
+  .rsd-guide-slot.is-split {
+    max-height: 44%;
+  }
+}
+
+/* Keep top bar cleanly usable on compact screens without clipping */
+@media (max-width: 980px) {
+  .dark-control-room .viewport-top-bar.is-compact {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .dark-control-room .top-bar-right {
+    flex-wrap: wrap;
+  }
+}

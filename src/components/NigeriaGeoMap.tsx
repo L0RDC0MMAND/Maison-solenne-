@@ -1730,6 +1730,7 @@ export function NigeriaGeoMap({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    let rafId = 0;
     const syncSize = () => {
       const r = el.getBoundingClientRect();
       setMapRect({
@@ -1739,12 +1740,24 @@ export function NigeriaGeoMap({
         h: r.height || 600,
       });
       mapRef.current?.resize();
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        const next = el.getBoundingClientRect();
+        setMapRect({
+          left: next.left,
+          top: next.top,
+          w: next.width || 900,
+          h: next.height || 600,
+        });
+        mapRef.current?.resize();
+      });
     };
     syncSize();
     const ro = new ResizeObserver(syncSize);
     ro.observe(el);
     window.addEventListener('resize', syncSize);
     return () => {
+      window.cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener('resize', syncSize);
     };

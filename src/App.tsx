@@ -58,10 +58,21 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [rightPaneTab, setRightPaneTab] = useState<'controls' | 'inspector'>('controls');
   const [guideOpen, setGuideOpen] = useState(true);
   const [guideStepIndex, setGuideStepIndex] = useState(0);
   const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(() => new Set());
   const [masteredLessonIds, setMasteredLessonIds] = useState<Set<string>>(() => new Set());
+
+  const hasRightDock = guideOpen || drawerOpen || inspectorOpen;
+  const effectiveRightTab: 'controls' | 'inspector' | null =
+    drawerOpen && inspectorOpen
+      ? rightPaneTab
+      : inspectorOpen
+        ? 'inspector'
+        : drawerOpen
+          ? 'controls'
+          : null;
 
   // Simulated telemetry feed state
   const [isPlaying, setIsPlaying] = useState(true);
@@ -125,12 +136,18 @@ export function App() {
 
   const handleSelectStation = (station: SubstationNode | null) => {
     setSelectedStation(station);
-    if (station) setInspectorOpen(true);
+    if (station) {
+      setInspectorOpen(true);
+      setRightPaneTab('inspector');
+    }
   };
 
   const handleSelectLine = (line: PowerLine | null) => {
     setSelectedLine(line);
-    if (line) setInspectorOpen(true);
+    if (line) {
+      setInspectorOpen(true);
+      setRightPaneTab('inspector');
+    }
   };
 
   const handleSelectStationById = (id: string, focus = false) => {
@@ -139,6 +156,7 @@ export function App() {
     setSelectedLine(null);
     setSelectedStation(station);
     setInspectorOpen(true);
+    setRightPaneTab('inspector');
     if (!visibleVoltages[station.voltageKv]) {
       setVisibleVoltages((prev) => ({ ...prev, [station.voltageKv]: true }));
     }
@@ -154,6 +172,7 @@ export function App() {
     setSelectedStation(null);
     setSelectedLine(line);
     setInspectorOpen(true);
+    setRightPaneTab('inspector');
     if (!visibleVoltages[line.voltageKv]) {
       setVisibleVoltages((prev) => ({ ...prev, [line.voltageKv]: true }));
     }
@@ -258,18 +277,22 @@ export function App() {
         break;
       case 'open-controls':
         setDrawerOpen(true);
+        setRightPaneTab('controls');
         setActiveTab('overview');
         break;
       case 'open-circuit':
         setDrawerOpen(true);
+        setRightPaneTab('controls');
         setActiveTab('circuit');
         break;
       case 'open-maths':
         setDrawerOpen(true);
+        setRightPaneTab('controls');
         setActiveTab('maths');
         break;
       case 'open-components':
         setDrawerOpen(true);
+        setRightPaneTab('controls');
         setActiveTab('components');
         break;
       case 'focus-station':
@@ -293,7 +316,7 @@ export function App() {
 
   return (
     <main
-      className={`paper-stage dark-control-room mode-${detailMode} ${drawerOpen ? 'has-edu-drawer' : ''} ${inspectorOpen ? 'has-inspector' : ''}`}
+      className={`paper-stage dark-control-room mode-${detailMode} ${hasRightDock ? 'has-right-dock' : ''} ${drawerOpen ? 'has-edu-drawer' : ''} ${inspectorOpen ? 'has-inspector' : ''}`}
     >
       {/* Main full-bleed geospatial MapLibre viewport */}
       <div className="canvas-viewport">
@@ -360,7 +383,7 @@ export function App() {
                 className={`inspector-toggle-btn is-learning-btn ${guideOpen ? 'is-active' : ''}`}
                 aria-pressed={guideOpen}
                 onClick={() => setGuideOpen((v) => !v)}
-                title="Toggle interactive guided walkthrough banner"
+                title="Toggle docked guided walkthrough inside the right drawer"
               >
                 <span className="btn-domain-dot is-learning" aria-hidden="true" />
                 <span>Guide</span>
@@ -370,7 +393,13 @@ export function App() {
                 type="button"
                 className={`inspector-toggle-btn is-nav-btn ${drawerOpen ? 'is-active' : ''}`}
                 aria-pressed={drawerOpen}
-                onClick={() => setDrawerOpen((v) => !v)}
+                onClick={() => {
+                  setDrawerOpen((v) => {
+                    const next = !v;
+                    if (next) setRightPaneTab('controls');
+                    return next;
+                  });
+                }}
                 title="Toggle Controls, Charts & Learning Drawer"
               >
                 <span className="btn-domain-dot is-nav" aria-hidden="true" />
@@ -381,7 +410,13 @@ export function App() {
                 type="button"
                 className={`inspector-toggle-btn is-telemetry-btn ${inspectorOpen ? 'is-active' : ''}`}
                 aria-pressed={inspectorOpen}
-                onClick={() => setInspectorOpen((v) => !v)}
+                onClick={() => {
+                  setInspectorOpen((v) => {
+                    const next = !v;
+                    if (next) setRightPaneTab('inspector');
+                    return next;
+                  });
+                }}
                 title="Toggle dedicated Component Inspector panel"
               >
                 <span className="inspector-dot" aria-hidden="true" />
@@ -418,6 +453,7 @@ export function App() {
               setSelectedStation(station);
               setInspectorOpen(true);
               setDrawerOpen(true);
+              setRightPaneTab('controls');
               setActiveTab('circuit');
             }}
             onToggleVoltage={toggleVoltage}
@@ -425,35 +461,6 @@ export function App() {
             onToggleDiscos={() => setShowDiscos((v) => !v)}
             onToggleTowers={() => setShowTowers((v) => !v)}
           />
-
-          {/* Compact Interactive Guided Callout Banner */}
-          {guideOpen && (
-            <GuidedCalloutBanner
-              lesson={activeLesson}
-              stepIndex={guideStepIndex}
-              completedStepIds={completedStepIds}
-              isMastered={masteredLessonIds.has(activeLesson.id)}
-              onStepIndexChange={setGuideStepIndex}
-              onCompleteStep={handleCompleteStep}
-              onRunAction={handleRunLessonAction}
-              onOpenTakeawayCheck={() => {
-                setDrawerOpen(true);
-                setActiveTab('overview');
-                window.setTimeout(() => {
-                  document
-                    .getElementById('lesson-quick-check')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }, 80);
-              }}
-              onNextLesson={() => {
-                if (canGoNextLesson) {
-                  handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
-                }
-              }}
-              canGoNext={canGoNextLesson}
-              onDismiss={() => setGuideOpen(false)}
-            />
-          )}
         </div>
 
         {/* Ultra-slim docked bottom strip (~40px) — Modules expand on demand */}
@@ -503,103 +510,250 @@ export function App() {
         </div>
       </div>
 
-      {/* Collapsible Right-hand 4-tab Controls & Learning Drawer */}
-      {drawerOpen && (
-        <EducationDrawer
-          lesson={activeLesson}
-          telemetry={telemetry}
-          detailMode={detailMode}
-          onDetailModeChange={handleDetailModeChange}
-          isPlaying={isPlaying}
-          simSpeed={simSpeed}
-          scenario={scenario}
-          visibleVoltages={visibleVoltages}
-          showDiscos={showDiscos}
-          showTowers={showTowers}
-          showPulses={showPulses}
-          showStateLabels={showStateLabels}
-          annotationMode={annotationMode}
-          outlineThickness={outlineThickness}
-          bands={bands}
-          lightAngleDeg={lightAngleDeg}
-          hatching={hatching}
-          autoRotate={autoRotate}
-          selectedStation={selectedStation}
-          selectedLine={selectedLine}
-          onTogglePlaying={() => setIsPlaying((p) => !p)}
-          onCycleSpeed={() => setSimSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))}
-          onScenarioChange={handleScenarioChange}
-          onToggleVoltage={toggleVoltage}
-          onToggleDiscos={() => setShowDiscos((v) => !v)}
-          onToggleTowers={() => setShowTowers((v) => !v)}
-          onTogglePulses={() => setShowPulses((v) => !v)}
-          onToggleStateLabels={() => setShowStateLabels((v) => !v)}
-          onAnnotationModeChange={setAnnotationMode}
-          onOutlineChange={setOutlineThickness}
-          onBandsChange={setBands}
-          onLightAngleChange={setLightAngleDeg}
-          onToggleHatching={() => setHatching((v) => !v)}
-          onToggleRotate={() => setAutoRotate((v) => !v)}
-          onResetView={() => {
-            setSelectedStation(null);
-            setSelectedLine(null);
-            setResetSignal((s) => s + 1);
-          }}
-          onSelectStationById={handleSelectStationById}
-          onSelectLineById={handleSelectLineById}
-          onClearSelection={() => {
-            setSelectedStation(null);
-            setSelectedLine(null);
-          }}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          onPrevLesson={() => {
-            if (activeIndex > 0) handleSelectLesson(GRID_LESSONS[activeIndex - 1]);
-          }}
-          onNextLesson={() => {
-            if (canGoNextLesson) {
-              handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
-            }
-          }}
-          canGoPrev={activeIndex > 0}
-          canGoNext={canGoNextLesson}
-          progressLabel={`${masteredLessonIds.size}/${GRID_LESSONS.length} mastered`}
-          completedStepIds={completedStepIds}
-          masteredLessonIds={masteredLessonIds}
-          onCompleteStep={handleCompleteStep}
-          onRunLessonAction={handleRunLessonAction}
-          onMasterLesson={handleMasterLesson}
-        />
-      )}
+      {/* Unified Dedicated Right-Side Drawer — Docks Guide, Controls & Inspector cleanly off the map */}
+      {hasRightDock && (
+        <aside
+          id="right-side-dock"
+          className="right-side-dock"
+          aria-label="Walkthrough Guide, Controls, and Component Inspector drawer"
+        >
+          <div className="rsd-header">
+            <div className="rsd-tab-group" role="tablist" aria-label="Right drawer sections">
+              <button
+                id="rsd-tab-guide-btn"
+                type="button"
+                className={`rsd-pill is-learning ${guideOpen ? 'is-active' : ''}`}
+                aria-pressed={guideOpen}
+                onClick={() => setGuideOpen((v) => !v)}
+                title={guideOpen ? 'Hide walkthrough guide' : 'Show walkthrough guide'}
+              >
+                <span className="btn-domain-dot is-learning" aria-hidden="true" />
+                <span>Guide</span>
+              </button>
+              <button
+                id="rsd-tab-controls-btn"
+                type="button"
+                role="tab"
+                aria-selected={effectiveRightTab === 'controls'}
+                className={`rsd-pill is-nav ${effectiveRightTab === 'controls' ? 'is-active' : drawerOpen ? 'is-open' : ''}`}
+                onClick={() => {
+                  setDrawerOpen(true);
+                  setRightPaneTab('controls');
+                }}
+                title="Show Controls, Charts & Lesson Drawer"
+              >
+                <span className="btn-domain-dot is-nav" aria-hidden="true" />
+                <span>Controls</span>
+              </button>
+              <button
+                id="rsd-tab-inspector-btn"
+                type="button"
+                role="tab"
+                aria-selected={effectiveRightTab === 'inspector'}
+                className={`rsd-pill is-telemetry ${effectiveRightTab === 'inspector' ? 'is-active' : inspectorOpen ? 'is-open' : ''}`}
+                onClick={() => {
+                  setInspectorOpen(true);
+                  setRightPaneTab('inspector');
+                }}
+                title="Show Component Inspector"
+              >
+                <span className="inspector-dot" aria-hidden="true" />
+                <span>Inspector</span>
+              </button>
+            </div>
+            <button
+              id="rsd-close-all-btn"
+              type="button"
+              className="rsd-close-btn"
+              aria-label="Collapse right drawer"
+              title="Collapse right drawer to maximize map"
+              onClick={() => {
+                setGuideOpen(false);
+                setDrawerOpen(false);
+                setInspectorOpen(false);
+              }}
+            >
+              ×
+            </button>
+          </div>
 
-      {/* Dedicated Right-Hand Component Inspector Panel */}
-      <ComponentInspector
-        isOpen={inspectorOpen}
-        selectedStation={selectedStation}
-        selectedLine={selectedLine}
-        telemetry={telemetry}
-        hasLiveTelemetry={isPlaying}
-        detailMode={detailMode}
-        onClose={() => setInspectorOpen(false)}
-        onClearSelection={() => {
-          setSelectedStation(null);
-          setSelectedLine(null);
-        }}
-        onSelectStationById={handleSelectStationById}
-        onSelectLineById={handleSelectLineById}
-        onZoomStation={(station) => {
-          setFocusTarget(station.coordinates);
-          setFocusSignal((s) => s + 1);
-        }}
-        onOpenCircuitTab={() => {
-          setDrawerOpen(true);
-          setActiveTab('circuit');
-        }}
-        onOpenMathsTab={() => {
-          setDrawerOpen(true);
-          setActiveTab('maths');
-        }}
-      />
+          {guideOpen && (
+            <div
+              className={`rsd-guide-slot ${effectiveRightTab === null ? 'is-solo' : 'is-split'}`}
+            >
+              <GuidedCalloutBanner
+                lesson={activeLesson}
+                stepIndex={guideStepIndex}
+                completedStepIds={completedStepIds}
+                isMastered={masteredLessonIds.has(activeLesson.id)}
+                onStepIndexChange={setGuideStepIndex}
+                onCompleteStep={handleCompleteStep}
+                onRunAction={handleRunLessonAction}
+                onOpenTakeawayCheck={() => {
+                  setDrawerOpen(true);
+                  setRightPaneTab('controls');
+                  setActiveTab('overview');
+                  window.setTimeout(() => {
+                    document
+                      .getElementById('lesson-quick-check')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 80);
+                }}
+                onNextLesson={() => {
+                  if (canGoNextLesson) {
+                    handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
+                  }
+                }}
+                canGoNext={canGoNextLesson}
+                onDismiss={() => setGuideOpen(false)}
+              />
+
+              {effectiveRightTab === null && (
+                <div className="rsd-guide-context">
+                  <div className="rsd-story-card is-map">
+                    <span className="story-card-label mono">On the Map</span>
+                    <p>{activeLesson.onMap}</p>
+                  </div>
+                  <div className="rsd-story-card is-dynamic">
+                    <span className="story-card-label mono">Physical Dynamic</span>
+                    <p>{activeLesson.physicalDynamic}</p>
+                  </div>
+                  <div className="rsd-story-card is-impact">
+                    <span className="story-card-label mono">Why It Matters</span>
+                    <p>{activeLesson.whyItMatters}</p>
+                  </div>
+                  <div className="rsd-quick-actions">
+                    <button
+                      type="button"
+                      className="gb-btn is-primary"
+                      onClick={() => {
+                        setDrawerOpen(true);
+                        setRightPaneTab('controls');
+                      }}
+                    >
+                      Open Controls &amp; Quiz
+                    </button>
+                    <button
+                      type="button"
+                      className="gb-btn"
+                      onClick={() => {
+                        setInspectorOpen(true);
+                        setRightPaneTab('inspector');
+                      }}
+                    >
+                      Open Inspector
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {effectiveRightTab !== null && (
+            <div className="rsd-content-slot">
+              {effectiveRightTab === 'controls' && (
+                <EducationDrawer
+                  lesson={activeLesson}
+                  telemetry={telemetry}
+                  detailMode={detailMode}
+                  onDetailModeChange={handleDetailModeChange}
+                  isPlaying={isPlaying}
+                  simSpeed={simSpeed}
+                  scenario={scenario}
+                  visibleVoltages={visibleVoltages}
+                  showDiscos={showDiscos}
+                  showTowers={showTowers}
+                  showPulses={showPulses}
+                  showStateLabels={showStateLabels}
+                  annotationMode={annotationMode}
+                  outlineThickness={outlineThickness}
+                  bands={bands}
+                  lightAngleDeg={lightAngleDeg}
+                  hatching={hatching}
+                  autoRotate={autoRotate}
+                  selectedStation={selectedStation}
+                  selectedLine={selectedLine}
+                  onTogglePlaying={() => setIsPlaying((p) => !p)}
+                  onCycleSpeed={() => setSimSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))}
+                  onScenarioChange={handleScenarioChange}
+                  onToggleVoltage={toggleVoltage}
+                  onToggleDiscos={() => setShowDiscos((v) => !v)}
+                  onToggleTowers={() => setShowTowers((v) => !v)}
+                  onTogglePulses={() => setShowPulses((v) => !v)}
+                  onToggleStateLabels={() => setShowStateLabels((v) => !v)}
+                  onAnnotationModeChange={setAnnotationMode}
+                  onOutlineChange={setOutlineThickness}
+                  onBandsChange={setBands}
+                  onLightAngleChange={setLightAngleDeg}
+                  onToggleHatching={() => setHatching((v) => !v)}
+                  onToggleRotate={() => setAutoRotate((v) => !v)}
+                  onResetView={() => {
+                    setSelectedStation(null);
+                    setSelectedLine(null);
+                    setResetSignal((s) => s + 1);
+                  }}
+                  onSelectStationById={handleSelectStationById}
+                  onSelectLineById={handleSelectLineById}
+                  onClearSelection={() => {
+                    setSelectedStation(null);
+                    setSelectedLine(null);
+                  }}
+                  activeTab={activeTab}
+                  onTabChange={setActiveTab}
+                  onPrevLesson={() => {
+                    if (activeIndex > 0) handleSelectLesson(GRID_LESSONS[activeIndex - 1]);
+                  }}
+                  onNextLesson={() => {
+                    if (canGoNextLesson) {
+                      handleSelectLesson(GRID_LESSONS[activeIndex + 1]);
+                    }
+                  }}
+                  canGoPrev={activeIndex > 0}
+                  canGoNext={canGoNextLesson}
+                  progressLabel={`${masteredLessonIds.size}/${GRID_LESSONS.length} mastered`}
+                  completedStepIds={completedStepIds}
+                  masteredLessonIds={masteredLessonIds}
+                  onCompleteStep={handleCompleteStep}
+                  onRunLessonAction={handleRunLessonAction}
+                  onMasterLesson={handleMasterLesson}
+                />
+              )}
+
+              {effectiveRightTab === 'inspector' && (
+                <ComponentInspector
+                  isOpen={inspectorOpen}
+                  selectedStation={selectedStation}
+                  selectedLine={selectedLine}
+                  telemetry={telemetry}
+                  hasLiveTelemetry={isPlaying}
+                  detailMode={detailMode}
+                  onClose={() => setInspectorOpen(false)}
+                  onClearSelection={() => {
+                    setSelectedStation(null);
+                    setSelectedLine(null);
+                  }}
+                  onSelectStationById={handleSelectStationById}
+                  onSelectLineById={handleSelectLineById}
+                  onZoomStation={(station) => {
+                    setFocusTarget(station.coordinates);
+                    setFocusSignal((s) => s + 1);
+                  }}
+                  onOpenCircuitTab={() => {
+                    setDrawerOpen(true);
+                    setRightPaneTab('controls');
+                    setActiveTab('circuit');
+                  }}
+                  onOpenMathsTab={() => {
+                    setDrawerOpen(true);
+                    setRightPaneTab('controls');
+                    setActiveTab('maths');
+                  }}
+                />
+              )}
+            </div>
+          )}
+        </aside>
+      )}
     </main>
   );
 }
