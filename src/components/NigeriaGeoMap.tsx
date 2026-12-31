@@ -73,8 +73,14 @@ export interface NigeriaGeoMapProps {
   selectedStation: SubstationNode | null;
   selectedLine: PowerLine | null;
   focusTarget: [number, number] | null;
+  focusZoom?: number;
   focusSignal: number;
+  focusBounds?: [[number, number], [number, number]] | null;
+  boundsSignal?: number;
   resetSignal: number;
+  spotlightStationIds?: string[];
+  spotlightLineIds?: string[];
+  spotlightDiscoId?: string | null;
   onSelectStation: (station: SubstationNode | null) => void;
   onSelectLine: (line: PowerLine | null) => void;
   onZoomStation: (station: SubstationNode) => void;
@@ -235,8 +241,14 @@ export function NigeriaGeoMap({
   selectedStation,
   selectedLine,
   focusTarget,
+  focusZoom = 8.6,
   focusSignal,
+  focusBounds = null,
+  boundsSignal = 0,
   resetSignal,
+  spotlightStationIds,
+  spotlightLineIds,
+  spotlightDiscoId = null,
   onSelectStation,
   onSelectLine,
   onZoomStation,
@@ -298,6 +310,7 @@ export function NigeriaGeoMap({
   const visibleVoltagesRef = useRef(visibleVoltages);
   const selectedStationRef = useRef(selectedStation);
   const isLightBasemapRef = useRef(isLightBasemap);
+  const is3DRef = useRef(is3D);
 
   useEffect(() => {
     telemetryRef.current = telemetry;
@@ -305,6 +318,9 @@ export function NigeriaGeoMap({
   useEffect(() => {
     isLightBasemapRef.current = isLightBasemap;
   }, [isLightBasemap]);
+  useEffect(() => {
+    is3DRef.current = is3D;
+  }, [is3D]);
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
@@ -639,13 +655,16 @@ export function NigeriaGeoMap({
   // Derive active DisCo states from showDiscos to avoid synchronous setState inside effects
   const activeHoveredDiscoId = showDiscos ? hoveredDiscoId : null;
   const activeSelectedDiscoId = showDiscos ? selectedDiscoId : null;
+  const effectiveHighlightDiscoId = showDiscos
+    ? activeSelectedDiscoId ?? spotlightDiscoId
+    : null;
 
   // Dynamic color-coded DisCo franchise zone fills & persistent labels
   const discoGeo = useMemo(
     () =>
       buildDiscoZonesGeoJSON({
         hoveredDiscoId: activeHoveredDiscoId,
-        selectedDiscoId: activeSelectedDiscoId,
+        selectedDiscoId: effectiveHighlightDiscoId,
         totalGenerationMw: telemetry.totalGenerationMw,
         isLightBasemap,
         currentZoom: zoomBucket,
@@ -653,13 +672,53 @@ export function NigeriaGeoMap({
       }),
     [
       activeHoveredDiscoId,
-      activeSelectedDiscoId,
+      effectiveHighlightDiscoId,
       telemetry.totalGenerationMw,
       isLightBasemap,
       zoomBucket,
       detailMode,
     ]
   );
+
+  // Active lesson spotlight GeoJSON for focused corridors & substations
+  const { spotlightLinesGeo, spotlightStationsGeo } = useMemo(() => {
+    const lineIdSet = new Set(spotlightLineIds ?? []);
+    if (selectedLine) lineIdSet.add(selectedLine.id);
+
+    const lineFeatures: GeoJSON.Feature[] = [];
+    for (const line of NIGERIA_GRID.powerLines) {
+      if (!lineIdSet.has(line.id)) continue;
+      lineFeatures.push({
+        type: 'Feature',
+        properties: { id: line.id, voltageKv: line.voltageKv },
+        geometry: {
+          type: 'LineString',
+          coordinates: geoPathsById.get(line.id) ?? line.coordinates,
+        },
+      });
+    }
+
+    const stIdSet = new Set(spotlightStationIds ?? []);
+    if (selectedStation) stIdSet.add(selectedStation.id);
+
+    const stationFeatures: GeoJSON.Feature[] = [];
+    for (const st of NIGERIA_GRID.substations) {
+      if (!stIdSet.has(st.id)) continue;
+      stationFeatures.push({
+        type: 'Feature',
+        properties: { id: st.id, voltageKv: st.voltageKv },
+        geometry: {
+          type: 'Point',
+          coordinates: st.coordinates,
+        },
+      });
+    }
+
+    return {
+      spotlightLinesGeo: { type: 'FeatureCollection', features: lineFeatures } as GeoJSON.FeatureCollection,
+      spotlightStationsGeo: { type: 'FeatureCollection', features: stationFeatures } as GeoJSON.FeatureCollection,
+    };
+  }, [spotlightLineIds, spotlightStationIds, selectedLine, selectedStation, geoPathsById]);
 
   // Live refs so map.on('load') seeds real GeoJSON immediately with zero empty-frame gap
   const linesByVoltageRef = useRef(linesByVoltage);
@@ -669,6 +728,8 @@ export function NigeriaGeoMap({
   const discoLabelsGeoRef = useRef(discoGeo.labelsGeo);
   const facilities3DGeoRef = useRef(facilities3DGeo);
   const voltageOverlayGeoRef = useRef(voltageOverlayGeo);
+  const spotlightLinesGeoRef = useRef(spotlightLinesGeo);
+  const spotlightStationsGeoRef = useRef(spotlightStationsGeo);
   const showTowersRef = useRef(showTowers);
 
   useEffect(() => {
@@ -684,6 +745,10 @@ export function NigeriaGeoMap({
     discoPolygonsGeoRef.current = discoGeo.polygonsGeo;
     discoLabelsGeoRef.current = discoGeo.labelsGeo;
   }, [discoGeo]);
+  useEffect(() => {
+    spotlightLinesGeoRef.current = spotlightLinesGeo;
+    spotlightStationsGeoRef.current = spotlightStationsGeo;
+  }, [spotlightLinesGeo, spotlightStationsGeo]);
   useEffect(() => {
     facilities3DGeoRef.current = facilities3DGeo;
   }, [facilities3DGeo]);
@@ -782,6 +847,8 @@ export function NigeriaGeoMap({
       map.addSource('ng-pulses', { type: 'geojson', data: EMPTY_FC });
       map.addSource('ng-facilities-3d', { type: 'geojson', data: facilities3DGeoRef.current });
       map.addSource('ng-voltage-labels', { type: 'geojson', data: voltageOverlayGeoRef.current });
+      map.addSource('ng-spotlight-lines', { type: 'geojson', data: spotlightLinesGeoRef.current });
+      map.addSource('ng-spotlight-stations', { type: 'geojson', data: spotlightStationsGeoRef.current });
 
       // Nigeria base landmass fill (used only in Dark vector mode)
       map.addLayer({
@@ -1226,6 +1293,69 @@ export function NigeriaGeoMap({
         },
       });
 
+      // === ACTIVE LESSON SPOTLIGHT (glowing beam on focused corridors & halo on focused stations) ===
+      map.addLayer({
+        id: 'ng-spotlight-lines-glow',
+        type: 'line',
+        source: 'ng-spotlight-lines',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#38bdf8',
+          'line-width': 13,
+          'line-blur': 4.5,
+          'line-opacity': 0.58,
+        },
+      });
+      map.addLayer({
+        id: 'ng-spotlight-lines-core',
+        type: 'line',
+        source: 'ng-spotlight-lines',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#f8fafc',
+          'line-width': 2.6,
+          'line-dasharray': [2.4, 1.8],
+          'line-opacity': 0.94,
+        },
+      });
+      map.addLayer({
+        id: 'ng-spotlight-stations-outer',
+        type: 'circle',
+        source: 'ng-spotlight-stations',
+        paint: {
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            4.2, 16,
+            7.0, 22,
+            10.5, 29,
+          ],
+          'circle-color': '#38bdf8',
+          'circle-opacity': 0.24,
+          'circle-blur': 0.45,
+        },
+      });
+      map.addLayer({
+        id: 'ng-spotlight-stations-ring',
+        type: 'circle',
+        source: 'ng-spotlight-stations',
+        paint: {
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            4.2, 10,
+            7.0, 14,
+            10.5, 19,
+          ],
+          'circle-color': 'transparent',
+          'circle-stroke-color': '#f8fafc',
+          'circle-stroke-width': 2.2,
+          'circle-stroke-opacity': 0.95,
+        },
+      });
+
       // === CRISP 2D TOPOGRAPHIC CIRCULAR MARKERS (orange GenCos, red 330kV, blue 132kV, teal 33kV) ===
       map.addLayer({
         id: 'ng-facilities-dots',
@@ -1554,6 +1684,16 @@ export function NigeriaGeoMap({
     discoLblSrc?.setData(discoGeo.labelsGeo);
   }, [mapReady, discoGeo]);
 
+  // Sync active lesson spotlight corridors & substations
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    const spLinesSrc = map.getSource('ng-spotlight-lines') as maplibregl.GeoJSONSource | undefined;
+    spLinesSrc?.setData(spotlightLinesGeo);
+    const spStationsSrc = map.getSource('ng-spotlight-stations') as maplibregl.GeoJSONSource | undefined;
+    spStationsSrc?.setData(spotlightStationsGeo);
+  }, [mapReady, spotlightLinesGeo, spotlightStationsGeo]);
+
   // Dismiss open DisCo coverage popup on Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1717,6 +1857,22 @@ export function NigeriaGeoMap({
       map.setPaintProperty('ng-facilities-voltage-labels', 'text-halo-color', labelHalo);
     }
 
+    // Adapt active lesson spotlight beam & halo contrast for light vs dark basemaps
+    if (map.getLayer('ng-spotlight-lines-glow')) {
+      map.setPaintProperty('ng-spotlight-lines-glow', 'line-color', isLight ? '#0284c7' : '#38bdf8');
+      map.setPaintProperty('ng-spotlight-lines-glow', 'line-opacity', isLight ? 0.42 : 0.58);
+    }
+    if (map.getLayer('ng-spotlight-lines-core')) {
+      map.setPaintProperty('ng-spotlight-lines-core', 'line-color', isLight ? '#0f172a' : '#f8fafc');
+    }
+    if (map.getLayer('ng-spotlight-stations-outer')) {
+      map.setPaintProperty('ng-spotlight-stations-outer', 'circle-color', isLight ? '#0284c7' : '#38bdf8');
+      map.setPaintProperty('ng-spotlight-stations-outer', 'circle-opacity', isLight ? 0.26 : 0.24);
+    }
+    if (map.getLayer('ng-spotlight-stations-ring')) {
+      map.setPaintProperty('ng-spotlight-stations-ring', 'circle-stroke-color', isLight ? '#0f172a' : '#f8fafc');
+    }
+
     // Toggle crisp 2D circular markers vs 3D extruded facilities
     if (map.getLayer('ng-facilities-dots')) {
       map.setLayoutProperty('ng-facilities-dots', 'visibility', is3D ? 'none' : 'visible');
@@ -1842,13 +1998,27 @@ export function NigeriaGeoMap({
     if (!mapReady || !map || focusSignal === 0 || !focusTarget) return;
     map.flyTo({
       center: focusTarget,
-      zoom: 8.6,
-      pitch: is3D ? 56 : 0,
-      bearing: is3D ? -14 : 0,
+      zoom: focusZoom,
+      pitch: is3DRef.current ? 56 : 0,
+      bearing: is3DRef.current ? -14 : 0,
       duration: 900,
       essential: true,
     });
-  }, [mapReady, focusSignal, focusTarget, is3D]);
+  }, [mapReady, focusSignal, focusTarget, focusZoom]);
+
+  // Smooth camera fitBounds for active lesson corridors & multi-station zones
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || boundsSignal === 0 || !focusBounds) return;
+    map.fitBounds(focusBounds, {
+      padding: 84,
+      maxZoom: 10.6,
+      pitch: is3DRef.current ? 36 : 0,
+      bearing: is3DRef.current ? -10 : 0,
+      duration: 900,
+      essential: true,
+    });
+  }, [mapReady, boundsSignal, focusBounds]);
 
   // Smooth camera reset to full Nigeria extent
   useEffect(() => {
@@ -1856,12 +2026,12 @@ export function NigeriaGeoMap({
     if (!mapReady || !map || resetSignal === 0) return;
     map.fitBounds(NIGERIA_FIT_BOUNDS, {
       padding: FIT_PADDING,
-      pitch: is3D ? DEFAULT_PITCH_3D : 0,
-      bearing: is3D ? DEFAULT_BEARING_3D : 0,
+      pitch: is3DRef.current ? DEFAULT_PITCH_3D : 0,
+      bearing: is3DRef.current ? DEFAULT_BEARING_3D : 0,
       duration: 750,
       essential: true,
     });
-  }, [mapReady, resetSignal, is3D]);
+  }, [mapReady, resetSignal]);
 
   // Animate geographic power-flow pulses along smoothed corridors (phase accumulated smoothly per line)
   useEffect(() => {

@@ -56,6 +56,8 @@ export interface GridLesson {
   showDiscos: boolean;
   showTowers: boolean;
   showPulses: boolean;
+  /** Whether state name labels should be shown automatically for this lesson */
+  showStateLabels?: boolean;
   annotationMode: AnnotationMode;
   /**
    * Optional telemetry operating scenario preset.
@@ -64,7 +66,17 @@ export interface GridLesson {
   scenario?: TelemetryScenario;
   preferredTab?: DrawerTab;
   focusStationId?: string;
+  /** Custom zoom level when focusing a single facility */
+  focusZoom?: number;
   highlightLineId?: string;
+  /** Optional DisCo franchise zone ID to highlight alongside this lesson */
+  focusDiscoId?: string;
+  /** Substation IDs highlighted with a dedicated spotlight halo while this lesson is active */
+  spotlightStationIds?: string[];
+  /** Transmission line IDs highlighted with a glowing spotlight casing & auto-framed via fitBounds */
+  spotlightLineIds?: string[];
+  /** Auto-open Component Inspector in the right drawer when entering this lesson */
+  autoOpenInspector?: boolean;
   mathTitle: string;
   mathFormula: string;
   mathExplanation: string;
@@ -209,9 +221,11 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: false,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: '330',
     scenario: 'normal',
     preferredTab: 'circuit',
+    spotlightStationIds: ['gen-egbin', 'ts-ikeja-west', 'ts-osogbo', 'ts-katampe'],
     mathTitle: 'Transformer Step Ratio',
     mathFormula: 'V_2 / V_1 = N_2 / N_1',
     mathExplanation:
@@ -272,9 +286,11 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: '330',
     scenario: 'normal',
     preferredTab: 'overview',
+    spotlightStationIds: ['gen-egbin', 'gen-kainji', 'ts-ikeja-west', 'ts-osogbo', 'ts-katampe', 'ts-benin'],
     mathTitle: 'Ohmic Line Losses',
     mathFormula: 'P_loss = 3 × I² × R_line',
     mathExplanation:
@@ -339,6 +355,7 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: true,
     showTowers: true,
     showPulses: true,
+    showStateLabels: true,
     annotationMode: 'all',
     scenario: 'normal',
     preferredTab: 'overview',
@@ -532,11 +549,15 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: 'key',
     scenario: 'normal',
     preferredTab: 'circuit',
     focusStationId: 'ts-ikeja-west',
     highlightLineId: 'ln-egb-ikw',
+    spotlightStationIds: ['gen-egbin', 'ts-ikeja-west'],
+    spotlightLineIds: ['ln-egb-ikw'],
+    autoOpenInspector: true,
     mathTitle: 'Corridor Loading %',
     mathFormula: 'Loading % = (Flow MW / Rating MW) × 100',
     mathExplanation:
@@ -599,10 +620,15 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: '330',
     scenario: 'normal',
     preferredTab: 'circuit',
     focusStationId: 'gen-jebba',
+    highlightLineId: 'ln-knj-jeb',
+    spotlightStationIds: ['gen-kainji', 'gen-jebba'],
+    spotlightLineIds: ['ln-knj-jeb'],
+    autoOpenInspector: true,
     mathTitle: 'Hydro Transfer Power',
     mathFormula: 'P_hydro = η × ρ × g × Q × H',
     mathExplanation:
@@ -665,10 +691,14 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: 'key',
     scenario: 'peak',
     preferredTab: 'maths',
     highlightLineId: 'ln-egb-ikw',
+    spotlightStationIds: ['gen-egbin', 'ts-ikeja-west'],
+    spotlightLineIds: ['ln-egb-ikw'],
+    autoOpenInspector: true,
     mathTitle: 'Live Three-Phase Ampacity',
     mathFormula: 'I = (P × 1000) / (√3 × V_kV × 0.92)',
     mathExplanation:
@@ -731,10 +761,15 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: 'key',
     scenario: 'normal',
     preferredTab: 'components',
     focusStationId: 'gen-kainji',
+    focusZoom: 9.6,
+    spotlightStationIds: ['gen-kainji'],
+    spotlightLineIds: ['ln-knj-jeb', 'ln-knj-bkb'],
+    autoOpenInspector: true,
     mathTitle: 'Generator Step-Up',
     mathFormula: '16 kV → 330 kV (20.6×)',
     mathExplanation:
@@ -797,10 +832,15 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: 'key',
     scenario: 'normal',
     preferredTab: 'components',
     focusStationId: 'gen-egbin',
+    focusZoom: 9.8,
+    spotlightStationIds: ['gen-egbin'],
+    spotlightLineIds: ['ln-egb-ikw', 'ln-egb-ajh'],
+    autoOpenInspector: true,
     mathTitle: 'Thermal Efficiency',
     mathFormula: 'η_th = P_elec / Q_fuel',
     mathExplanation:
@@ -863,10 +903,15 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: false,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: 'key',
     scenario: 'normal',
     preferredTab: 'overview',
     focusStationId: 'ts-osogbo',
+    focusZoom: 9.2,
+    spotlightStationIds: ['ts-osogbo'],
+    spotlightLineIds: ['ln-ayd-osg', 'ln-ben-osg', 'ln-jeb-osg'],
+    autoOpenInspector: true,
     mathTitle: 'Frequency Droop Control',
     mathFormula: 'Δf / f_0 ≈ −R × (ΔP / P_rated)',
     mathExplanation:
@@ -929,10 +974,16 @@ export const GRID_LESSONS: GridLesson[] = [
     showDiscos: true,
     showTowers: true,
     showPulses: true,
+    showStateLabels: false,
     annotationMode: 'all',
     scenario: 'normal',
     preferredTab: 'circuit',
     focusStationId: 'dist-vi-ekedc',
+    focusZoom: 11.0,
+    focusDiscoId: 'disco-ekedc',
+    spotlightStationIds: ['dist-vi-ekedc', 'ts132-alagbon'],
+    spotlightLineIds: ['ln33-alg-vi'],
+    autoOpenInspector: true,
     mathTitle: 'Final Step-Down',
     mathFormula: '33 kV → 11 kV → 415 V / 230 V',
     mathExplanation:

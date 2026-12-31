@@ -11,6 +11,7 @@ export interface GuidedCalloutBannerProps {
   onOpenTakeawayCheck: () => void;
   onNextLesson: () => void;
   canGoNext: boolean;
+  onRefocus?: () => void;
   onDismiss: () => void;
 }
 
@@ -29,6 +30,7 @@ export function GuidedCalloutBanner({
   onOpenTakeawayCheck,
   onNextLesson,
   canGoNext,
+  onRefocus,
   onDismiss,
 }: GuidedCalloutBannerProps) {
   const steps = lesson.steps;
@@ -111,6 +113,17 @@ export function GuidedCalloutBanner({
         </div>
 
         <div className="gb-actions">
+          {onRefocus && (
+            <button
+              id="guide-refocus-btn"
+              type="button"
+              className="gb-btn is-refocus"
+              title="Re-center map and restore this module's layers & highlights"
+              onClick={onRefocus}
+            >
+              ⌖ Re-focus
+            </button>
+          )}
           {currentStep.actionLabel && currentStep.actionType && (
             <button
               id="guide-action-btn"

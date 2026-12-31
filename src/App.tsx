@@ -27,6 +27,53 @@ import {
   type DetailMode,
 } from './data/detailMode';
 
+function computeLessonBounds(
+  lineIds?: string[],
+  stationIds?: string[]
+): [[number, number], [number, number]] | null {
+  let minLon = Infinity;
+  let maxLon = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+
+  const includePoint = ([lon, lat]: [number, number]) => {
+    if (lon < minLon) minLon = lon;
+    if (lon > maxLon) maxLon = lon;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  };
+
+  if (lineIds?.length) {
+    const idSet = new Set(lineIds);
+    for (const line of NIGERIA_GRID.powerLines) {
+      if (!idSet.has(line.id)) continue;
+      for (const coord of line.coordinates) includePoint(coord);
+    }
+  }
+
+  if (stationIds?.length) {
+    const idSet = new Set(stationIds);
+    for (const st of NIGERIA_GRID.substations) {
+      if (!idSet.has(st.id)) continue;
+      includePoint(st.coordinates);
+    }
+  }
+
+  if (!Number.isFinite(minLon) || !Number.isFinite(minLat)) return null;
+
+  const minSpanLon = 0.28;
+  const minSpanLat = 0.22;
+  const centerLon = (minLon + maxLon) / 2;
+  const centerLat = (minLat + maxLat) / 2;
+  const halfLon = Math.max((maxLon - minLon) / 2, minSpanLon / 2);
+  const halfLat = Math.max((maxLat - minLat) / 2, minSpanLat / 2);
+
+  return [
+    [centerLon - halfLon, centerLat - halfLat],
+    [centerLon + halfLon, centerLat + halfLat],
+  ];
+}
+
 export function App() {
   const [outlineThickness, setOutlineThickness] = useState(0.012);
   const [bands, setBands] = useState(3);
@@ -142,7 +189,10 @@ export function App() {
   const [selectedStation, setSelectedStation] = useState<SubstationNode | null>(null);
   const [selectedLine, setSelectedLine] = useState<PowerLine | null>(null);
   const [focusTarget, setFocusTarget] = useState<[number, number] | null>(null);
+  const [focusZoom, setFocusZoom] = useState<number>(8.6);
   const [focusSignal, setFocusSignal] = useState(0);
+  const [focusBounds, setFocusBounds] = useState<[[number, number], [number, number]] | null>(null);
+  const [boundsSignal, setBoundsSignal] = useState(0);
 
   const activeIndex = Math.max(
     0,
@@ -219,6 +269,7 @@ export function App() {
     }
     if (focus) {
       setFocusTarget(station.coordinates);
+      setFocusZoom(8.6);
       setFocusSignal((s) => s + 1);
     }
   };
@@ -235,6 +286,89 @@ export function App() {
     }
   };
 
+  const handleSyncLessonView = (lesson: GridLesson, showToast = true) => {
+    setVisibleVoltages({ ...lesson.visibleVoltages });
+    setShowDiscos(lesson.showDiscos);
+    setShowTowers(lesson.showTowers);
+    setShowPulses(lesson.showPulses);
+    setShowStateLabels(Boolean(lesson.showStateLabels));
+    setAnnotationMode(lesson.annotationMode);
+    if (lesson.scenario) {
+      handleScenarioChange(lesson.scenario);
+    }
+
+    const highlightLine = lesson.highlightLineId
+      ? NIGERIA_GRID.powerLines.find((l) => l.id === lesson.highlightLineId) ?? null
+      : null;
+    const focusStation = lesson.focusStationId
+      ? NIGERIA_GRID.substations.find((s) => s.id === lesson.focusStationId) ?? null
+      : null;
+
+    if (highlightLine) {
+      setSelectedStation(null);
+      setSelectedLine(highlightLine);
+    } else if (focusStation) {
+      setSelectedLine(null);
+      setSelectedStation(focusStation);
+    } else {
+      setSelectedStation(null);
+      setSelectedLine(null);
+    }
+
+    if (lesson.autoOpenInspector && (highlightLine || focusStation)) {
+      setInspectorOpen(true);
+      setRightPaneTab('inspector');
+    }
+
+    if (lesson.chapter === 3 && lesson.spotlightLineIds?.length) {
+      const bounds = computeLessonBounds(
+        lesson.spotlightLineIds,
+        lesson.spotlightStationIds
+      );
+      if (bounds) {
+        setFocusBounds(bounds);
+        setBoundsSignal((s) => s + 1);
+      } else if (focusStation) {
+        setFocusTarget(focusStation.coordinates);
+        setFocusZoom(lesson.focusZoom ?? 8.6);
+        setFocusSignal((s) => s + 1);
+      }
+    } else if (focusStation) {
+      setFocusTarget(focusStation.coordinates);
+      setFocusZoom(lesson.focusZoom ?? 8.8);
+      setFocusSignal((s) => s + 1);
+    } else if (lesson.focusDiscoId && lesson.spotlightStationIds?.length) {
+      const bounds = computeLessonBounds(
+        lesson.spotlightLineIds,
+        lesson.spotlightStationIds
+      );
+      if (bounds) {
+        setFocusBounds(bounds);
+        setBoundsSignal((s) => s + 1);
+      } else {
+        setResetSignal((s) => s + 1);
+      }
+    } else {
+      setResetSignal((s) => s + 1);
+    }
+
+    if (showToast) {
+      const activeTiers = ([330, 132, 33] as VoltageKv[]).filter(
+        (kv) => lesson.visibleVoltages[kv]
+      );
+      activeTiers.forEach((kv) => pulseLayerKey(`kv-${kv}`, 260));
+      if (lesson.showDiscos) pulseLayerKey('discos', 260);
+      if (lesson.showTowers) pulseLayerKey('towers', 260);
+      if (lesson.showPulses) pulseLayerKey('pulses', 260);
+      if (lesson.showStateLabels) pulseLayerKey('states', 260);
+      pushToast(
+        `Synced Module ${lesson.chapter}.${lesson.indexInChapter}`,
+        `${lesson.title} · map & layers updated`,
+        'info'
+      );
+    }
+  };
+
   const handleSelectLesson = (lesson: GridLesson) => {
     if (!unlockedLessonIds.has(lesson.id)) return;
     setActiveLessonId(lesson.id);
@@ -243,40 +377,7 @@ export function App() {
     if (lesson.preferredTab) {
       setActiveTab(lesson.preferredTab);
     }
-    setVisibleVoltages(lesson.visibleVoltages);
-    setShowDiscos(lesson.showDiscos);
-    setShowTowers(lesson.showTowers);
-    setShowPulses(lesson.showPulses);
-    setAnnotationMode(lesson.annotationMode);
-    if (lesson.scenario) {
-      handleScenarioChange(lesson.scenario);
-    }
-
-    if (lesson.focusStationId) {
-      const station = NIGERIA_GRID.substations.find(
-        (s) => s.id === lesson.focusStationId
-      );
-      if (station) {
-        setSelectedLine(null);
-        setSelectedStation(station);
-        setFocusTarget(station.coordinates);
-        setFocusSignal((s) => s + 1);
-      }
-    } else {
-      setSelectedStation(null);
-      setSelectedLine(null);
-      setResetSignal((s) => s + 1);
-    }
-
-    if (lesson.highlightLineId) {
-      const line = NIGERIA_GRID.powerLines.find(
-        (l) => l.id === lesson.highlightLineId
-      );
-      if (line) {
-        setSelectedStation(null);
-        setSelectedLine(line);
-      }
-    }
+    handleSyncLessonView(lesson, true);
   };
 
   const handleCompleteStep = (stepId: string) => {
@@ -578,12 +679,19 @@ export function App() {
             selectedStation={selectedStation}
             selectedLine={selectedLine}
             focusTarget={focusTarget}
+            focusZoom={focusZoom}
             focusSignal={focusSignal}
+            focusBounds={focusBounds}
+            boundsSignal={boundsSignal}
             resetSignal={resetSignal}
+            spotlightStationIds={activeLesson.spotlightStationIds}
+            spotlightLineIds={activeLesson.spotlightLineIds}
+            spotlightDiscoId={activeLesson.focusDiscoId ?? null}
             onSelectStation={handleSelectStation}
             onSelectLine={handleSelectLine}
             onZoomStation={(station) => {
               setFocusTarget(station.coordinates);
+              setFocusZoom(8.6);
               setFocusSignal((s) => s + 1);
             }}
             onTraceStation={(station) => {
@@ -748,6 +856,7 @@ export function App() {
                   }
                 }}
                 canGoNext={canGoNextLesson}
+                onRefocus={() => handleSyncLessonView(activeLesson, true)}
                 onDismiss={() => setGuideOpen(false)}
               />
 
@@ -896,6 +1005,7 @@ export function App() {
                   onSelectLineById={handleSelectLineById}
                   onZoomStation={(station) => {
                     setFocusTarget(station.coordinates);
+                    setFocusZoom(8.6);
                     setFocusSignal((s) => s + 1);
                   }}
                   onOpenCircuitTab={() => {
