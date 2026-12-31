@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -12,6 +12,13 @@ import {
   type SubstationNode,
   type VoltageKv,
 } from '../data/nigeriaGrid';
+import {
+  DISCO_PROFILES,
+  DISCO_PROFILE_BY_ID,
+  buildDiscoZonesGeoJSON,
+  getDiscoBounds,
+  getDiscoSubstations,
+} from '../data/discoProfiles';
 import {
   computeFlowFactor,
   getAlertLevel,
@@ -74,6 +81,7 @@ export interface NigeriaGeoMapProps {
   onTraceStation: (station: SubstationNode) => void;
   onToggleVoltage?: (kv: VoltageKv) => void;
   onSetVoltages?: (next: Record<VoltageKv, boolean>) => void;
+  onToggleDiscos?: () => void;
   onToggleTowers?: () => void;
 }
 
@@ -230,6 +238,7 @@ export function NigeriaGeoMap({
   onTraceStation,
   onToggleVoltage,
   onSetVoltages,
+  onToggleDiscos,
   onToggleTowers,
 }: NigeriaGeoMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -245,6 +254,12 @@ export function NigeriaGeoMap({
   const [hoverScreenPos, setHoverScreenPos] = useState<{ x: number; y: number } | null>(null);
   const [hoveredTower, setHoveredTower] = useState<TowerHoverInfo | null>(null);
   const [hoverTowerScreenPos, setHoverTowerScreenPos] = useState<{ x: number; y: number } | null>(null);
+  const [hoveredDiscoId, setHoveredDiscoId] = useState<string | null>(null);
+  const [hoverDiscoScreenPos, setHoverDiscoScreenPos] = useState<{ x: number; y: number } | null>(null);
+  const [selectedDiscoId, setSelectedDiscoId] = useState<string | null>(null);
+  const [selectedDiscoAnchor, setSelectedDiscoAnchor] = useState<[number, number] | null>(null);
+  const [selectedDiscoScreenPos, setSelectedDiscoScreenPos] = useState<{ x: number; y: number } | null>(null);
+  const [discoLegendOpen, setDiscoLegendOpen] = useState(true);
   const [selectedScreenPos, setSelectedScreenPos] = useState<{ x: number; y: number } | null>(null);
   const [mapRect, setMapRect] = useState<{ left: number; top: number; w: number; h: number }>({
     left: 0,
@@ -258,6 +273,7 @@ export function NigeriaGeoMap({
   const isPlayingRef = useRef(isPlaying);
   const simSpeedRef = useRef(simSpeed);
   const showPulsesRef = useRef(showPulses);
+  const showDiscosRef = useRef(showDiscos);
   const visibleVoltagesRef = useRef(visibleVoltages);
   const selectedStationRef = useRef(selectedStation);
   const isLightBasemapRef = useRef(isLightBasemap);
@@ -277,6 +293,9 @@ export function NigeriaGeoMap({
   useEffect(() => {
     showPulsesRef.current = showPulses;
   }, [showPulses]);
+  useEffect(() => {
+    showDiscosRef.current = showDiscos;
+  }, [showDiscos]);
   useEffect(() => {
     visibleVoltagesRef.current = visibleVoltages;
   }, [visibleVoltages]);
@@ -341,19 +360,7 @@ export function NigeriaGeoMap({
       })),
     };
 
-    const discosGeo: GeoJSON.FeatureCollection = {
-      type: 'FeatureCollection',
-      features: NIGERIA_GRID.discos.map((d) => ({
-        type: 'Feature',
-        properties: { id: d.id, name: d.shortName, color: d.color },
-        geometry: {
-          type: 'Polygon',
-          coordinates: [d.polygon],
-        },
-      })),
-    };
-
-    return { borderFeature, statesGeo, stateLabelsGeo, riversGeo, discosGeo };
+    return { borderFeature, statesGeo, stateLabelsGeo, riversGeo };
   }, []);
 
   // Precompute smoothed geographic transmission corridor paths once
@@ -608,10 +615,37 @@ export function NigeriaGeoMap({
     [is3D, showTowers, towersGeo, zoomBucket, zoomScale]
   );
 
+  // Derive active DisCo states from showDiscos to avoid synchronous setState inside effects
+  const activeHoveredDiscoId = showDiscos ? hoveredDiscoId : null;
+  const activeSelectedDiscoId = showDiscos ? selectedDiscoId : null;
+
+  // Dynamic color-coded DisCo franchise zone fills & persistent labels
+  const discoGeo = useMemo(
+    () =>
+      buildDiscoZonesGeoJSON({
+        hoveredDiscoId: activeHoveredDiscoId,
+        selectedDiscoId: activeSelectedDiscoId,
+        totalGenerationMw: telemetry.totalGenerationMw,
+        isLightBasemap,
+        currentZoom: zoomBucket,
+        detailMode,
+      }),
+    [
+      activeHoveredDiscoId,
+      activeSelectedDiscoId,
+      telemetry.totalGenerationMw,
+      isLightBasemap,
+      zoomBucket,
+      detailMode,
+    ]
+  );
+
   // Live refs so map.on('load') seeds real GeoJSON immediately with zero empty-frame gap
   const linesByVoltageRef = useRef(linesByVoltage);
   const towersGeoRef = useRef(towersGeo);
   const towers3DGeoRef = useRef(towers3DGeo);
+  const discoPolygonsGeoRef = useRef(discoGeo.polygonsGeo);
+  const discoLabelsGeoRef = useRef(discoGeo.labelsGeo);
   const facilities3DGeoRef = useRef(facilities3DGeo);
   const voltageOverlayGeoRef = useRef(voltageOverlayGeo);
   const showTowersRef = useRef(showTowers);
@@ -625,6 +659,10 @@ export function NigeriaGeoMap({
   useEffect(() => {
     towers3DGeoRef.current = towers3DGeo;
   }, [towers3DGeo]);
+  useEffect(() => {
+    discoPolygonsGeoRef.current = discoGeo.polygonsGeo;
+    discoLabelsGeoRef.current = discoGeo.labelsGeo;
+  }, [discoGeo]);
   useEffect(() => {
     facilities3DGeoRef.current = facilities3DGeo;
   }, [facilities3DGeo]);
@@ -713,7 +751,8 @@ export function NigeriaGeoMap({
       map.addSource('ng-states', { type: 'geojson', data: staticGeo.statesGeo });
       map.addSource('ng-state-labels', { type: 'geojson', data: staticGeo.stateLabelsGeo });
       map.addSource('ng-rivers', { type: 'geojson', data: staticGeo.riversGeo });
-      map.addSource('ng-discos', { type: 'geojson', data: staticGeo.discosGeo });
+      map.addSource('ng-discos', { type: 'geojson', data: discoPolygonsGeoRef.current });
+      map.addSource('ng-disco-labels', { type: 'geojson', data: discoLabelsGeoRef.current });
       map.addSource('ng-lines-33', { type: 'geojson', data: linesByVoltageRef.current[33] });
       map.addSource('ng-lines-132', { type: 'geojson', data: linesByVoltageRef.current[132] });
       map.addSource('ng-lines-330', { type: 'geojson', data: linesByVoltageRef.current[330] });
@@ -798,25 +837,95 @@ export function NigeriaGeoMap({
         },
       });
 
-      // DisCo franchise zones (toggleable)
+      // DisCo franchise zones — 5-layer color-coded translucent stack with persistent labels
+      const discoInitVis = showDiscosRef.current ? 'visible' : 'none';
       map.addLayer({
         id: 'ng-discos-fill',
         type: 'fill',
         source: 'ng-discos',
+        layout: { visibility: discoInitVis },
         paint: {
           'fill-color': ['get', 'color'],
-          'fill-opacity': 0.07,
+          'fill-opacity': ['get', 'fillOpacity'],
+        },
+      });
+      map.addLayer({
+        id: 'ng-discos-glow',
+        type: 'line',
+        source: 'ng-discos',
+        layout: { visibility: discoInitVis, 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': [
+            'case',
+            ['==', ['get', 'isSelected'], 1],
+            6.5,
+            ['==', ['get', 'isHovered'], 1],
+            4.8,
+            3.0,
+          ],
+          'line-blur': 2.2,
+          'line-opacity': [
+            'case',
+            ['==', ['get', 'isSelected'], 1],
+            0.55,
+            ['==', ['get', 'isHovered'], 1],
+            0.42,
+            0.24,
+          ],
         },
       });
       map.addLayer({
         id: 'ng-discos-line',
         type: 'line',
         source: 'ng-discos',
+        layout: { visibility: discoInitVis, 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': ['get', 'color'],
-          'line-width': 1,
-          'line-dasharray': [3, 2],
-          'line-opacity': 0.35,
+          'line-width': ['case', ['==', ['get', 'isHovered'], 1], 2.2, 1.5],
+          'line-dasharray': [4, 2],
+          'line-opacity': 0.78,
+        },
+      });
+      map.addLayer({
+        id: 'ng-discos-selected-outline',
+        type: 'line',
+        source: 'ng-discos',
+        filter: ['==', ['get', 'isSelected'], 1],
+        layout: { visibility: discoInitVis, 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': '#f8fafc',
+          'line-width': 2.8,
+          'line-opacity': 0.96,
+        },
+      });
+      map.addLayer({
+        id: 'ng-discos-labels',
+        type: 'symbol',
+        source: 'ng-disco-labels',
+        layout: {
+          visibility: discoInitVis,
+          'text-field': ['get', 'labelText'],
+          'text-anchor': ['get', 'textAnchor'],
+          'text-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            4.2, 9.5,
+            6.4, 11.2,
+            9.0, 13.0,
+          ],
+          'text-line-height': 1.18,
+          'text-letter-spacing': 0.06,
+          'text-allow-overlap': true,
+          'text-ignore-placement': true,
+          'symbol-sort-key': ['get', 'sortKey'],
+        },
+        paint: {
+          'text-color': ['get', 'labelColor'],
+          'text-halo-color': '#ffffff',
+          'text-halo-width': 2.2,
+          'text-opacity': 0.96,
         },
       });
 
@@ -1187,6 +1296,10 @@ export function NigeriaGeoMap({
           if (st) {
             onSelectLine(null);
             onSelectStation(st);
+            setSelectedDiscoId(null);
+            setSelectedDiscoAnchor(null);
+            setHoveredDiscoId(null);
+            setHoverDiscoScreenPos(null);
             setHoveredStation(null);
             setHoverScreenPos(null);
           }
@@ -1219,6 +1332,8 @@ export function NigeriaGeoMap({
           const p = map.project(coords);
           setHoveredStation(null);
           setHoverScreenPos(null);
+          setHoveredDiscoId(null);
+          setHoverDiscoScreenPos(null);
           setHoveredTower({
             id: String(props.id ?? ''),
             towerCode: String(props.towerCode ?? ''),
@@ -1254,6 +1369,10 @@ export function NigeriaGeoMap({
           if (line) {
             onSelectStation(null);
             onSelectLine(line);
+            setSelectedDiscoId(null);
+            setSelectedDiscoAnchor(null);
+            setHoveredDiscoId(null);
+            setHoverDiscoScreenPos(null);
             setHoveredTower(null);
             setHoverTowerScreenPos(null);
           }
@@ -1281,19 +1400,81 @@ export function NigeriaGeoMap({
           if (line) {
             onSelectStation(null);
             onSelectLine(line);
+            setSelectedDiscoId(null);
+            setSelectedDiscoAnchor(null);
+            setHoveredDiscoId(null);
+            setHoverDiscoScreenPos(null);
           }
+        });
+      }
+
+      // Priority-aware interactions for DisCo franchise zones (defer to stations, towers & lines)
+      const discoLayerIds = ['ng-discos-fill', 'ng-discos-labels'];
+      const higherPriorityLayers = [...facilityLayerIds, ...towerLayerIds, ...coreLayerIds];
+      for (const layerId of discoLayerIds) {
+        map.on('mousemove', layerId, (e) => {
+          const activeHigher = higherPriorityLayers.filter((id) => Boolean(map.getLayer(id)));
+          const higherHit =
+            activeHigher.length > 0
+              ? map.queryRenderedFeatures(e.point, { layers: activeHigher })
+              : [];
+          if (higherHit.length > 0) {
+            setHoveredDiscoId(null);
+            setHoverDiscoScreenPos(null);
+            return;
+          }
+          const feat = e.features?.[0];
+          const discoId = feat?.properties?.id as string | undefined;
+          if (!discoId || !DISCO_PROFILE_BY_ID[discoId]) return;
+          map.getCanvas().style.cursor = 'pointer';
+          setHoveredDiscoId(discoId);
+          setHoverDiscoScreenPos({ x: e.point.x, y: e.point.y - 12 });
+        });
+
+        map.on('mouseleave', layerId, () => {
+          map.getCanvas().style.cursor = '';
+          setHoveredDiscoId(null);
+          setHoverDiscoScreenPos(null);
+        });
+
+        map.on('click', layerId, (e) => {
+          const activeHigher = higherPriorityLayers.filter((id) => Boolean(map.getLayer(id)));
+          const higherHit =
+            activeHigher.length > 0
+              ? map.queryRenderedFeatures(e.point, { layers: activeHigher })
+              : [];
+          if (higherHit.length > 0) return;
+          const feat = e.features?.[0];
+          const discoId = feat?.properties?.id as string | undefined;
+          if (!discoId || !DISCO_PROFILE_BY_ID[discoId]) return;
+          onSelectStation(null);
+          onSelectLine(null);
+          setHoveredStation(null);
+          setHoverScreenPos(null);
+          setHoveredTower(null);
+          setHoverTowerScreenPos(null);
+          setHoveredDiscoId(null);
+          setHoverDiscoScreenPos(null);
+          setSelectedDiscoId(discoId);
+          setSelectedDiscoAnchor([e.lngLat.lng, e.lngLat.lat]);
         });
       }
 
       // Click empty map to clear selection
       map.on('click', (e) => {
-        const queryLayers = [...facilityLayerIds, ...towerLayerIds, ...coreLayerIds].filter((id) =>
-          Boolean(map.getLayer(id))
-        );
-        const hits = queryLayers.length > 0 ? map.queryRenderedFeatures(e.point, { layers: queryLayers }) : [];
+        const queryLayers = [
+          ...facilityLayerIds,
+          ...towerLayerIds,
+          ...coreLayerIds,
+          ...discoLayerIds,
+        ].filter((id) => Boolean(map.getLayer(id)));
+        const hits =
+          queryLayers.length > 0 ? map.queryRenderedFeatures(e.point, { layers: queryLayers }) : [];
         if (hits.length === 0) {
           onSelectStation(null);
           onSelectLine(null);
+          setSelectedDiscoId(null);
+          setSelectedDiscoAnchor(null);
         }
       });
 
@@ -1341,6 +1522,28 @@ export function NigeriaGeoMap({
     const tower3DSrc = map.getSource('ng-towers-3d') as maplibregl.GeoJSONSource | undefined;
     tower3DSrc?.setData(towers3DGeo);
   }, [mapReady, towersGeo, towers3DGeo]);
+
+  // Sync dynamic DisCo franchise zone fills & persistent labels
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    const discoSrc = map.getSource('ng-discos') as maplibregl.GeoJSONSource | undefined;
+    discoSrc?.setData(discoGeo.polygonsGeo);
+    const discoLblSrc = map.getSource('ng-disco-labels') as maplibregl.GeoJSONSource | undefined;
+    discoLblSrc?.setData(discoGeo.labelsGeo);
+  }, [mapReady, discoGeo]);
+
+  // Dismiss open DisCo coverage popup on Escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedDiscoId(null);
+        setSelectedDiscoAnchor(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Sync 3D extruded facility markers & live voltage overlay labels
   useEffect(() => {
@@ -1438,15 +1641,32 @@ export function NigeriaGeoMap({
       map.setPaintProperty('ng-states-outline', 'line-opacity', isLight ? 0.34 : 0.48);
     }
 
-    // DisCo franchise zones (keep extra subtle on light terrain so topo stays crisp)
+    // DisCo franchise zones (5-layer stack with data-driven translucent shading & persistent labels)
     const discoVis = showDiscos ? 'visible' : 'none';
-    if (map.getLayer('ng-discos-fill')) {
-      map.setLayoutProperty('ng-discos-fill', 'visibility', discoVis);
-      map.setPaintProperty('ng-discos-fill', 'fill-opacity', isLight ? 0.04 : 0.07);
+    for (const id of [
+      'ng-discos-fill',
+      'ng-discos-glow',
+      'ng-discos-line',
+      'ng-discos-selected-outline',
+      'ng-discos-labels',
+    ]) {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', discoVis);
+      }
     }
-    if (map.getLayer('ng-discos-line')) {
-      map.setLayoutProperty('ng-discos-line', 'visibility', discoVis);
-      map.setPaintProperty('ng-discos-line', 'line-opacity', isLight ? 0.25 : 0.35);
+    if (map.getLayer('ng-discos-selected-outline')) {
+      map.setPaintProperty(
+        'ng-discos-selected-outline',
+        'line-color',
+        isLight ? '#0f172a' : '#f8fafc'
+      );
+    }
+    if (map.getLayer('ng-discos-labels')) {
+      map.setPaintProperty(
+        'ng-discos-labels',
+        'text-halo-color',
+        isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(4, 8, 16, 0.94)'
+      );
     }
 
     // State labels
@@ -1555,6 +1775,32 @@ export function NigeriaGeoMap({
       map.off('resize', updatePos);
     };
   }, [mapReady, selectedStation]);
+
+  // Keep selected DisCo coverage popup screen coordinates synced with map pan/zoom/pitch
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map || !activeSelectedDiscoId || !selectedDiscoAnchor) {
+      setSelectedDiscoScreenPos(null);
+      return;
+    }
+    const updatePos = () => {
+      const p = map.project(selectedDiscoAnchor);
+      setSelectedDiscoScreenPos({ x: p.x, y: p.y });
+    };
+    updatePos();
+    map.on('move', updatePos);
+    map.on('zoom', updatePos);
+    map.on('pitch', updatePos);
+    map.on('rotate', updatePos);
+    map.on('resize', updatePos);
+    return () => {
+      map.off('move', updatePos);
+      map.off('zoom', updatePos);
+      map.off('pitch', updatePos);
+      map.off('rotate', updatePos);
+      map.off('resize', updatePos);
+    };
+  }, [mapReady, activeSelectedDiscoId, selectedDiscoAnchor]);
 
   // Smooth camera flyTo on station focus
   useEffect(() => {
@@ -1734,6 +1980,82 @@ export function NigeriaGeoMap({
         }
       : null;
 
+  const hoveredDisco = activeHoveredDiscoId ? DISCO_PROFILE_BY_ID[activeHoveredDiscoId] ?? null : null;
+  const hoveredDiscoAllocatedMw = hoveredDisco
+    ? Math.round((telemetry.totalGenerationMw * hoveredDisco.mytoSharePct) / 100)
+    : 0;
+  const isDiscoHoverInMap =
+    hoverDiscoScreenPos &&
+    hoverDiscoScreenPos.x >= -24 &&
+    hoverDiscoScreenPos.x <= mapRect.w + 24 &&
+    hoverDiscoScreenPos.y >= -24 &&
+    hoverDiscoScreenPos.y <= mapRect.h + 24;
+  const clampDiscoHover =
+    hoverDiscoScreenPos && isDiscoHoverInMap
+      ? {
+          x: Math.max(134, Math.min(Math.max(134, vw - 134), mapRect.left + hoverDiscoScreenPos.x)),
+          y: Math.max(96, Math.min(Math.max(96, vh - 16), mapRect.top + hoverDiscoScreenPos.y - 10)),
+        }
+      : null;
+
+  const selectedDisco = activeSelectedDiscoId ? DISCO_PROFILE_BY_ID[activeSelectedDiscoId] ?? null : null;
+  const selectedDiscoAllocatedMw = selectedDisco
+    ? Math.round((telemetry.totalGenerationMw * selectedDisco.mytoSharePct) / 100)
+    : 0;
+  const selectedDiscoFulfillmentPct = selectedDisco
+    ? Math.min(
+        100,
+        Math.round((selectedDiscoAllocatedMw / Math.max(1, selectedDisco.peakDemandMw)) * 100)
+      )
+    : 0;
+  const selectedDiscoSubstations = selectedDisco
+    ? getDiscoSubstations(selectedDisco.id)
+    : { injectionStations: [], tcnStations: [], generationStations: [] };
+  const isDiscoSelectedInMap =
+    selectedDiscoScreenPos &&
+    selectedDiscoScreenPos.x >= -80 &&
+    selectedDiscoScreenPos.x <= mapRect.w + 80 &&
+    selectedDiscoScreenPos.y >= -80 &&
+    selectedDiscoScreenPos.y <= mapRect.h + 80;
+  const clampDiscoSelected =
+    selectedDiscoScreenPos && isDiscoSelectedInMap
+      ? {
+          x: Math.max(166, Math.min(Math.max(166, vw - 166), mapRect.left + selectedDiscoScreenPos.x)),
+          y: Math.max(330, Math.min(Math.max(330, vh - 24), mapRect.top + selectedDiscoScreenPos.y - 16)),
+        }
+      : null;
+
+  const handleSelectDiscoFromLegend = (discoId: string) => {
+    const profile = DISCO_PROFILE_BY_ID[discoId];
+    if (!profile) return;
+    if (activeSelectedDiscoId === discoId) {
+      setSelectedDiscoId(null);
+      setSelectedDiscoAnchor(null);
+      return;
+    }
+    onSelectStation(null);
+    onSelectLine(null);
+    setHoveredStation(null);
+    setHoverScreenPos(null);
+    setHoveredTower(null);
+    setHoverTowerScreenPos(null);
+    setHoveredDiscoId(null);
+    setHoverDiscoScreenPos(null);
+    setSelectedDiscoId(discoId);
+    setSelectedDiscoAnchor(profile.labelAnchor);
+  };
+
+  const handleZoomToDisco = (discoId: string) => {
+    const profile = DISCO_PROFILE_BY_ID[discoId];
+    const map = mapRef.current;
+    if (!profile || !map) return;
+    map.fitBounds(getDiscoBounds(profile), {
+      padding: 64,
+      pitch: is3D ? 42 : 0,
+      duration: 750,
+    });
+  };
+
   const allVisible = visibleVoltages[330] && visibleVoltages[132] && visibleVoltages[33];
   const only330 = visibleVoltages[330] && !visibleVoltages[132] && !visibleVoltages[33];
   const only132 = !visibleVoltages[330] && visibleVoltages[132] && !visibleVoltages[33];
@@ -1827,6 +2149,18 @@ export function NigeriaGeoMap({
             Topo
           </button>
         )}
+        {onToggleDiscos && (
+          <button
+            id="map-toggle-discos-btn"
+            type="button"
+            className={`mvb-iso iso-discos ${showDiscos ? 'is-active' : ''}`}
+            aria-pressed={showDiscos}
+            onClick={onToggleDiscos}
+            title="Toggle color-coded 11 DisCo franchise zones, labels, and coverage profiles"
+          >
+            DisCos
+          </button>
+        )}
         {onToggleTowers && (
           <button
             id="map-toggle-towers-btn"
@@ -1849,6 +2183,55 @@ export function NigeriaGeoMap({
           {is3D ? '3D' : '2D'}
         </button>
       </div>
+
+      {/* Compact Collapsible 11-DisCo Color Legend & Quick-Select Palette */}
+      {showDiscos && (
+        <aside
+          id="map-disco-legend"
+          className={`map-disco-legend ${discoLegendOpen ? 'is-open' : 'is-collapsed'}`}
+          aria-label="DisCo franchise zone color legend"
+        >
+          <button
+            type="button"
+            className="mdl-header mono"
+            aria-expanded={discoLegendOpen}
+            onClick={() => setDiscoLegendOpen((v) => !v)}
+            title="Expand or collapse DisCo zone legend"
+          >
+            <span>DisCos · 11 Zones</span>
+            <span aria-hidden="true">{discoLegendOpen ? '▾' : '▸'}</span>
+          </button>
+          {discoLegendOpen && (
+            <div className="mdl-grid">
+              {DISCO_PROFILES.map((p) => {
+                const isSelected = activeSelectedDiscoId === p.id;
+                const isHovered = activeHoveredDiscoId === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`mdl-chip mono ${isSelected ? 'is-selected' : ''} ${isHovered ? 'is-hovered' : ''}`}
+                    style={{ '--disco-swatch': p.color } as CSSProperties}
+                    aria-pressed={isSelected}
+                    onMouseEnter={() => {
+                      setHoveredDiscoId(p.id);
+                      setHoverDiscoScreenPos(null);
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredDiscoId((prev) => (prev === p.id ? null : prev));
+                    }}
+                    onClick={() => handleSelectDiscoFromLegend(p.id)}
+                    title={`${p.name} — ${p.coveredStates.join(', ')}`}
+                  >
+                    <i className="mdl-dot" aria-hidden="true" />
+                    <span>{p.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </aside>
+      )}
 
       {/* Compact tile attribution badge */}
       <div className="map-attribution-pill mono" aria-label="Map data attribution">
@@ -2107,6 +2490,261 @@ export function NigeriaGeoMap({
               >
                 Trace Path
               </button>
+            </div>
+            <span className="node-popup-stem" aria-hidden="true" />
+          </div>,
+          document.body
+        )}
+
+      {/* Portaled DisCo Zone Hover Tooltip */}
+      {typeof document !== 'undefined' &&
+        hoveredDisco &&
+        clampDiscoHover &&
+        !hoveredStation &&
+        !hoveredTower &&
+        !selectedStation &&
+        !selectedDisco &&
+        createPortal(
+          <div
+            className="hover-tooltip is-portaled is-disco-tooltip"
+            style={
+              {
+                position: 'fixed',
+                left: clampDiscoHover.x,
+                top: clampDiscoHover.y,
+                transform: 'translate(-50%, -100%)',
+                zIndex: 1180,
+                '--disco-accent': hoveredDisco.color,
+              } as CSSProperties
+            }
+          >
+            <div className="hover-tooltip-head">
+              <span className="mono" style={{ color: hoveredDisco.darkLabelColor }}>
+                {hoveredDisco.shortName} · {hoveredDisco.regionTag}
+              </span>
+              <span className="hover-tooltip-kv">{hoveredDisco.mytoSharePct.toFixed(1)}%</span>
+            </div>
+            <div className="hover-tooltip-name">{hoveredDisco.name}</div>
+            <div className="hover-tooltip-meta mono">
+              {hoveredDisco.coveredStates.join(', ')} ·{' '}
+              {detailMode === 'technical'
+                ? `${hoveredDiscoAllocatedMw} MW alloc.`
+                : estimateHomesPowered(hoveredDiscoAllocatedMw)}
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Portaled Interactive DisCo Coverage Profile Popup */}
+      {typeof document !== 'undefined' &&
+        selectedDisco &&
+        clampDiscoSelected &&
+        !selectedStation &&
+        createPortal(
+          <div
+            id="disco-coverage-popup"
+            className="node-popup is-map-popup is-portaled is-disco-popup"
+            role="dialog"
+            aria-label={`${selectedDisco.name} coverage profile`}
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            style={
+              {
+                position: 'fixed',
+                left: clampDiscoSelected.x,
+                top: clampDiscoSelected.y,
+                transform: 'translate(-50%, -100%)',
+                zIndex: 1290,
+                '--disco-accent': selectedDisco.color,
+              } as CSSProperties
+            }
+          >
+            <div className="node-popup-head">
+              <div>
+                <div className="node-popup-eyebrow">
+                  <span className="disco-badge-swatch" aria-hidden="true" />
+                  <span className="mono">{selectedDisco.shortName}</span>
+                  <span>· NERC Franchise</span>
+                  <span className="disco-myto-pill mono">
+                    MYTO {selectedDisco.mytoSharePct.toFixed(1)}%
+                  </span>
+                </div>
+                <h3 className="node-popup-title">{selectedDisco.name}</h3>
+                <p className="node-popup-sub">
+                  HQ: {selectedDisco.hqCity} · {selectedDisco.regionTag}
+                </p>
+                <p className="node-popup-narrative">
+                  {detailMode === 'beginner'
+                    ? selectedDisco.beginnerSummary
+                    : selectedDisco.technicalNotes}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-close-btn"
+                aria-label="Close DisCo coverage profile"
+                onClick={() => {
+                  setSelectedDiscoId(null);
+                  setSelectedDiscoAnchor(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Covered States & Urban Centers */}
+            <div className="disco-coverage-section">
+              <div className="disco-section-label mono">
+                Covered States ({selectedDisco.coveredStates.length})
+              </div>
+              <div className="disco-state-pills">
+                {selectedDisco.coveredStates.map((stName) => (
+                  <span key={stName} className="disco-state-pill">
+                    {stName}
+                  </span>
+                ))}
+              </div>
+              <div className="disco-urban-note">
+                Key hubs: {selectedDisco.keyUrbanCenters.slice(0, 5).join(', ')}
+              </div>
+            </div>
+
+            {/* Live Supply vs. Unconstrained Peak Demand Meter */}
+            <div className="node-popup-meter">
+              <div className="meter-label-row">
+                <span>
+                  {detailMode === 'technical'
+                    ? 'Live MYTO Allocation / Peak'
+                    : 'Current Power Share vs Need'}
+                </span>
+                <span className="mono">
+                  {detailMode === 'technical'
+                    ? `${selectedDiscoAllocatedMw} / ${selectedDisco.peakDemandMw} MW (${selectedDiscoFulfillmentPct}%)`
+                    : `${estimateHomesPowered(selectedDiscoAllocatedMw)} · ${selectedDiscoFulfillmentPct}% met`}
+                </span>
+              </div>
+              <div className="meter-track">
+                <div
+                  className="meter-fill"
+                  style={{
+                    width: `${Math.min(100, Math.max(4, selectedDiscoFulfillmentPct))}%`,
+                    backgroundColor: selectedDisco.color,
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* 4-Card Coverage Profile Grid */}
+            {detailMode === 'beginner' ? (
+              <dl className="node-popup-grid">
+                <div>
+                  <dt>Customer Base</dt>
+                  <dd className="mono">{selectedDisco.customerCountM.toFixed(2)}M accounts</dd>
+                </div>
+                <div>
+                  <dt>National Share</dt>
+                  <dd className="mono">{selectedDisco.mytoSharePct.toFixed(1)}% of grid</dd>
+                </div>
+                <div>
+                  <dt>Metered Homes</dt>
+                  <dd className="mono">{selectedDisco.meteringPct}% metered</dd>
+                </div>
+                <div>
+                  <dt>Band A (20+ hr)</dt>
+                  <dd className="mono">{selectedDisco.bandASharePct}% of feeders</dd>
+                </div>
+              </dl>
+            ) : (
+              <dl className="node-popup-grid">
+                <div>
+                  <dt>MYTO / Off-Take</dt>
+                  <dd className="mono">
+                    {selectedDisco.mytoSharePct.toFixed(1)}% · {selectedDiscoAllocatedMw} MW
+                  </dd>
+                </div>
+                <div>
+                  <dt>Grid Interfaces</dt>
+                  <dd className="mono">
+                    {selectedDiscoSubstations.tcnStations.length} BSP ·{' '}
+                    {selectedDiscoSubstations.injectionStations.length} Inj
+                  </dd>
+                </div>
+                <div>
+                  <dt>33 kV Network</dt>
+                  <dd className="mono">
+                    {selectedDisco.feeder33KvCount} fdrs ·{' '}
+                    {selectedDisco.networkLengthKm.toLocaleString()} km
+                  </dd>
+                </div>
+                <div>
+                  <dt>Metering / Band A</dt>
+                  <dd className="mono">
+                    {selectedDisco.meteringPct}% · {selectedDisco.bandASharePct}% A
+                  </dd>
+                </div>
+              </dl>
+            )}
+
+            {/* Interactive Served Substations */}
+            {(selectedDiscoSubstations.injectionStations.length > 0 ||
+              selectedDiscoSubstations.tcnStations.length > 0) && (
+              <div className="disco-coverage-section">
+                <div className="disco-section-label mono">
+                  Key Substations Inside Zone (click to inspect)
+                </div>
+                <div className="disco-stations-row">
+                  {[
+                    ...selectedDiscoSubstations.injectionStations,
+                    ...selectedDiscoSubstations.tcnStations.slice(0, 3),
+                  ]
+                    .slice(0, 5)
+                    .map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        className={`disco-station-chip mono kv-${st.voltageKv}`}
+                        onClick={() => {
+                          setSelectedDiscoId(null);
+                          setSelectedDiscoAnchor(null);
+                          onSelectLine(null);
+                          onSelectStation(st);
+                        }}
+                        title={`Inspect ${st.name} (${st.voltageKv} kV)`}
+                      >
+                        {st.code}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            <div className="node-popup-actions">
+              <button
+                type="button"
+                className="chip-btn is-active"
+                onClick={() => handleZoomToDisco(selectedDisco.id)}
+              >
+                Zoom to Zone
+              </button>
+              {onSetVoltages && (
+                <button
+                  type="button"
+                  className="chip-btn"
+                  onClick={() => {
+                    const is33Only =
+                      !visibleVoltages[330] && !visibleVoltages[132] && visibleVoltages[33];
+                    onSetVoltages(
+                      is33Only
+                        ? { 330: true, 132: true, 33: true }
+                        : { 330: false, 132: false, 33: true }
+                    );
+                  }}
+                >
+                  {!visibleVoltages[330] && !visibleVoltages[132] && visibleVoltages[33]
+                    ? 'Show All Tiers'
+                    : 'Isolate 33 kV'}
+                </button>
+              )}
             </div>
             <span className="node-popup-stem" aria-hidden="true" />
           </div>,

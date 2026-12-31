@@ -6035,6 +6035,220 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* =========================================================
+   DisCo Layer Redesign: Legend Palette, Hover & Coverage Popup
+   ========================================================= */
+
+.mvb-iso.iso-discos.is-active {
+  background: #14b8a6;
+  color: #041916;
+  border-color: #5eead4;
+  box-shadow: 0 0 10px rgba(20, 184, 166, 0.42);
+}
+
+.map-disco-legend {
+  position: absolute;
+  right: 10px;
+  bottom: 34px;
+  z-index: 18;
+  max-width: 248px;
+  background: rgba(8, 13, 22, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 179, 214, 0.28);
+  border-radius: 5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  overflow: hidden;
+}
+
+.mdl-header {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  background: rgba(15, 23, 42, 0.85);
+  border: none;
+  border-bottom: 1px solid transparent;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.map-disco-legend.is-open .mdl-header {
+  border-bottom-color: rgba(148, 179, 214, 0.18);
+}
+
+.mdl-header:hover {
+  color: #f8fafc;
+}
+
+.mdl-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 7px 7px;
+}
+
+.mdl-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 179, 214, 0.2);
+  border-radius: 3px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.mdl-chip:hover,
+.mdl-chip.is-hovered {
+  border-color: var(--disco-swatch, #38bdf8);
+  background: rgba(30, 41, 59, 0.94);
+  color: #f8fafc;
+}
+
+.mdl-chip.is-selected {
+  border-color: var(--disco-swatch, #38bdf8);
+  background: color-mix(in srgb, var(--disco-swatch, #38bdf8) 26%, #0b111c);
+  color: #ffffff;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--disco-swatch, #38bdf8) 45%, transparent);
+}
+
+.mdl-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--disco-swatch, #38bdf8);
+  flex-shrink: 0;
+}
+
+.hover-tooltip.is-portaled.is-disco-tooltip {
+  border-left: 3px solid var(--disco-accent, #38bdf8);
+  max-width: min(268px, calc(100vw - 24px));
+}
+
+.node-popup.is-portaled.is-disco-popup {
+  width: 306px;
+  max-width: calc(100vw - 24px);
+  border-top: 3px solid var(--disco-accent, #38bdf8);
+}
+
+.disco-badge-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--disco-accent, #38bdf8);
+  box-shadow: 0 0 6px var(--disco-accent, #38bdf8);
+  flex-shrink: 0;
+}
+
+.disco-myto-pill {
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 8px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: color-mix(in srgb, var(--disco-accent, #38bdf8) 32%, #0f172a);
+  border: 1px solid color-mix(in srgb, var(--disco-accent, #38bdf8) 65%, transparent);
+}
+
+.disco-coverage-section {
+  margin: 8px 0;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(148, 179, 214, 0.14);
+}
+
+.disco-section-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fa6c1;
+  margin-bottom: 5px;
+}
+
+.disco-state-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.disco-state-pill {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: color-mix(in srgb, var(--disco-accent, #38bdf8) 18%, rgba(15, 23, 42, 0.9));
+  border: 1px solid color-mix(in srgb, var(--disco-accent, #38bdf8) 42%, transparent);
+}
+
+.disco-urban-note {
+  margin-top: 5px;
+  font-size: 9px;
+  line-height: 1.35;
+  color: #94a3b8;
+}
+
+.disco-stations-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.disco-station-chip {
+  appearance: none;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 179, 214, 0.25);
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+}
+
+.disco-station-chip.kv-330 {
+  border-color: rgba(245, 158, 11, 0.48);
+  color: #fcd34d;
+}
+
+.disco-station-chip.kv-132 {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #7dd3fc;
+}
+
+.disco-station-chip.kv-33 {
+  border-color: rgba(16, 185, 129, 0.48);
+  color: #6ee7b7;
+}
+
+.disco-station-chip:hover {
+  background: rgba(30, 41, 59, 0.96);
+  color: #f8fafc;
+  border-color: #f8fafc;
+}
+
+@media (max-width: 960px) {
+  .map-disco-legend {
+    display: none;
+  }
+}
+
 
 
 

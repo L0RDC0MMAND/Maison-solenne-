@@ -422,6 +422,7 @@ export function App() {
             }}
             onToggleVoltage={toggleVoltage}
             onSetVoltages={setVisibleVoltages}
+            onToggleDiscos={() => setShowDiscos((v) => !v)}
             onToggleTowers={() => setShowTowers((v) => !v)}
           />
 
