@@ -34,6 +34,10 @@ import {
 } from '../data/detailMode';
 import type { AnnotationMode } from './SubstationModel';
 import { CollapsibleSection } from './CollapsibleSection';
+import {
+  LinkedLessonText,
+  type GridDeepLinkTarget,
+} from './LinkedLessonText';
 
 export type DrawerTab = 'overview' | 'components' | 'circuit' | 'maths';
 export type QuickControlTray = 'voltage' | 'scenario' | 'overlays' | null;
@@ -100,6 +104,7 @@ export interface EducationDrawerProps {
   masteredLessonIds: Set<string>;
   onCompleteStep: (stepId: string) => void;
   onRunLessonAction: (action: LessonActionType) => void;
+  onDeepLink?: (target: GridDeepLinkTarget) => void;
   onMasterLesson: (lessonId: string) => void;
 }
 
@@ -226,6 +231,7 @@ export function EducationDrawer({
   masteredLessonIds,
   onCompleteStep,
   onRunLessonAction,
+  onDeepLink,
   onMasterLesson,
 }: EducationDrawerProps) {
   const activePendingKeys = pendingLayerKeys ?? new Set<string>();
@@ -806,21 +812,29 @@ export function EducationDrawer({
 
               <div className="domain-section-body">
                 <h2 className="lesson-title">{lesson.title}</h2>
-                <p className="lesson-copy">{lesson.summary}</p>
+                <p className="lesson-copy">
+                  <LinkedLessonText text={lesson.summary} onDeepLink={onDeepLink} />
+                </p>
 
                 {/* Direct 3-part storytelling: What's on the map → Physical dynamic → Why it matters */}
                 <div className="story-cards" role="region" aria-label="Module breakdown">
                   <div className="story-card is-map">
                     <span className="story-card-label">On the map</span>
-                    <p>{lesson.onMap}</p>
+                    <p>
+                      <LinkedLessonText text={lesson.onMap} onDeepLink={onDeepLink} />
+                    </p>
                   </div>
                   <div className="story-card is-physics">
                     <span className="story-card-label">Physical dynamic</span>
-                    <p>{lesson.physicalDynamic}</p>
+                    <p>
+                      <LinkedLessonText text={lesson.physicalDynamic} onDeepLink={onDeepLink} />
+                    </p>
                   </div>
                   <div className="story-card is-impact">
                     <span className="story-card-label">Why it matters</span>
-                    <p>{lesson.whyItMatters}</p>
+                    <p>
+                      <LinkedLessonText text={lesson.whyItMatters} onDeepLink={onDeepLink} />
+                    </p>
                   </div>
                 </div>
 
@@ -841,7 +855,8 @@ export function EducationDrawer({
                 )}
 
                 <p className="takeaway-note">
-                  <strong>Key idea:</strong> {lesson.keyTakeaway}
+                  <strong>Key idea:</strong>{' '}
+                  <LinkedLessonText text={lesson.keyTakeaway} onDeepLink={onDeepLink} />
                 </p>
               </div>
             </section>
@@ -912,7 +927,9 @@ export function EducationDrawer({
                               </button>
                               <div className="active-step-body">
                                 <strong>{step.title}</strong>
-                                <span>{step.prompt}</span>
+                                <span>
+                                  <LinkedLessonText text={step.prompt} onDeepLink={onDeepLink} />
+                                </span>
                                 {step.actionLabel && step.actionType && (
                                   <button
                                     type="button"
@@ -1010,7 +1027,9 @@ export function EducationDrawer({
                       )}
                     </div>
 
-                    <p className="lesson-prompt">{lesson.tryPrompt}</p>
+                    <p className="lesson-prompt">
+                      <LinkedLessonText text={lesson.tryPrompt} onDeepLink={onDeepLink} />
+                    </p>
                   </div>
                 </section>
               );

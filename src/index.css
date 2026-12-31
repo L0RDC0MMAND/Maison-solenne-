@@ -7477,4 +7477,82 @@ input[type='range']::-moz-range-thumb {
   color: #e0f2fe;
 }
 
+/* =========================================================
+   Inline Map Deep-Link Triggers in Lesson Copy
+   ========================================================= */
+.map-deeplink {
+  appearance: none;
+  display: inline;
+  padding: 0 3px;
+  margin: 0 1px;
+  border: 1px solid transparent;
+  border-bottom: 1px dashed rgba(56, 189, 248, 0.72);
+  border-radius: 3px;
+  background: rgba(14, 165, 233, 0.1);
+  color: #7dd3fc;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.map-deeplink .mdl-glyph {
+  display: inline-block;
+  margin-right: 2px;
+  font-size: 0.86em;
+  opacity: 0.9;
+  line-height: 1;
+}
+
+.map-deeplink:hover {
+  background: rgba(14, 165, 233, 0.24);
+  border-color: rgba(56, 189, 248, 0.7);
+  color: #f0f9ff;
+}
+
+.map-deeplink:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+}
+
+.map-deeplink.is-line {
+  background: rgba(245, 158, 11, 0.12);
+  border-bottom-color: rgba(251, 191, 36, 0.75);
+  color: #fcd34d;
+}
+
+.map-deeplink.is-line:hover {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: rgba(251, 191, 36, 0.8);
+  color: #fef3c7;
+}
+
+.map-deeplink.is-discos {
+  background: rgba(20, 184, 166, 0.12);
+  border-bottom-color: rgba(45, 212, 191, 0.75);
+  color: #5eead4;
+}
+
+.map-deeplink.is-discos:hover {
+  background: rgba(20, 184, 166, 0.26);
+  border-color: rgba(45, 212, 191, 0.8);
+  color: #ccfbf1;
+}
+
+.map-deeplink.is-voltage-330 {
+  background: rgba(239, 68, 68, 0.12);
+  border-bottom-color: rgba(248, 113, 113, 0.75);
+  color: #fca5a5;
+}
+
+.map-deeplink.is-voltage-330:hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.8);
+  color: #fee2e2;
+}
+
+
 

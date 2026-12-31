@@ -12,6 +12,10 @@ import { BottomMetricCards } from './components/BottomMetricCards';
 import { GuidedCalloutBanner } from './components/GuidedCalloutBanner';
 import { ToastStack, type ToastItem, type ToastTone } from './components/LayerFeedback';
 import {
+  LinkedLessonText,
+  type GridDeepLinkTarget,
+} from './components/LinkedLessonText';
+import {
   NIGERIA_GRID,
   type PowerLine,
   type SubstationNode,
@@ -209,6 +213,10 @@ export function App() {
   const [focusSignal, setFocusSignal] = useState(0);
   const [focusBounds, setFocusBounds] = useState<[[number, number], [number, number]] | null>(null);
   const [boundsSignal, setBoundsSignal] = useState(0);
+  const [deepLinkSpotlight, setDeepLinkSpotlight] = useState<{
+    stationIds?: string[];
+    lineIds?: string[];
+  } | null>(null);
 
   const activeIndex = Math.max(
     0,
@@ -302,7 +310,77 @@ export function App() {
     }
   };
 
+  const handleDeepLink = (target: GridDeepLinkTarget) => {
+    if (target.kind === 'station') {
+      const station = NIGERIA_GRID.substations.find((s) => s.id === target.id);
+      if (!station) return;
+      if (!visibleVoltages[station.voltageKv]) {
+        setVisibleVoltages((prev) => ({ ...prev, [station.voltageKv]: true }));
+        pulseLayerKey(`kv-${station.voltageKv}`, 280);
+      }
+      setSelectedLine(null);
+      setSelectedStation(station);
+      setInspectorOpen(true);
+      setRightPaneTab('inspector');
+      setDeepLinkSpotlight({ stationIds: [station.id] });
+      setFocusTarget(station.coordinates);
+      setFocusZoom(target.zoom ?? 9.4);
+      setFocusSignal((s) => s + 1);
+      pushToast(
+        `Focused on ${station.name}`,
+        'Zoomed, highlighted & opened in Inspector',
+        'info'
+      );
+      return;
+    }
+
+    if (target.kind === 'line') {
+      const line = NIGERIA_GRID.powerLines.find((l) => l.id === target.id);
+      if (!line) return;
+      if (!visibleVoltages[line.voltageKv]) {
+        setVisibleVoltages((prev) => ({ ...prev, [line.voltageKv]: true }));
+        pulseLayerKey(`kv-${line.voltageKv}`, 280);
+      }
+      setSelectedStation(null);
+      setSelectedLine(line);
+      setInspectorOpen(true);
+      setRightPaneTab('inspector');
+      setDeepLinkSpotlight({
+        lineIds: [line.id],
+        stationIds: target.stationIds,
+      });
+      const bounds = computeLessonBounds([line.id], target.stationIds);
+      if (bounds) {
+        setFocusBounds(bounds);
+        setBoundsSignal((s) => s + 1);
+      }
+      pushToast(
+        `Highlighted ${line.name}`,
+        'Corridor framed & opened in Inspector',
+        'info'
+      );
+      return;
+    }
+
+    if (target.kind === 'discos') {
+      setShowDiscos(true);
+      pulseLayerKey('discos', 300);
+      setDeepLinkSpotlight(null);
+      setResetSignal((s) => s + 1);
+      pushToast('Showing 11 DisCo Zones', 'Territory fills & labels active', 'on');
+      return;
+    }
+
+    if (target.kind === 'voltage-330') {
+      handleSetVoltages({ 330: true, 132: false, 33: false });
+      setDeepLinkSpotlight(null);
+      setResetSignal((s) => s + 1);
+      pushToast('Isolated 330 kV Backbone', '40 bulk corridors highlighted', 'info');
+    }
+  };
+
   const handleSyncLessonView = (lesson: GridLesson, showToast = true) => {
+    setDeepLinkSpotlight(null);
     setVisibleVoltages({ ...lesson.visibleVoltages });
     setShowDiscos(lesson.showDiscos);
     setShowTowers(lesson.showTowers);
@@ -740,8 +818,12 @@ export function App() {
             focusBounds={focusBounds}
             boundsSignal={boundsSignal}
             resetSignal={resetSignal}
-            spotlightStationIds={activeLesson.spotlightStationIds}
-            spotlightLineIds={activeLesson.spotlightLineIds}
+            spotlightStationIds={
+              deepLinkSpotlight?.stationIds ?? activeLesson.spotlightStationIds
+            }
+            spotlightLineIds={
+              deepLinkSpotlight?.lineIds ?? activeLesson.spotlightLineIds
+            }
             spotlightDiscoId={activeLesson.focusDiscoId ?? null}
             onSelectStation={handleSelectStation}
             onSelectLine={handleSelectLine}
@@ -913,6 +995,7 @@ export function App() {
                 }}
                 canGoNext={canGoNextLesson}
                 onRefocus={() => handleSyncLessonView(activeLesson, true)}
+                onDeepLink={handleDeepLink}
                 onDismiss={() => setGuideOpen(false)}
               />
 
@@ -920,15 +1003,27 @@ export function App() {
                 <div className="rsd-guide-context">
                   <div className="rsd-story-card is-map">
                     <span className="story-card-label mono">On the Map</span>
-                    <p>{activeLesson.onMap}</p>
+                    <p>
+                      <LinkedLessonText text={activeLesson.onMap} onDeepLink={handleDeepLink} />
+                    </p>
                   </div>
                   <div className="rsd-story-card is-dynamic">
                     <span className="story-card-label mono">Physical Dynamic</span>
-                    <p>{activeLesson.physicalDynamic}</p>
+                    <p>
+                      <LinkedLessonText
+                        text={activeLesson.physicalDynamic}
+                        onDeepLink={handleDeepLink}
+                      />
+                    </p>
                   </div>
                   <div className="rsd-story-card is-impact">
                     <span className="story-card-label mono">Why It Matters</span>
-                    <p>{activeLesson.whyItMatters}</p>
+                    <p>
+                      <LinkedLessonText
+                        text={activeLesson.whyItMatters}
+                        onDeepLink={handleDeepLink}
+                      />
+                    </p>
                   </div>
                   <div className="rsd-quick-actions">
                     <button
@@ -1045,6 +1140,7 @@ export function App() {
                   masteredLessonIds={masteredLessonIds}
                   onCompleteStep={handleCompleteStep}
                   onRunLessonAction={handleRunLessonAction}
+                  onDeepLink={handleDeepLink}
                   onMasterLesson={handleMasterLesson}
                 />
               )}

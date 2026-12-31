@@ -1,4 +1,8 @@
 import type { GridLesson, LessonActionType } from '../data/gridLessons';
+import {
+  LinkedLessonText,
+  type GridDeepLinkTarget,
+} from './LinkedLessonText';
 
 export interface GuidedCalloutBannerProps {
   lesson: GridLesson;
@@ -12,6 +16,7 @@ export interface GuidedCalloutBannerProps {
   onNextLesson: () => void;
   canGoNext: boolean;
   onRefocus?: () => void;
+  onDeepLink?: (target: GridDeepLinkTarget) => void;
   onDismiss: () => void;
 }
 
@@ -31,6 +36,7 @@ export function GuidedCalloutBanner({
   onNextLesson,
   canGoNext,
   onRefocus,
+  onDeepLink,
   onDismiss,
 }: GuidedCalloutBannerProps) {
   const steps = lesson.steps;
@@ -109,7 +115,9 @@ export function GuidedCalloutBanner({
             </span>{' '}
             {currentStep.title}
           </strong>
-          <span className="gb-step-prompt">{currentStep.prompt}</span>
+          <span className="gb-step-prompt">
+            <LinkedLessonText text={currentStep.prompt} onDeepLink={onDeepLink} />
+          </span>
         </div>
 
         <div className="gb-actions">
