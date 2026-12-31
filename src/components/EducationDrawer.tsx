@@ -36,6 +36,13 @@ import type { AnnotationMode } from './SubstationModel';
 import { CollapsibleSection } from './CollapsibleSection';
 
 export type DrawerTab = 'overview' | 'components' | 'circuit' | 'maths';
+export type QuickControlTray = 'voltage' | 'scenario' | 'overlays' | null;
+export type DrawerSectionKey =
+  | 'controls'
+  | 'telemetry'
+  | 'corridorDist'
+  | 'pathTracer'
+  | 'mathsStream';
 
 export interface EducationDrawerProps {
   lesson: GridLesson;
@@ -62,6 +69,7 @@ export interface EducationDrawerProps {
   onCycleSpeed: () => void;
   onScenarioChange: (sc: TelemetryScenario) => void;
   onToggleVoltage: (kv: VoltageKv) => void;
+  onSetVoltages?: (next: Record<VoltageKv, boolean>) => void;
   onToggleDiscos: () => void;
   onToggleTowers: () => void;
   onTogglePulses: () => void;
@@ -79,6 +87,10 @@ export interface EducationDrawerProps {
   onClearSelection: () => void;
   activeTab: DrawerTab;
   onTabChange: (tab: DrawerTab) => void;
+  quickTray: QuickControlTray;
+  onQuickTrayChange: (next: QuickControlTray) => void;
+  sectionOpen: Record<DrawerSectionKey, boolean>;
+  onToggleSection: (key: DrawerSectionKey, nextOpen: boolean) => void;
   onPrevLesson: () => void;
   onNextLesson: () => void;
   canGoPrev: boolean;
@@ -183,6 +195,7 @@ export function EducationDrawer({
   onCycleSpeed,
   onScenarioChange,
   onToggleVoltage,
+  onSetVoltages,
   onToggleDiscos,
   onToggleTowers,
   onTogglePulses,
@@ -200,6 +213,10 @@ export function EducationDrawer({
   onClearSelection,
   activeTab,
   onTabChange,
+  quickTray,
+  onQuickTrayChange,
+  sectionOpen,
+  onToggleSection,
   onPrevLesson,
   onNextLesson,
   canGoPrev,
@@ -301,6 +318,243 @@ export function EducationDrawer({
           </button>
         ))}
       </nav>
+
+      {/* Prominent Sticky Quick Controls Bar — Zero-scroll access to Voltage, Scenario & Overlays on every tab */}
+      <div
+        id="drawer-quick-controls"
+        className="drawer-quick-controls"
+        role="region"
+        aria-label="Quick grid controls"
+      >
+        <div className="dqc-row">
+          <button
+            id="qc-voltage-btn"
+            type="button"
+            className={`dqc-pill ${quickTray === 'voltage' ? 'is-active' : ''}`}
+            aria-expanded={quickTray === 'voltage'}
+            aria-controls="qc-voltage-tray"
+            onClick={() => onQuickTrayChange(quickTray === 'voltage' ? null : 'voltage')}
+            title="Voltage Layers: toggle or isolate 330, 132, and 33 kV corridors"
+          >
+            <span className="dqc-label">Voltage</span>
+            <span className="dqc-count mono">{activeVoltageCount}/3</span>
+            <span className="dqc-chev" aria-hidden="true">▸</span>
+          </button>
+
+          <button
+            id="qc-scenario-btn"
+            type="button"
+            className={`dqc-pill ${quickTray === 'scenario' ? 'is-active' : ''} ${scenario === 'stress' ? 'is-alert' : scenario === 'peak' ? 'is-warn' : ''}`}
+            aria-expanded={quickTray === 'scenario'}
+            aria-controls="qc-scenario-tray"
+            onClick={() => onQuickTrayChange(quickTray === 'scenario' ? null : 'scenario')}
+            title="Operating Scenario: switch between Normal, Peak, and Stress demand"
+          >
+            <span className="dqc-label">Scenario</span>
+            <span className="dqc-count mono">{scenario}</span>
+            <span className="dqc-chev" aria-hidden="true">▸</span>
+          </button>
+
+          <button
+            id="qc-overlays-btn"
+            type="button"
+            className={`dqc-pill ${quickTray === 'overlays' ? 'is-active' : ''}`}
+            aria-expanded={quickTray === 'overlays'}
+            aria-controls="qc-overlays-tray"
+            onClick={() => onQuickTrayChange(quickTray === 'overlays' ? null : 'overlays')}
+            title="Map Overlays: toggle Pulses, DisCos, Towers, and State Names"
+          >
+            <span className="dqc-label">Overlays</span>
+            <span className="dqc-count mono">
+              {(showPulses ? 1 : 0) + (showDiscos ? 1 : 0) + (showTowers ? 1 : 0) + (showStateLabels ? 1 : 0)}/4
+            </span>
+            <span className="dqc-chev" aria-hidden="true">▸</span>
+          </button>
+        </div>
+
+        {quickTray === 'voltage' && (
+          <div id="qc-voltage-tray" className="dqc-tray" role="region" aria-label="Voltage Layers">
+            <div className="dqc-tray-row">
+              {([330, 132, 33] as VoltageKv[]).map((kv) => {
+                const isPending = activePendingKeys.has(`kv-${kv}`);
+                return (
+                  <button
+                    key={kv}
+                    id={`qc-${kv}kv-btn`}
+                    type="button"
+                    className={`wire-switch kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''} ${isPending ? 'is-busy' : ''}`}
+                    aria-pressed={visibleVoltages[kv]}
+                    aria-busy={isPending}
+                    onClick={() => onToggleVoltage(kv)}
+                  >
+                    {isPending ? (
+                      <span className="inline-spinner" aria-hidden="true" />
+                    ) : (
+                      <i className="wire-dot" />
+                    )}
+                    <span>{kv} kV</span>
+                  </button>
+                );
+              })}
+              {onSetVoltages && (
+                <>
+                  <button
+                    id="qc-iso-all-btn"
+                    type="button"
+                    className={`chip-btn ${activeVoltageCount === 3 ? 'is-active' : ''}`}
+                    onClick={() => onSetVoltages({ 330: true, 132: true, 33: true })}
+                  >
+                    All
+                  </button>
+                  <button
+                    id="qc-iso-330-btn"
+                    type="button"
+                    className={`chip-btn ${visibleVoltages[330] && !visibleVoltages[132] && !visibleVoltages[33] ? 'is-active' : ''}`}
+                    onClick={() => onSetVoltages({ 330: true, 132: false, 33: false })}
+                  >
+                    330 Only
+                  </button>
+                  <button
+                    id="qc-iso-132-btn"
+                    type="button"
+                    className={`chip-btn ${!visibleVoltages[330] && visibleVoltages[132] && !visibleVoltages[33] ? 'is-active' : ''}`}
+                    onClick={() => onSetVoltages({ 330: false, 132: true, 33: false })}
+                  >
+                    132 Only
+                  </button>
+                </>
+              )}
+            </div>
+            <p className="dqc-tray-note">
+              <span>Also mirrored on the top-left map Layers bar.</span>
+              <button
+                type="button"
+                className="dqc-more-btn"
+                onClick={() => onQuickTrayChange(null)}
+              >
+                Close
+              </button>
+            </p>
+          </div>
+        )}
+
+        {quickTray === 'scenario' && (
+          <div id="qc-scenario-tray" className="dqc-tray" role="region" aria-label="Operating Scenario">
+            <div className="dqc-tray-row">
+              {(['normal', 'peak', 'stress'] as TelemetryScenario[]).map((sc) => (
+                <button
+                  key={sc}
+                  id={`qc-scenario-${sc}-btn`}
+                  type="button"
+                  className={`chip-btn ${scenario === sc ? 'is-active' : ''}`}
+                  onClick={() => onScenarioChange(sc)}
+                >
+                  {sc}
+                </button>
+              ))}
+              <button
+                id="qc-play-btn"
+                type="button"
+                className={`chip-btn ${isPlaying ? 'is-active' : ''}`}
+                onClick={onTogglePlaying}
+              >
+                {isPlaying ? 'Pause Feed' : 'Play Feed'}
+              </button>
+              <button
+                id="qc-speed-btn"
+                type="button"
+                className="chip-btn"
+                onClick={onCycleSpeed}
+              >
+                {simSpeed}×
+              </button>
+            </div>
+            <p className="dqc-tray-note">
+              <span>Watch bottom cards &amp; cable widths respond live.</span>
+              <button
+                type="button"
+                className="dqc-more-btn"
+                onClick={() => onQuickTrayChange(null)}
+              >
+                Close
+              </button>
+            </p>
+          </div>
+        )}
+
+        {quickTray === 'overlays' && (
+          <div id="qc-overlays-tray" className="dqc-tray" role="region" aria-label="Map Overlays">
+            <div className="dqc-tray-row">
+              <button
+                id="qc-pulses-btn"
+                type="button"
+                className={`chip-btn with-spinner ${showPulses ? 'is-active' : ''} ${activePendingKeys.has('pulses') ? 'is-busy' : ''}`}
+                aria-pressed={showPulses}
+                onClick={onTogglePulses}
+              >
+                {activePendingKeys.has('pulses') && (
+                  <span className="inline-spinner" aria-hidden="true" />
+                )}
+                <span>Pulses</span>
+              </button>
+              <button
+                id="qc-discos-btn"
+                type="button"
+                className={`chip-btn with-spinner ${showDiscos ? 'is-active' : ''} ${activePendingKeys.has('discos') ? 'is-busy' : ''}`}
+                aria-pressed={showDiscos}
+                onClick={onToggleDiscos}
+              >
+                {activePendingKeys.has('discos') && (
+                  <span className="inline-spinner" aria-hidden="true" />
+                )}
+                <span>DisCos</span>
+              </button>
+              <button
+                id="qc-towers-btn"
+                type="button"
+                className={`chip-btn with-spinner ${showTowers ? 'is-active' : ''} ${activePendingKeys.has('towers') ? 'is-busy' : ''}`}
+                aria-pressed={showTowers}
+                onClick={onToggleTowers}
+              >
+                {activePendingKeys.has('towers') && (
+                  <span className="inline-spinner" aria-hidden="true" />
+                )}
+                <span>Towers</span>
+              </button>
+              <button
+                id="qc-states-btn"
+                type="button"
+                className={`chip-btn with-spinner ${showStateLabels ? 'is-active' : ''} ${activePendingKeys.has('states') ? 'is-busy' : ''}`}
+                aria-pressed={showStateLabels}
+                onClick={onToggleStateLabels}
+              >
+                {activePendingKeys.has('states') && (
+                  <span className="inline-spinner" aria-hidden="true" />
+                )}
+                <span>States</span>
+              </button>
+              <button
+                id="qc-reset-btn"
+                type="button"
+                className="chip-btn"
+                onClick={onResetView}
+              >
+                Reset
+              </button>
+            </div>
+            <p className="dqc-tray-note">
+              <span>DisCos &amp; Towers also toggle on the map toolbar.</span>
+              <button
+                type="button"
+                className="dqc-more-btn"
+                onClick={() => onQuickTrayChange(null)}
+              >
+                Close
+              </button>
+            </p>
+          </div>
+        )}
+      </div>
 
       <div className="edu-body">
         {/* Synced Detail Mode Banner inside Drawer */}
@@ -770,6 +1024,8 @@ export function EducationDrawer({
               domain="controls"
               summary={`${activeVoltageCount}/3 kV · ${scenario}${isPlaying ? '' : ' · paused'}`}
               summaryTone="static"
+              open={sectionOpen.controls}
+              onToggle={(next) => onToggleSection('controls', next)}
             >
               {/* Tidy Collapsible Control Sub-Accordions */}
               <div className="accordion-group" role="region" aria-label="Grid Control Panels">
@@ -885,7 +1141,7 @@ export function EducationDrawer({
                     aria-expanded={openAccordions.has('overlays')}
                     onClick={() => toggleAccordion('overlays')}
                   >
-                    <span className="ctrl-accordion-title">Overlays &amp; Diagnostics</span>
+                    <span className="ctrl-accordion-title">Map Overlays</span>
                     <span className="ctrl-accordion-right">
                       <span className="ctrl-summary-pill mono">{activeOverlayCount} active</span>
                       <span className="ctrl-chevron" aria-hidden="true">
@@ -1079,6 +1335,8 @@ export function EducationDrawer({
                   : `${Math.round(telemetry.totalGenerationMw).toLocaleString()} MW · nominal`
               }
               summaryTone={totalAlerts > 0 ? 'warn' : 'live'}
+              open={sectionOpen.telemetry}
+              onToggle={(next) => onToggleSection('telemetry', next)}
             >
               <GridLoadBreakdownChart
                 telemetry={telemetry}
@@ -1283,6 +1541,8 @@ export function EducationDrawer({
               domain="telemetry"
               summary={`${NIGERIA_GRID_SCHEMA.stats.validEdges} links`}
               summaryTone="static"
+              open={sectionOpen.corridorDist}
+              onToggle={(next) => onToggleSection('corridorDist', next)}
             >
               <EdgeDistributionBars detailMode={detailMode} />
             </CollapsibleSection>
@@ -1295,6 +1555,8 @@ export function EducationDrawer({
                 title={`Path Tracer · ${tracedNode.code}`}
                 domain="nav"
                 summary={`${tracedSubgraph.upstreamNodes.length} in · ${tracedSubgraph.downstreamNodes.length} out`}
+                open={sectionOpen.pathTracer}
+                onToggle={(next) => onToggleSection('pathTracer', next)}
               >
                 <p className="section-sub" style={{ marginBottom: 0 }}>
                   Upstream &amp; downstream links traced directly from the schema:
@@ -1425,6 +1687,8 @@ export function EducationDrawer({
                 100
               ).toFixed(1)}% delivered`}
               summaryTone="live"
+              open={sectionOpen.mathsStream}
+              onToggle={(next) => onToggleSection('mathsStream', next)}
             >
               {mathLine && mathLineLive && (
                 <LinePhysicsGaugeChart

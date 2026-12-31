@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NigeriaGeoMap } from './components/NigeriaGeoMap';
-import { EducationDrawer, type DrawerTab } from './components/EducationDrawer';
+import {
+  EducationDrawer,
+  type DrawerSectionKey,
+  type DrawerTab,
+  type QuickControlTray,
+} from './components/EducationDrawer';
 import { ComponentInspector } from './components/ComponentInspector';
 import { LessonStepper } from './components/LessonStepper';
 import { BottomMetricCards } from './components/BottomMetricCards';
@@ -103,6 +108,17 @@ export function App() {
   // Educational lesson & drawer tab state
   const [activeLessonId, setActiveLessonId] = useState<string>(GRID_LESSONS[0].id);
   const [activeTab, setActiveTab] = useState<DrawerTab>('overview');
+  const [quickTray, setQuickTray] = useState<QuickControlTray>(null);
+  const [sectionOpen, setSectionOpen] = useState<Record<DrawerSectionKey, boolean>>({
+    controls: false,
+    telemetry: false,
+    corridorDist: false,
+    pathTracer: false,
+    mathsStream: false,
+  });
+  const handleToggleSection = (key: DrawerSectionKey, nextOpen: boolean) => {
+    setSectionOpen((prev) => ({ ...prev, [key]: nextOpen }));
+  };
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
@@ -494,43 +510,83 @@ export function App() {
     );
   };
 
+  const revealDrawerSection = (
+    tab: DrawerTab,
+    section: DrawerSectionKey,
+    elementId: string
+  ) => {
+    setDrawerOpen(true);
+    setRightPaneTab('controls');
+    setActiveTab(tab);
+    setSectionOpen((prev) => ({ ...prev, [section]: true }));
+    window.setTimeout(() => {
+      document
+        .getElementById(elementId)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 80);
+  };
+
   const handleRunLessonAction = (action: LessonActionType) => {
     switch (action) {
       case 'show-all':
         handleSetVoltages({ 330: true, 132: true, 33: true });
+        if (drawerOpen && effectiveRightTab === 'controls') setQuickTray('voltage');
         break;
       case 'isolate-330':
         handleSetVoltages({ 330: true, 132: false, 33: false });
+        if (drawerOpen && effectiveRightTab === 'controls') setQuickTray('voltage');
         break;
       case 'isolate-132':
         handleSetVoltages({ 330: false, 132: true, 33: false });
+        if (drawerOpen && effectiveRightTab === 'controls') setQuickTray('voltage');
         break;
       case 'set-normal':
         handleScenarioChange('normal');
+        if (drawerOpen && effectiveRightTab === 'controls') setQuickTray('scenario');
         pushToast('Scenario: Normal load', 'Baseline dispatch operating profile', 'info');
         break;
       case 'set-peak':
         handleScenarioChange('peak');
+        if (drawerOpen && effectiveRightTab === 'controls') setQuickTray('scenario');
         pushToast('Scenario: Peak demand', 'Elevated evening demand simulation', 'info');
         break;
       case 'set-stress':
         handleScenarioChange('stress');
+        if (drawerOpen && effectiveRightTab === 'controls') setQuickTray('scenario');
         pushToast('Scenario: Grid stress', 'High-loading alert threshold simulation', 'info');
         break;
       case 'open-controls':
+        setQuickTray('voltage');
+        revealDrawerSection('overview', 'telemetry', 'drawer-telemetry-stream-btn');
+        break;
+      case 'open-scenario':
         setDrawerOpen(true);
         setRightPaneTab('controls');
-        setActiveTab('overview');
+        setQuickTray('scenario');
+        break;
+      case 'open-overlays':
+        setDrawerOpen(true);
+        setRightPaneTab('controls');
+        setQuickTray('overlays');
         break;
       case 'open-circuit':
         setDrawerOpen(true);
         setRightPaneTab('controls');
         setActiveTab('circuit');
         break;
+      case 'open-corridor-dist':
+        revealDrawerSection('circuit', 'corridorDist', 'circuit-edge-breakdown-btn');
+        break;
+      case 'open-path-tracer':
+        revealDrawerSection('circuit', 'pathTracer', 'circuit-topology-tracer-btn');
+        break;
       case 'open-maths':
         setDrawerOpen(true);
         setRightPaneTab('controls');
         setActiveTab('maths');
+        break;
+      case 'open-maths-stream':
+        revealDrawerSection('maths', 'mathsStream', 'maths-telemetry-stream-btn');
         break;
       case 'open-components':
         setDrawerOpen(true);
@@ -944,6 +1000,7 @@ export function App() {
                     );
                   }}
                   onToggleVoltage={toggleVoltage}
+                  onSetVoltages={handleSetVoltages}
                   onToggleDiscos={toggleDiscos}
                   onToggleTowers={toggleTowers}
                   onTogglePulses={togglePulses}
@@ -969,6 +1026,10 @@ export function App() {
                   }}
                   activeTab={activeTab}
                   onTabChange={setActiveTab}
+                  quickTray={quickTray}
+                  onQuickTrayChange={setQuickTray}
+                  sectionOpen={sectionOpen}
+                  onToggleSection={handleToggleSection}
                   onPrevLesson={() => {
                     if (activeIndex > 0) handleSelectLesson(GRID_LESSONS[activeIndex - 1]);
                   }}

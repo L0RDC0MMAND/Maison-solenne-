@@ -7327,3 +7327,154 @@ input[type='range']::-moz-range-thumb {
   color: #94a3b8;
 }
 
+/* =========================================================
+   Sticky Quick Controls Bar (Always Visible Below Drawer Tabs)
+   ========================================================= */
+.drawer-quick-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 14, 24, 0.96);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.24);
+  z-index: 4;
+}
+
+.dqc-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px 8px;
+}
+
+.dqc-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 4.5px 6.5px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 179, 214, 0.22);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.dqc-pill:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+}
+
+.dqc-pill.is-active {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
+}
+
+.dqc-pill.is-warn:not(.is-active) {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+}
+
+.dqc-pill.is-alert:not(.is-active) {
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #fca5a5;
+}
+
+.dqc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dqc-count {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+  flex-shrink: 0;
+  text-transform: lowercase;
+}
+
+.dqc-pill.is-warn .dqc-count {
+  color: #fcd34d;
+}
+
+.dqc-pill.is-alert .dqc-count {
+  color: #fca5a5;
+}
+
+.dqc-chev {
+  font-size: 9px;
+  line-height: 1;
+  color: #94a3b8;
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.dqc-pill.is-active .dqc-chev {
+  transform: rotate(90deg);
+  color: #7dd3fc;
+}
+
+.dqc-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 9px 8px;
+  background: rgba(6, 11, 20, 0.94);
+  border-top: 1px solid rgba(148, 179, 214, 0.14);
+  animation: csReveal 0.12s ease-out;
+}
+
+.dqc-tray-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.dqc-tray-row .wire-switch,
+.dqc-tray-row .chip-btn {
+  padding: 4px 7px;
+  font-size: 9.5px;
+}
+
+.dqc-tray-note {
+  margin: 0;
+  font-size: 9.5px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dqc-more-btn {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  color: #7dd3fc;
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dqc-more-btn:hover {
+  color: #e0f2fe;
+}
+
+
