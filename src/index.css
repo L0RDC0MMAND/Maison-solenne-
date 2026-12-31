@@ -6653,3 +6653,447 @@ input[type='range']::-moz-range-thumb {
     flex-wrap: wrap;
   }
 }
+
+/* =========================================================
+   System Feedback: Spinners, Toasts & Dynamic Unified Legend
+   ========================================================= */
+
+@keyframes uiSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes legendRowFlash {
+  0% {
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.9), 0 0 12px rgba(56, 189, 248, 0.45);
+    background: rgba(14, 165, 233, 0.24);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+.mvb-iso {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chip-btn.with-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.mvb-btn.is-busy,
+.mvb-iso.is-busy,
+.wire-switch.is-busy,
+.chip-btn.is-busy {
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #f8fafc;
+}
+
+.inline-spinner {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: uiSpin 0.65s linear infinite;
+}
+
+.inline-spinner.is-cyan {
+  color: #38bdf8;
+}
+
+.inline-spinner.is-amber {
+  color: #f59e0b;
+}
+
+.pill-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(56, 189, 248, 0.28);
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: uiSpin 0.7s linear infinite;
+}
+
+/* Floating Loading Spinner Pill for Map & Basemap Tile Loads */
+.map-loading-pill {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(8, 13, 22, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e0f2fe;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Non-Blocking Toast Notification Stack inside .map-area */
+.toast-stack {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  max-width: min(360px, calc(100% - 24px));
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  max-width: 100%;
+  padding: 7px 9px 7px 10px;
+  border-radius: 5px;
+  background: rgba(8, 14, 24, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 179, 214, 0.28);
+  border-left: 3px solid #38bdf8;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #e2e8f0;
+  animation: toastSlideIn 0.16s ease-out;
+}
+
+.toast-item.tone-on {
+  border-left-color: #10b981;
+}
+
+.toast-item.tone-off {
+  border-left-color: #64748b;
+}
+
+.toast-item.tone-info {
+  border-left-color: #38bdf8;
+}
+
+.toast-item.tone-loading {
+  border-left-color: #f59e0b;
+}
+
+.toast-indicator {
+  flex: 0 0 auto;
+  width: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.toast-item.tone-on .toast-indicator {
+  color: #10b981;
+}
+
+.toast-item.tone-off .toast-indicator {
+  color: #94a3b8;
+}
+
+.toast-item.tone-info .toast-indicator {
+  color: #38bdf8;
+}
+
+.toast-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.toast-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f8fafc;
+}
+
+.toast-detail {
+  font-size: 8.5px;
+  line-height: 1.25;
+  color: #9fb3c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-dismiss {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: #8fa6c1;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-dismiss:hover {
+  color: #f8fafc;
+  border-color: rgba(148, 179, 214, 0.35);
+}
+
+/* Unified Dynamic Legend Updates */
+.map-unified-legend {
+  width: 244px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 130px);
+  display: flex;
+  flex-direction: column;
+}
+
+.map-unified-legend.has-recent-update {
+  border-color: rgba(56, 189, 248, 0.62);
+}
+
+.mdl-header-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.uml-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 7px 7px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.uml-section-label {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7c93b0;
+  padding-top: 2px;
+}
+
+.uml-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.uml-row {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 30px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 179, 214, 0.16);
+  color: #e2e8f0;
+  font-size: 9px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.uml-row:hover {
+  border-color: rgba(148, 179, 214, 0.45);
+  background: rgba(24, 36, 58, 0.9);
+}
+
+.uml-row.is-off {
+  opacity: 0.56;
+}
+
+.uml-row.is-flash,
+.uml-ov-chip.is-flash {
+  animation: legendRowFlash 1.05s ease-out;
+}
+
+.uml-line-swatch {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+}
+
+.uml-line-swatch.is-kv-330 {
+  border-top: 3px solid var(--swatch-color, #f59e0b);
+  border-radius: 2px;
+}
+
+.uml-line-swatch.is-kv-132 {
+  border-top: 2px dashed var(--swatch-color, #38bdf8);
+}
+
+.uml-line-swatch.is-kv-33 {
+  border-top: 2px dotted var(--swatch-color, #94a3b8);
+}
+
+.uml-row-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uml-row-count {
+  font-size: 8px;
+  color: #8fa6c1;
+}
+
+.uml-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-width: 26px;
+}
+
+.uml-status-pill.is-on {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.uml-status-pill.is-off {
+  background: rgba(71, 85, 105, 0.28);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+}
+
+.uml-overlay-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.uml-ov-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 179, 214, 0.16);
+  color: #cbd5e1;
+  font-size: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uml-ov-chip.is-static {
+  cursor: default;
+}
+
+.uml-ov-chip.is-on {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #e2e8f0;
+}
+
+.uml-ov-chip.is-off {
+  opacity: 0.52;
+}
+
+.uml-ov-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.uml-ov-dot.is-pulse {
+  border-radius: 50%;
+  background: #38bdf8;
+}
+
+.uml-ov-dot.is-disco {
+  background: #14b8a6;
+}
+
+.uml-ov-dot.is-state {
+  background: #94a3b8;
+}
+
+.uml-disco-grid {
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .toast-stack {
+    left: 10px;
+    right: 10px;
+    bottom: 38px;
+    transform: none;
+    max-width: none;
+  }
+
+  .map-loading-pill {
+    top: auto;
+    bottom: 10px;
+    font-size: 8.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline-spinner,
+  .pill-spinner,
+  .toast-item,
+  .uml-row.is-flash,
+  .uml-ov-chip.is-flash {
+    animation: none;
+  }
+}

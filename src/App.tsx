@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NigeriaGeoMap } from './components/NigeriaGeoMap';
 import { EducationDrawer, type DrawerTab } from './components/EducationDrawer';
 import { ComponentInspector } from './components/ComponentInspector';
 import { LessonStepper } from './components/LessonStepper';
 import { BottomMetricCards } from './components/BottomMetricCards';
 import { GuidedCalloutBanner } from './components/GuidedCalloutBanner';
+import { ToastStack, type ToastItem, type ToastTone } from './components/LayerFeedback';
 import {
   NIGERIA_GRID,
   type PowerLine,
@@ -73,6 +74,62 @@ export function App() {
         : drawerOpen
           ? 'controls'
           : null;
+
+  // Unified system feedback: toast notifications, transient button spinners & legend row highlights
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [pendingLayerKeys, setPendingLayerKeys] = useState<Set<string>>(() => new Set());
+  const [recentLegendKey, setRecentLegendKey] = useState<string | null>(null);
+  const nextToastIdRef = useRef(1);
+  const feedbackTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const timers = feedbackTimersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.length = 0;
+    };
+  }, []);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const pushToast = useCallback(
+    (label: string, detail: string | undefined, tone: ToastTone, durationMs = 2400) => {
+      const id = nextToastIdRef.current++;
+      setToasts((prev) => [...prev.slice(-2), { id, label, detail, tone }]);
+      if (durationMs > 0) {
+        const timerId = window.setTimeout(() => {
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, durationMs);
+        feedbackTimersRef.current.push(timerId);
+      }
+      return id;
+    },
+    []
+  );
+
+  const pulseLayerKey = useCallback((key: string, durationMs = 340) => {
+    setPendingLayerKeys((prev) => {
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+    setRecentLegendKey(key);
+
+    const spinnerTimer = window.setTimeout(() => {
+      setPendingLayerKeys((prev) => {
+        if (!prev.has(key)) return prev;
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }, durationMs);
+    const flashTimer = window.setTimeout(() => {
+      setRecentLegendKey((prev) => (prev === key ? null : prev));
+    }, 1100);
+    feedbackTimersRef.current.push(spinnerTimer, flashTimer);
+  }, []);
 
   // Simulated telemetry feed state
   const [isPlaying, setIsPlaying] = useState(true);
@@ -255,25 +312,109 @@ export function App() {
     });
   };
 
+  const toggleVoltage = (kv: VoltageKv) => {
+    const willShow = !visibleVoltages[kv];
+    const lineCount = NIGERIA_GRID.powerLines.filter((l) => l.voltageKv === kv).length;
+    setVisibleVoltages((prev) => ({ ...prev, [kv]: !prev[kv] }));
+    pulseLayerKey(`kv-${kv}`);
+    pushToast(
+      `${kv} kV lines ${willShow ? 'shown' : 'hidden'}`,
+      `${lineCount} corridors ${willShow ? 'active on map' : 'turned off'}`,
+      willShow ? 'on' : 'off'
+    );
+  };
+
+  const handleSetVoltages = (next: Record<VoltageKv, boolean>) => {
+    setVisibleVoltages(next);
+    const activeTiers = ([330, 132, 33] as VoltageKv[]).filter((kv) => next[kv]);
+    const totalLines = NIGERIA_GRID.powerLines.filter((l) => next[l.voltageKv]).length;
+    const presetKey =
+      activeTiers.length === 3
+        ? 'iso-all'
+        : activeTiers.length === 1
+          ? `iso-${activeTiers[0]}`
+          : 'iso-custom';
+    pulseLayerKey(presetKey);
+    activeTiers.forEach((kv) => pulseLayerKey(`kv-${kv}`, 260));
+    pushToast(
+      activeTiers.length === 3
+        ? 'All voltage tiers visible'
+        : activeTiers.length === 1
+          ? `Isolated ${activeTiers[0]} kV tier`
+          : activeTiers.length === 0
+            ? 'All voltage tiers hidden'
+            : `Showing ${activeTiers.join(' & ')} kV`,
+      `${totalLines} transmission corridors visible`,
+      activeTiers.length === 0 ? 'off' : 'info'
+    );
+  };
+
+  const toggleDiscos = () => {
+    const willShow = !showDiscos;
+    setShowDiscos(willShow);
+    pulseLayerKey('discos');
+    pushToast(
+      `DisCo zones ${willShow ? 'shown' : 'hidden'}`,
+      willShow ? '11 franchise territories & labels active' : 'Territory shading cleared',
+      willShow ? 'on' : 'off'
+    );
+  };
+
+  const toggleTowers = () => {
+    const willShow = !showTowers;
+    setShowTowers(willShow);
+    pulseLayerKey('towers');
+    pushToast(
+      `Towers layer ${willShow ? 'shown' : 'hidden'}`,
+      willShow ? 'Lattice pylons synced across zoom tiers' : 'Tower markers turned off',
+      willShow ? 'on' : 'off'
+    );
+  };
+
+  const togglePulses = () => {
+    const willShow = !showPulses;
+    setShowPulses(willShow);
+    pulseLayerKey('pulses');
+    pushToast(
+      `Power-flow pulses ${willShow ? 'enabled' : 'paused'}`,
+      willShow ? 'Animated flow dots active along corridors' : 'Pulse animation hidden',
+      willShow ? 'on' : 'off'
+    );
+  };
+
+  const toggleStateLabels = () => {
+    const willShow = !showStateLabels;
+    setShowStateLabels(willShow);
+    pulseLayerKey('states');
+    pushToast(
+      `State labels ${willShow ? 'shown' : 'hidden'}`,
+      willShow ? '37 state & FCT borders labeled' : 'State text hidden for clarity',
+      willShow ? 'on' : 'off'
+    );
+  };
+
   const handleRunLessonAction = (action: LessonActionType) => {
     switch (action) {
       case 'show-all':
-        setVisibleVoltages({ 330: true, 132: true, 33: true });
+        handleSetVoltages({ 330: true, 132: true, 33: true });
         break;
       case 'isolate-330':
-        setVisibleVoltages({ 330: true, 132: false, 33: false });
+        handleSetVoltages({ 330: true, 132: false, 33: false });
         break;
       case 'isolate-132':
-        setVisibleVoltages({ 330: false, 132: true, 33: false });
+        handleSetVoltages({ 330: false, 132: true, 33: false });
         break;
       case 'set-normal':
         handleScenarioChange('normal');
+        pushToast('Scenario: Normal load', 'Baseline dispatch operating profile', 'info');
         break;
       case 'set-peak':
         handleScenarioChange('peak');
+        pushToast('Scenario: Peak demand', 'Elevated evening demand simulation', 'info');
         break;
       case 'set-stress':
         handleScenarioChange('stress');
+        pushToast('Scenario: Grid stress', 'High-loading alert threshold simulation', 'info');
         break;
       case 'open-controls':
         setDrawerOpen(true);
@@ -301,10 +442,6 @@ export function App() {
         }
         break;
     }
-  };
-
-  const toggleVoltage = (kv: VoltageKv) => {
-    setVisibleVoltages((prev) => ({ ...prev, [kv]: !prev[kv] }));
   };
 
   const activeStationCount = NIGERIA_GRID.substations.filter(
@@ -457,10 +594,16 @@ export function App() {
               setActiveTab('circuit');
             }}
             onToggleVoltage={toggleVoltage}
-            onSetVoltages={setVisibleVoltages}
-            onToggleDiscos={() => setShowDiscos((v) => !v)}
-            onToggleTowers={() => setShowTowers((v) => !v)}
+            onSetVoltages={handleSetVoltages}
+            onToggleDiscos={toggleDiscos}
+            onToggleTowers={toggleTowers}
+            onTogglePulses={togglePulses}
+            pendingLayerKeys={pendingLayerKeys}
+            recentLegendKey={recentLegendKey}
+            onPulseLayerKey={pulseLayerKey}
+            onNotify={pushToast}
           />
+          <ToastStack toasts={toasts} onDismiss={dismissToast} />
         </div>
 
         {/* Ultra-slim docked bottom strip (~40px) — Modules expand on demand */}
@@ -673,14 +816,30 @@ export function App() {
                   autoRotate={autoRotate}
                   selectedStation={selectedStation}
                   selectedLine={selectedLine}
-                  onTogglePlaying={() => setIsPlaying((p) => !p)}
+                  onTogglePlaying={() => {
+                    const nextPlaying = !isPlaying;
+                    setIsPlaying(nextPlaying);
+                    pushToast(
+                      nextPlaying ? 'Telemetry feed live' : 'Telemetry feed paused',
+                      nextPlaying ? `Streaming updates at ${simSpeed}×` : 'Showing static snapshot',
+                      nextPlaying ? 'on' : 'info'
+                    );
+                  }}
                   onCycleSpeed={() => setSimSpeed((s) => (s === 1 ? 2 : s === 2 ? 0.5 : 1))}
-                  onScenarioChange={handleScenarioChange}
+                  onScenarioChange={(nextScenario) => {
+                    handleScenarioChange(nextScenario);
+                    pushToast(
+                      `Scenario: ${nextScenario}`,
+                      'Grid telemetry profile updated',
+                      'info'
+                    );
+                  }}
                   onToggleVoltage={toggleVoltage}
-                  onToggleDiscos={() => setShowDiscos((v) => !v)}
-                  onToggleTowers={() => setShowTowers((v) => !v)}
-                  onTogglePulses={() => setShowPulses((v) => !v)}
-                  onToggleStateLabels={() => setShowStateLabels((v) => !v)}
+                  onToggleDiscos={toggleDiscos}
+                  onToggleTowers={toggleTowers}
+                  onTogglePulses={togglePulses}
+                  onToggleStateLabels={toggleStateLabels}
+                  pendingLayerKeys={pendingLayerKeys}
                   onAnnotationModeChange={setAnnotationMode}
                   onOutlineChange={setOutlineThickness}
                   onBandsChange={setBands}
@@ -691,6 +850,7 @@ export function App() {
                     setSelectedStation(null);
                     setSelectedLine(null);
                     setResetSignal((s) => s + 1);
+                    pushToast('Map view reset', 'Centered on full Nigeria grid', 'info');
                   }}
                   onSelectStationById={handleSelectStationById}
                   onSelectLineById={handleSelectLineById}

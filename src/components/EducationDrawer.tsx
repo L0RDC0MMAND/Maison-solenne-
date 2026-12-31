@@ -65,6 +65,7 @@ export interface EducationDrawerProps {
   onToggleTowers: () => void;
   onTogglePulses: () => void;
   onToggleStateLabels: () => void;
+  pendingLayerKeys?: Set<string>;
   onAnnotationModeChange: (mode: AnnotationMode) => void;
   onOutlineChange: (val: number) => void;
   onBandsChange: (val: number) => void;
@@ -185,6 +186,7 @@ export function EducationDrawer({
   onToggleTowers,
   onTogglePulses,
   onToggleStateLabels,
+  pendingLayerKeys,
   onAnnotationModeChange,
   onOutlineChange,
   onBandsChange,
@@ -208,6 +210,7 @@ export function EducationDrawer({
   onRunLessonAction,
   onMasterLesson,
 }: EducationDrawerProps) {
+  const activePendingKeys = pendingLayerKeys ?? new Set<string>();
   const [openAccordions, setOpenAccordions] = useState<Set<ControlAccordionKey>>(
     () => new Set(['voltage'])
   );
@@ -778,18 +781,27 @@ export function EducationDrawer({
                   <div className="ctrl-accordion-body">
                     <p className="section-sub">Switch to connect or isolate a voltage tier.</p>
                     <div className="switch-row">
-                      {([330, 132, 33] as VoltageKv[]).map((kv) => (
-                        <button
-                          key={kv}
-                          id={`toggle-${kv}kv-btn`}
-                          type="button"
-                          className={`wire-switch kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''}`}
-                          onClick={() => onToggleVoltage(kv)}
-                        >
-                          <i className="wire-dot" />
-                          <span>{kv} kV</span>
-                        </button>
-                      ))}
+                      {([330, 132, 33] as VoltageKv[]).map((kv) => {
+                        const isPending = activePendingKeys.has(`kv-${kv}`);
+                        return (
+                          <button
+                            key={kv}
+                            id={`toggle-${kv}kv-btn`}
+                            type="button"
+                            className={`wire-switch kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''} ${isPending ? 'is-busy' : ''}`}
+                            aria-pressed={visibleVoltages[kv]}
+                            aria-busy={isPending}
+                            onClick={() => onToggleVoltage(kv)}
+                          >
+                            {isPending ? (
+                              <span className="inline-spinner" aria-hidden="true" />
+                            ) : (
+                              <i className="wire-dot" />
+                            )}
+                            <span>{kv} kV</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -874,36 +886,56 @@ export function EducationDrawer({
                       <button
                         id="toggle-pulses-btn"
                         type="button"
-                        className={`chip-btn ${showPulses ? 'is-active' : ''}`}
+                        className={`chip-btn with-spinner ${showPulses ? 'is-active' : ''} ${activePendingKeys.has('pulses') ? 'is-busy' : ''}`}
+                        aria-pressed={showPulses}
+                        aria-busy={activePendingKeys.has('pulses')}
                         onClick={onTogglePulses}
                       >
-                        Pulses
+                        {activePendingKeys.has('pulses') && (
+                          <span className="inline-spinner" aria-hidden="true" />
+                        )}
+                        <span>Pulses</span>
                       </button>
                       <button
                         id="toggle-discos-btn"
                         type="button"
-                        className={`chip-btn ${showDiscos ? 'is-active' : ''}`}
+                        className={`chip-btn with-spinner ${showDiscos ? 'is-active' : ''} ${activePendingKeys.has('discos') ? 'is-busy' : ''}`}
+                        aria-pressed={showDiscos}
+                        aria-busy={activePendingKeys.has('discos')}
                         onClick={onToggleDiscos}
                       >
-                        DisCos
+                        {activePendingKeys.has('discos') && (
+                          <span className="inline-spinner" aria-hidden="true" />
+                        )}
+                        <span>DisCos</span>
                       </button>
                       <button
                         id="toggle-towers-btn"
                         type="button"
-                        className={`chip-btn ${showTowers ? 'is-active' : ''}`}
+                        className={`chip-btn with-spinner ${showTowers ? 'is-active' : ''} ${activePendingKeys.has('towers') ? 'is-busy' : ''}`}
+                        aria-pressed={showTowers}
+                        aria-busy={activePendingKeys.has('towers')}
                         onClick={onToggleTowers}
                       >
-                        Towers
+                        {activePendingKeys.has('towers') && (
+                          <span className="inline-spinner" aria-hidden="true" />
+                        )}
+                        <span>Towers</span>
                       </button>
                     </div>
                     <div className="chip-row" style={{ marginTop: 6 }}>
                       <button
                         id="toggle-states-btn"
                         type="button"
-                        className={`chip-btn ${showStateLabels ? 'is-active' : ''}`}
+                        className={`chip-btn with-spinner ${showStateLabels ? 'is-active' : ''} ${activePendingKeys.has('states') ? 'is-busy' : ''}`}
+                        aria-pressed={showStateLabels}
+                        aria-busy={activePendingKeys.has('states')}
                         onClick={onToggleStateLabels}
                       >
-                        State Names
+                        {activePendingKeys.has('states') && (
+                          <span className="inline-spinner" aria-hidden="true" />
+                        )}
+                        <span>State Names</span>
                       </button>
                       <button
                         id="toggle-rotate-btn"

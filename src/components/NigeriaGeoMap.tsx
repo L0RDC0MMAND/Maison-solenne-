@@ -13,12 +13,12 @@ import {
   type VoltageKv,
 } from '../data/nigeriaGrid';
 import {
-  DISCO_PROFILES,
   DISCO_PROFILE_BY_ID,
   buildDiscoZonesGeoJSON,
   getDiscoBounds,
   getDiscoSubstations,
 } from '../data/discoProfiles';
+import { UnifiedMapLegend, type ToastTone } from './LayerFeedback';
 import {
   computeFlowFactor,
   getAlertLevel,
@@ -83,6 +83,11 @@ export interface NigeriaGeoMapProps {
   onSetVoltages?: (next: Record<VoltageKv, boolean>) => void;
   onToggleDiscos?: () => void;
   onToggleTowers?: () => void;
+  onTogglePulses?: () => void;
+  pendingLayerKeys?: Set<string>;
+  recentLegendKey?: string | null;
+  onPulseLayerKey?: (key: string, durationMs?: number) => void;
+  onNotify?: (label: string, detail: string | undefined, tone: ToastTone, durationMs?: number) => void;
 }
 
 type BasemapMode = 'terrain' | 'map' | 'satellite' | 'dark';
@@ -240,15 +245,31 @@ export function NigeriaGeoMap({
   onSetVoltages,
   onToggleDiscos,
   onToggleTowers,
+  onTogglePulses,
+  pendingLayerKeys,
+  recentLegendKey = null,
+  onPulseLayerKey,
+  onNotify,
 }: NigeriaGeoMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [currentZoom, setCurrentZoom] = useState(DEFAULT_ZOOM);
   const [basemap, setBasemap] = useState<BasemapMode>('terrain');
+  const [loadingBasemapLabel, setLoadingBasemapLabel] = useState<string | null>(null);
+  const basemapTimerRef = useRef<number | null>(null);
   const [is3D, setIs3D] = useState(false);
   const [showTopo, setShowTopo] = useState(true);
   const isLightBasemap = basemap === 'terrain' || basemap === 'map';
+  const activePendingKeys = pendingLayerKeys ?? new Set<string>();
+
+  useEffect(() => {
+    return () => {
+      if (basemapTimerRef.current !== null) {
+        window.clearTimeout(basemapTimerRef.current);
+      }
+    };
+  }, []);
 
   const [hoveredStation, setHoveredStation] = useState<SubstationNode | null>(null);
   const [hoverScreenPos, setHoverScreenPos] = useState<{ x: number; y: number } | null>(null);
@@ -1930,9 +1951,57 @@ export function NigeriaGeoMap({
     return () => window.cancelAnimationFrame(rafId);
   }, [mapReady, geoPathsById]);
 
+  const handleBasemapChange = (nextMode: BasemapMode, label: string) => {
+    if (nextMode === basemap) return;
+    setBasemap(nextMode);
+    onPulseLayerKey?.(`bm-${nextMode}`, 600);
+    setLoadingBasemapLabel(`Loading ${label} tiles…`);
+    onNotify?.(
+      `Basemap: ${label}`,
+      nextMode === 'dark' ? 'Offline vector relief active' : 'Fetching map tiles…',
+      nextMode === 'dark' ? 'info' : 'loading',
+      nextMode === 'dark' ? 2000 : 1800
+    );
+
+    if (basemapTimerRef.current !== null) {
+      window.clearTimeout(basemapTimerRef.current);
+    }
+    const clearLoading = () => {
+      setLoadingBasemapLabel(null);
+      if (basemapTimerRef.current !== null) {
+        window.clearTimeout(basemapTimerRef.current);
+        basemapTimerRef.current = null;
+      }
+    };
+    const map = mapRef.current;
+    if (map && nextMode !== 'dark') {
+      map.once('idle', clearLoading);
+      basemapTimerRef.current = window.setTimeout(clearLoading, 2200);
+    } else {
+      basemapTimerRef.current = window.setTimeout(clearLoading, 360);
+    }
+  };
+
+  const handleToggleTopo = () => {
+    const next = !showTopo;
+    setShowTopo(next);
+    onPulseLayerKey?.('topo');
+    onNotify?.(
+      `Topo contours ${next ? 'shown' : 'hidden'}`,
+      next ? 'Elevation bands & contour lines active' : 'Contour lines hidden',
+      next ? 'on' : 'off'
+    );
+  };
+
   const toggle3DMode = () => {
     const next = !is3D;
     setIs3D(next);
+    onPulseLayerKey?.('mode-3d', 550);
+    onNotify?.(
+      next ? '3D view enabled' : '2D view enabled',
+      next ? 'Extruded stations & pylons tilted' : 'Flat topographic map view',
+      'info'
+    );
     mapRef.current?.easeTo({
       pitch: next ? DEFAULT_PITCH_3D : 0,
       bearing: next ? DEFAULT_BEARING_3D : 0,
@@ -2080,55 +2149,75 @@ export function NigeriaGeoMap({
       {/* On-map Voltage Layer Toggle, Isolation & 3D Topo Bar */}
       <div className="map-voltage-bar" role="group" aria-label="Voltage Layer & 3D Controls">
         <span className="mvb-label">Layers</span>
-        {([330, 132, 33] as VoltageKv[]).map((kv) => (
-          <button
-            key={kv}
-            id={`map-layer-${kv}kv-btn`}
-            type="button"
-            className={`mvb-btn kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''}`}
-            aria-pressed={visibleVoltages[kv]}
-            onClick={() => onToggleVoltage?.(kv)}
-            title={
-              kv === 330
-                ? 'Toggle 330 kV backbone (solid amber cased lines)'
-                : kv === 132
-                  ? 'Toggle 132 kV sub-transmission (dashed cyan lines)'
-                  : 'Toggle 33 kV feeders (dotted slate lines)'
-            }
-          >
-            <i className={`mvb-swatch swatch-kv-${kv}`} aria-hidden="true" />
-            <span>{kv} kV</span>
-            <span className="mvb-count mono">{lineCounts[kv]}</span>
-          </button>
-        ))}
+        {([330, 132, 33] as VoltageKv[]).map((kv) => {
+          const isPending = activePendingKeys.has(`kv-${kv}`);
+          return (
+            <button
+              key={kv}
+              id={`map-layer-${kv}kv-btn`}
+              type="button"
+              className={`mvb-btn kv-${kv} ${visibleVoltages[kv] ? 'is-on' : ''} ${isPending ? 'is-busy' : ''}`}
+              aria-pressed={visibleVoltages[kv]}
+              aria-busy={isPending}
+              onClick={() => onToggleVoltage?.(kv)}
+              title={
+                kv === 330
+                  ? 'Toggle 330 kV backbone (solid amber cased lines)'
+                  : kv === 132
+                    ? 'Toggle 132 kV sub-transmission (dashed cyan lines)'
+                    : 'Toggle 33 kV feeders (dotted slate lines)'
+              }
+            >
+              {isPending ? (
+                <span className="inline-spinner" aria-hidden="true" />
+              ) : (
+                <i className={`mvb-swatch swatch-kv-${kv}`} aria-hidden="true" />
+              )}
+              <span>{kv} kV</span>
+              <span className="mvb-count mono">{lineCounts[kv]}</span>
+            </button>
+          );
+        })}
         {onSetVoltages && (
           <>
             <span className="mvb-sep" aria-hidden="true" />
             <button
               id="map-isolate-all-btn"
               type="button"
-              className={`mvb-iso ${allVisible ? 'is-active' : ''}`}
+              className={`mvb-iso ${allVisible ? 'is-active' : ''} ${activePendingKeys.has('iso-all') ? 'is-busy' : ''}`}
+              aria-busy={activePendingKeys.has('iso-all')}
               onClick={() => onSetVoltages({ 330: true, 132: true, 33: true })}
             >
-              All
+              {activePendingKeys.has('iso-all') && (
+                <span className="inline-spinner" aria-hidden="true" />
+              )}
+              <span>All</span>
             </button>
             <button
               id="map-isolate-330-btn"
               type="button"
-              className={`mvb-iso iso-330 ${only330 ? 'is-active' : ''}`}
+              className={`mvb-iso iso-330 ${only330 ? 'is-active' : ''} ${activePendingKeys.has('iso-330') ? 'is-busy' : ''}`}
+              aria-busy={activePendingKeys.has('iso-330')}
               onClick={() => onSetVoltages({ 330: true, 132: false, 33: false })}
               title="Isolate 330 kV supergrid backbone"
             >
-              330 Only
+              {activePendingKeys.has('iso-330') && (
+                <span className="inline-spinner" aria-hidden="true" />
+              )}
+              <span>330 Only</span>
             </button>
             <button
               id="map-isolate-132-btn"
               type="button"
-              className={`mvb-iso iso-132 ${only132 ? 'is-active' : ''}`}
+              className={`mvb-iso iso-132 ${only132 ? 'is-active' : ''} ${activePendingKeys.has('iso-132') ? 'is-busy' : ''}`}
+              aria-busy={activePendingKeys.has('iso-132')}
               onClick={() => onSetVoltages({ 330: false, 132: true, 33: false })}
               title="Isolate 132 kV sub-transmission network"
             >
-              132 Only
+              {activePendingKeys.has('iso-132') && (
+                <span className="inline-spinner" aria-hidden="true" />
+              )}
+              <span>132 Only</span>
             </button>
           </>
         )}
@@ -2138,113 +2227,121 @@ export function NigeriaGeoMap({
           { id: 'map', label: 'Map' },
           { id: 'satellite', label: 'Satellite' },
           { id: 'dark', label: 'Dark' },
-        ] as Array<{ id: BasemapMode; label: string }>).map((bm) => (
-          <button
-            key={bm.id}
-            id={`map-basemap-${bm.id}-btn`}
-            type="button"
-            className={`mvb-iso ${basemap === bm.id ? 'is-active' : ''}`}
-            aria-pressed={basemap === bm.id}
-            onClick={() => setBasemap(bm.id)}
-            title={`Switch basemap to ${bm.label}`}
-          >
-            {bm.label}
-          </button>
-        ))}
+        ] as Array<{ id: BasemapMode; label: string }>).map((bm) => {
+          const isPending = activePendingKeys.has(`bm-${bm.id}`);
+          return (
+            <button
+              key={bm.id}
+              id={`map-basemap-${bm.id}-btn`}
+              type="button"
+              className={`mvb-iso ${basemap === bm.id ? 'is-active' : ''} ${isPending ? 'is-busy' : ''}`}
+              aria-pressed={basemap === bm.id}
+              aria-busy={isPending}
+              onClick={() => handleBasemapChange(bm.id, bm.label)}
+              title={`Switch basemap to ${bm.label}`}
+            >
+              {isPending && <span className="inline-spinner" aria-hidden="true" />}
+              <span>{bm.label}</span>
+            </button>
+          );
+        })}
         {basemap === 'dark' && (
           <button
             id="map-toggle-topo-btn"
             type="button"
-            className={`mvb-iso ${showTopo ? 'is-active' : ''}`}
-            onClick={() => setShowTopo((v) => !v)}
+            className={`mvb-iso ${showTopo ? 'is-active' : ''} ${activePendingKeys.has('topo') ? 'is-busy' : ''}`}
+            aria-pressed={showTopo}
+            aria-busy={activePendingKeys.has('topo')}
+            onClick={handleToggleTopo}
             title="Toggle vector topographic contour layer"
           >
-            Topo
+            {activePendingKeys.has('topo') && (
+              <span className="inline-spinner" aria-hidden="true" />
+            )}
+            <span>Topo</span>
           </button>
         )}
         {onToggleDiscos && (
           <button
             id="map-toggle-discos-btn"
             type="button"
-            className={`mvb-iso iso-discos ${showDiscos ? 'is-active' : ''}`}
+            className={`mvb-iso iso-discos ${showDiscos ? 'is-active' : ''} ${activePendingKeys.has('discos') ? 'is-busy' : ''}`}
             aria-pressed={showDiscos}
+            aria-busy={activePendingKeys.has('discos')}
             onClick={onToggleDiscos}
             title="Toggle color-coded 11 DisCo franchise zones, labels, and coverage profiles"
           >
-            DisCos
+            {activePendingKeys.has('discos') && (
+              <span className="inline-spinner" aria-hidden="true" />
+            )}
+            <span>DisCos</span>
           </button>
         )}
         {onToggleTowers && (
           <button
             id="map-toggle-towers-btn"
             type="button"
-            className={`mvb-iso ${showTowers ? 'is-active' : ''}`}
+            className={`mvb-iso ${showTowers ? 'is-active' : ''} ${activePendingKeys.has('towers') ? 'is-busy' : ''}`}
             aria-pressed={showTowers}
+            aria-busy={activePendingKeys.has('towers')}
             onClick={onToggleTowers}
             title="Toggle transmission tower pylon markers across all zoom tiers"
           >
-            Towers
+            {activePendingKeys.has('towers') && (
+              <span className="inline-spinner" aria-hidden="true" />
+            )}
+            <span>Towers</span>
           </button>
         )}
         <button
           id="map-toggle-3d-btn"
           type="button"
-          className={`mvb-iso ${is3D ? 'is-active' : ''}`}
+          className={`mvb-iso ${is3D ? 'is-active' : ''} ${activePendingKeys.has('mode-3d') ? 'is-busy' : ''}`}
+          aria-pressed={is3D}
+          aria-busy={activePendingKeys.has('mode-3d')}
           onClick={toggle3DMode}
           title="Switch between 2D topographic view and 3D extruded marker view"
         >
-          {is3D ? '3D' : '2D'}
+          {activePendingKeys.has('mode-3d') && (
+            <span className="inline-spinner" aria-hidden="true" />
+          )}
+          <span>{is3D ? '3D' : '2D'}</span>
         </button>
       </div>
 
-      {/* Compact Collapsible 11-DisCo Color Legend & Quick-Select Palette */}
-      {showDiscos && (
-        <aside
-          id="map-disco-legend"
-          className={`map-disco-legend ${discoLegendOpen ? 'is-open' : 'is-collapsed'}`}
-          aria-label="DisCo franchise zone color legend"
-        >
-          <button
-            type="button"
-            className="mdl-header mono"
-            aria-expanded={discoLegendOpen}
-            onClick={() => setDiscoLegendOpen((v) => !v)}
-            title="Expand or collapse DisCo zone legend"
-          >
-            <span>DisCos · 11 Zones</span>
-            <span aria-hidden="true">{discoLegendOpen ? '▾' : '▸'}</span>
-          </button>
-          {discoLegendOpen && (
-            <div className="mdl-grid">
-              {DISCO_PROFILES.map((p) => {
-                const isSelected = activeSelectedDiscoId === p.id;
-                const isHovered = activeHoveredDiscoId === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={`mdl-chip mono ${isSelected ? 'is-selected' : ''} ${isHovered ? 'is-hovered' : ''}`}
-                    style={{ '--disco-swatch': p.color } as CSSProperties}
-                    aria-pressed={isSelected}
-                    onMouseEnter={() => {
-                      setHoveredDiscoId(p.id);
-                      setHoverDiscoScreenPos(null);
-                    }}
-                    onMouseLeave={() => {
-                      setHoveredDiscoId((prev) => (prev === p.id ? null : prev));
-                    }}
-                    onClick={() => handleSelectDiscoFromLegend(p.id)}
-                    title={`${p.name} — ${p.coveredStates.join(', ')}`}
-                  >
-                    <i className="mdl-dot" aria-hidden="true" />
-                    <span>{p.shortName}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </aside>
+      {/* Real Map & Basemap Tile Loading Spinner Pill */}
+      {(!mapReady || loadingBasemapLabel) && (
+        <div id="map-loading-pill" className="map-loading-pill mono" role="status" aria-live="polite">
+          <span className="pill-spinner" aria-hidden="true" />
+          <span>{loadingBasemapLabel ?? 'Loading map & grid layers…'}</span>
+        </div>
       )}
+
+      {/* Dynamic Unified Legend updating live on every layer toggle */}
+      <UnifiedMapLegend
+        visibleVoltages={visibleVoltages}
+        lineCounts={lineCounts}
+        showTowers={showTowers}
+        showPulses={showPulses}
+        showDiscos={showDiscos}
+        showStateLabels={showStateLabels}
+        isLightBasemap={isLightBasemap}
+        isOpen={discoLegendOpen}
+        pendingKeys={activePendingKeys}
+        recentKey={recentLegendKey}
+        activeDiscoSelectedId={activeSelectedDiscoId}
+        activeDiscoHoveredId={activeHoveredDiscoId}
+        onToggleOpen={() => setDiscoLegendOpen((v) => !v)}
+        onToggleVoltage={onToggleVoltage}
+        onToggleTowers={onToggleTowers}
+        onToggleDiscos={onToggleDiscos}
+        onTogglePulses={onTogglePulses}
+        onHoverDisco={(id) => {
+          setHoveredDiscoId(id);
+          if (id) setHoverDiscoScreenPos(null);
+        }}
+        onSelectDisco={handleSelectDiscoFromLegend}
+      />
 
       {/* Compact tile attribution badge */}
       <div className="map-attribution-pill mono" aria-label="Map data attribution">
