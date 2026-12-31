@@ -2686,16 +2686,9 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* Tablet & mobile vertical stack */
+/* Keep compact typography/padding on tablet & narrow viewports (right drawer stays beside map) */
 @media (max-width: 900px) {
-  .paper-stage.has-edu-drawer.dark-control-room {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(58vh, 1.35fr) minmax(0, 0.65fr);
-  }
-
   .dark-control-room .edu-drawer {
-    border-left: none;
-    border-top: 1px solid rgba(148, 179, 214, 0.22);
     max-height: none;
   }
 
@@ -4512,11 +4505,6 @@ input[type='range']::-moz-range-thumb {
 }
 
 @media (max-width: 900px) {
-  .paper-stage.dark-control-room.has-edu-drawer:not(.has-inspector) {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(58vh, 1.35fr) minmax(0, 0.65fr);
-  }
-
   .header-meta-pill {
     display: none;
   }
@@ -6559,21 +6547,98 @@ input[type='range']::-moz-range-thumb {
   background: rgba(56, 189, 248, 0.55);
 }
 
-/* Narrow / Tablet / Mobile: stack drawer cleanly BELOW map — zero overlap */
-@media (max-width: 860px) {
-  .paper-stage.dark-control-room.has-right-dock {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(48dvh, 1.12fr) minmax(0, 0.88fr);
+/* Keep Quick Inspect voltage badge & code crisp on a single line */
+.right-side-dock .kv-pill,
+.right-side-dock .quick-code {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Always keep the dedicated drawer on the RIGHT side beside the map (never under it) */
+.paper-stage.dark-control-room.has-right-dock,
+.paper-stage.dark-control-room.has-right-dock.has-edu-drawer,
+.paper-stage.dark-control-room.has-right-dock.has-edu-drawer:not(.has-inspector) {
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 29vw, 412px);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Narrow / Tablet / Split-screen: scale right drawer proportionally while staying side-by-side */
+@media (max-width: 900px) {
+  .paper-stage.dark-control-room.has-right-dock,
+  .paper-stage.dark-control-room.has-right-dock.has-edu-drawer,
+  .paper-stage.dark-control-room.has-right-dock.has-edu-drawer:not(.has-inspector) {
+    grid-template-columns: minmax(0, 1fr) clamp(244px, 42vw, 336px);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .right-side-dock {
-    border-left: none;
-    border-top: 1px solid rgba(148, 179, 214, 0.28);
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.44);
+    border-left: 1px solid rgba(148, 179, 214, 0.28);
+    border-top: none;
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.44);
   }
 
   .rsd-guide-slot.is-split {
-    max-height: 44%;
+    max-height: 40%;
+  }
+
+  .paper-stage.dark-control-room.has-right-dock .bottom-slim-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .paper-stage.dark-control-room.has-right-dock .bottom-slim-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .paper-stage.dark-control-room.has-right-dock .bottom-telemetry-zone {
+    flex: 0 0 auto;
+  }
+
+  .paper-stage.dark-control-room.has-right-dock .bottom-metric-cards {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .paper-stage.dark-control-room.has-right-dock .bottom-metric-card {
+    flex: 0 0 auto;
+    min-width: max-content;
+  }
+}
+
+/* Compact phone portrait: keep dedicated right-side drawer beside the map with crisp controls */
+@media (max-width: 560px) {
+  .paper-stage.dark-control-room.has-right-dock,
+  .paper-stage.dark-control-room.has-right-dock.has-edu-drawer,
+  .paper-stage.dark-control-room.has-right-dock.has-edu-drawer:not(.has-inspector) {
+    grid-template-columns: minmax(0, 1fr) clamp(188px, 48vw, 260px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .right-side-dock .rsd-header {
+    padding: 6px 6px;
+    gap: 4px;
+  }
+
+  .right-side-dock .rsd-pill {
+    padding: 3px 6px;
+    font-size: 8px;
+    gap: 3px;
+  }
+
+  .right-side-dock .guided-banner {
+    padding: 8px 9px 9px;
+  }
+
+  .right-side-dock .edu-body,
+  .right-side-dock .inspector-body {
+    padding: 10px 9px 20px;
+  }
+
+  .right-side-dock .inspector-spec-grid,
+  .right-side-dock .inspector-dl {
+    grid-template-columns: 1fr;
   }
 }
 
